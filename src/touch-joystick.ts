@@ -1,4 +1,7 @@
-import type { Vector2 } from './types';
+export interface Vector2 {
+  x: number;
+  y: number;
+}
 
 export interface JoystickSample {
   vector: Vector2;

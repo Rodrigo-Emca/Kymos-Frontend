@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { AudioSettingsStore, clampVolume, DEFAULT_AUDIO_SETTINGS } from '../src/audio-settings';
-import type { StorageLike } from '../src/records';
+import {
+  AudioSettingsStore,
+  clampVolume,
+  DEFAULT_AUDIO_SETTINGS,
+  type StorageLike,
+} from '../src/audio-settings';
 
 class MemoryStorage implements StorageLike {
   private readonly data = new Map<string, string>();
@@ -43,11 +47,11 @@ describe('AudioSettingsStore', () => {
 
   it('tolera JSON corrupto o valores fuera de rango en storage', () => {
     const storage = new MemoryStorage();
-    storage.setItem('videojuego_2d_audio_settings', '{invalido');
+    storage.setItem('kymos_audio_settings', '{invalido');
     expect(new AudioSettingsStore(storage).getSettings()).toEqual(DEFAULT_AUDIO_SETTINGS);
 
     storage.setItem(
-      'videojuego_2d_audio_settings',
+      'kymos_audio_settings',
       JSON.stringify({ sfxVolume: 2.5, musicVolume: -1 })
     );
     expect(new AudioSettingsStore(storage).getSettings()).toEqual({
