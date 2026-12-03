@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0f19" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Kymos</title>
+  </head>
+  <body>
+    <main class="app">
+      <!-- Panel de joystick táctil lateral (lado izquierdo en móvil horizontal) -->
+      <section
+        id="mobile-touch-pad"
+        class="mobile-touch-pad hidden"
+        aria-label="Control táctil de movimiento"
+      >
+        <div id="docked-joystick" class="joystick-ring joystick-docked">
+          <div id="docked-joystick-knob" class="joystick-knob"></div>
+        </div>
+        <span class="mobile-touch-hint">Mover 360°</span>
+      </section>
+
+      <div id="game-container" class="game-container">
+        <canvas id="game-canvas" width="800" height="540" aria-label="Área de juego 2D"></canvas>
+
+        <!-- Joystick táctil flotante (modo horizontal o toque directo sobre la arena) -->
+        <div id="floating-joystick" class="joystick-ring joystick-floating hidden" aria-hidden="true">
+          <div id="floating-joystick-knob" class="joystick-knob"></div>
+        </div>
+
+        <!-- Interfaz HTML superpuesta (HUD + Menú + Pausa + Victoria) -->
+        <div class="hud" aria-live="polite">
+          <!-- HUD durante la partida -->
+          <div id="hud-top" class="hud-top hidden">
+            <div class="hud-left-column">
+              <div class="hud-stats">
+                <div class="stat-card stat-card-wide">
+                  <span class="stat-label">Puntos</span>
+                  <span class="stat-value">
+                    <span id="hud-score">0</span><span class="stat-target"> / <span id="hud-target">200</span></span>
+                  </span>
+                </div>
+                <div class="stat-card stat-card-time">
+                  <span class="stat-label">Tiempo</span>
+                  <span id="hud-time" class="stat-value">00:00.0</span>
+                </div>
+                <div class="stat-card stat-card-lives">
+                  <span class="stat-label">Vidas</span>
+                  <span id="hud-lives" class="lives-hearts" aria-label="Vidas restantes">❤❤❤</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label">Objetos</span>
+                  <span id="hud-collected" class="stat-value">0</span>
+                </div>
+              </div>
+              <div id="hud-powerups" class="hud-powerups hidden"></div>
+            </div>
+
+            <div class="hud-actions">
+              <span id="hud-fps" class="fps-badge">60 FPS</span>
+              <button
+                id="btn-fullscreen"
+                type="button"
+                class="hud-btn hud-btn-secondary hud-btn-icon"
+                title="Pantalla completa (F)"
+                aria-label="Pantalla completa"
+              >
+                ⛶
+              </button>
+              <button id="btn-pause" type="button" class="hud-btn">Pausar</button>
+              <button id="btn-reset" type="button" class="hud-btn hud-btn-secondary">Reiniciar</button>
+            </div>
+          </div>
+
+          <!-- Pantalla de Menú Principal -->
+          <div id="menu-overlay" class="screen-overlay">
+            <button
+              id="btn-menu-fullscreen"
+              type="button"
+              class="fullscreen-pill"
+              title="Alternar pantalla completa (F)"
+            >
+              ⛶ Pantalla completa
+            </button>
+
+            <button
+              id="btn-unlock-audio"
+              type="button"
+              class="audio-unlock-pill hidden"
+              title="El navegador pausó el audio automático hasta tu primer clic"
+            >
+              🔊 Activar música
+            </button>
+
+            <section id="menu-main-view" class="menu-card" aria-label="Menú principal">
+              <span class="menu-kicker">KYMOS · CLIENTE BASE</span>
+              <h1 class="menu-title">Kymos</h1>
+              <div class="menu-meta">
+                <span class="menu-record">Objetivo: <strong>200</strong> pts</span>
+                <span class="menu-record">
+                  Mejor tiempo: <strong id="menu-best-time">--:--.-</strong>
+                </span>
+              </div>
+
+              <nav class="menu-actions" aria-label="Opciones del menú">
+                <button id="btn-start" type="button" class="menu-btn menu-btn-primary">
+                  Iniciar Juego
+                </button>
+                <button
+                  id="btn-continue"
+                  type="button"
+                  class="menu-btn menu-btn-secondary"
+                  disabled
+                  title="No hay una partida en curso"
+                >
+                  Continuar Juego
+                </button>
+                <button id="btn-records" type="button" class="menu-btn menu-btn-secondary">
+                  Récords
+                </button>
+                <button id="btn-settings" type="button" class="menu-btn menu-btn-secondary">
+                  Ajustes
+                </button>
+                <button id="btn-how-to-play" type="button" class="menu-btn menu-btn-secondary">
+                  Cómo jugar
+                </button>
+              </nav>
+            </section>
+
+            <!-- Subpantalla: Selección de personaje -->
+            <section
+              id="menu-character-view"
+              class="menu-card menu-card-wide hidden"
+              aria-label="Seleccionar personaje"
+            >
+              <span class="menu-kicker">NUEVA PARTIDA</span>
+              <h2 class="menu-subtitle">Elige tu personaje</h2>
+
+              <div
+                id="character-grid"
+                class="character-grid"
+                role="radiogroup"
+                aria-label="Personajes disponibles"
+              ></div>
+
+              <div class="victory-actions">
+                <button id="btn-character-back" type="button" class="menu-btn menu-btn-secondary">
+                  Volver
+                </button>
+                <button id="btn-character-play" type="button" class="menu-btn menu-btn-primary">
+                  ¡Jugar!
+                </button>
+              </div>
+            </section>
+
+            <!-- Subpantalla: Ajustes de audio -->
+            <section id="menu-settings-view" class="menu-card menu-card-records hidden" aria-label="Ajustes">
+              <span class="menu-kicker">PREFERENCIAS</span>
+              <h2 class="menu-subtitle">Ajustes</h2>
+
+              <div class="settings-panel">
+                <div class="setting-row">
+                  <div class="setting-header">
+                    <label for="slider-sfx" class="setting-label">Efectos de sonido</label>
+                    <span id="label-sfx-volume" class="setting-value">70%</span>
+                  </div>
+                  <div class="setting-control-group">
+                    <input
+                      id="slider-sfx"
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="5"
+                      value="70"
+                      class="volume-slider"
+                    />
+                    <button id="btn-test-sfx" type="button" class="hud-btn hud-btn-secondary setting-test-btn">
+                      Probar
+                    </button>
+                  </div>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-header">
+                    <label for="slider-music" class="setting-label">Música de fondo</label>
+                    <span id="label-music-volume" class="setting-value">35%</span>
+                  </div>
+                  <div class="setting-control-group">
+                    <input
+                      id="slider-music"
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="5"
+                      value="35"
+                      class="volume-slider"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="victory-actions">
+                <button id="btn-settings-reset" type="button" class="menu-btn menu-btn-secondary">
+                  Restablecer
+                </button>
+                <button id="btn-settings-back" type="button" class="menu-btn menu-btn-primary">
+                  Volver al menú
+                </button>
+              </div>
+            </section>
+
+            <!-- Subpantalla: Récords (Top 5 mejores ganadores) -->
+            <section id="menu-records-view" class="menu-card menu-card-records hidden" aria-label="Récords">
+              <span class="menu-kicker">TOP 5 GANADORES</span>
+              <h2 class="menu-subtitle">Récords</h2>
+
+              <div class="top-records-table">
+                <div class="top-records-header">
+                  <span>#</span>
+                  <span>Tiempo</span>
+                  <span>Puntaje</span>
+                </div>
+                <ol id="menu-records-list" class="top-records-list"></ol>
+                <p id="menu-records-empty" class="records-empty">
+                  Aún no hay victorias registradas. ¡Alcanza 200 puntos para entrar en el Top 5!
+                </p>
+              </div>
+
+              <button id="btn-records-back" type="button" class="menu-btn menu-btn-primary">
+                Volver al menú
+              </button>
+            </section>
+
+            <!-- Subpantalla: Cómo jugar -->
+            <section id="menu-howto-view" class="menu-card menu-card-wide hidden" aria-label="Cómo jugar">
+              <span class="menu-kicker">GUÍA RÁPIDA</span>
+              <h2 class="menu-subtitle">Cómo jugar</h2>
+
+              <div class="howto-grid">
+                <div class="howto-block">
+                  <h3>Objetivo</h3>
+                  <p>
+                    Desplaza a tu personaje dentro de la arena para recolectar objetos y alcanzar
+                    <strong>200 puntos</strong> en el menor tiempo posible.
+                  </p>
+                </div>
+
+                <div class="howto-block">
+                  <h3>Objetos, peligros y poderes</h3>
+                  <ul class="howto-list">
+                    <li><span class="dot dot-normal"></span> Orbe verde <strong>+10</strong> · <span class="dot dot-bonus"></span> Bonus <strong>+25</strong></li>
+                    <li><span class="dot dot-enemy"></span> Patrullero rojo y cazador violeta quitan <strong>1 vida</strong> (tienes 3).</li>
+                    <li><strong>Poderes:</strong> Escudo (bloquea 1 golpe), Imán y Turbo.</li>
+                  </ul>
+                </div>
+
+                <div class="howto-block howto-block-full">
+                  <h3>Controles</h3>
+                  <ul class="howto-list">
+                    <li>
+                      Teclado: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o
+                      <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · Pausa: <kbd>P</kbd> / <kbd>Espacio</kbd> · Reiniciar: <kbd>R</kbd>
+                    </li>
+                    <li>
+                      Táctil (móvil): arrastra el <strong>joystick virtual</strong> o el pulgar sobre la arena en 360°.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <button id="btn-howto-back" type="button" class="menu-btn menu-btn-primary">
+                Volver al menú
+              </button>
+            </section>
+          </div>
+
+          <!-- Pantalla de Pausa -->
+          <div id="pause-overlay" class="screen-overlay hidden">
+            <div class="pause-card">
+              <h2>Juego en Pausa</h2>
+              <p>Pulsa <kbd>P</kbd> o <kbd>Espacio</kbd> para continuar</p>
+              <button id="btn-resume" type="button" class="hud-btn">Reanudar</button>
+            </div>
+          </div>
+
+          <!-- Pantalla de Victoria -->
+          <div id="victory-overlay" class="screen-overlay hidden">
+            <section class="menu-card menu-card-victory" aria-label="Has ganado">
+              <span class="menu-kicker victory-kicker">¡OBJETIVO ALCANZADO!</span>
+              <h2 class="menu-title victory-title">¡Has ganado!</h2>
+              <span id="victory-new-best" class="new-best-badge hidden">★ Nuevo mejor tiempo</span>
+
+              <div class="victory-stats">
+                <div class="victory-stat">
+                  <span class="stat-label">Puntaje</span>
+                  <strong id="victory-score" class="victory-stat-value">200</strong>
+                </div>
+                <div class="victory-stat">
+                  <span class="stat-label">Tiempo</span>
+                  <strong id="victory-time" class="victory-stat-value">00:00.0</strong>
+                </div>
+                <div class="victory-stat">
+                  <span class="stat-label">Mejor tiempo</span>
+                  <strong id="victory-best-time" class="victory-stat-value victory-stat-gold">--:--.-</strong>
+                </div>
+              </div>
+
+              <div class="records-panel">
+                <span class="records-title">Registro de victorias recientes</span>
+                <ul id="victory-records-list" class="records-list"></ul>
+              </div>
+
+              <div class="victory-actions">
+                <button id="btn-play-again" type="button" class="menu-btn menu-btn-primary">
+                  Jugar de nuevo
+                </button>
+                <button id="btn-victory-menu" type="button" class="menu-btn menu-btn-secondary">
+                  Volver al menú
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <!-- Pantalla de Game Over -->
+          <div id="gameover-overlay" class="screen-overlay hidden">
+            <section class="menu-card menu-card-gameover" aria-label="Game Over">
+              <span class="menu-kicker gameover-kicker">PARTIDA TERMINADA</span>
+              <h2 class="menu-title gameover-title">Game Over</h2>
+              <p class="gameover-subtitle">Te quedaste sin vidas. ¡Esquiva a los enemigos y aprovecha los poderes!</p>
+
+              <div class="victory-stats">
+                <div class="victory-stat">
+                  <span class="stat-label">Puntaje</span>
+                  <strong id="gameover-score" class="victory-stat-value">0 / 200</strong>
+                </div>
+                <div class="victory-stat">
+                  <span class="stat-label">Tiempo</span>
+                  <strong id="gameover-time" class="victory-stat-value">00:00.0</strong>
+                </div>
+                <div class="victory-stat">
+                  <span class="stat-label">Objetos</span>
+                  <strong id="gameover-collected" class="victory-stat-value">0</strong>
+                </div>
+              </div>
+
+              <div class="victory-actions">
+                <button id="btn-gameover-retry" type="button" class="menu-btn menu-btn-primary">
+                  Reintentar
+                </button>
+                <button id="btn-gameover-menu" type="button" class="menu-btn menu-btn-secondary">
+                  Volver al menú
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <div id="hud-bottom" class="hud-bottom hidden">
+            <span class="controls-hint controls-hint-desktop">
+              Mover: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>
+              &nbsp;·&nbsp; Pausa: <kbd>P</kbd>
+              &nbsp;·&nbsp; Reiniciar: <kbd>R</kbd>
+              &nbsp;·&nbsp; Pantalla completa: <kbd>F</kbd>
+            </span>
+            <span class="controls-hint controls-hint-touch">
+              Usa el joystick izquierdo o desliza sobre la arena
+            </span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Aviso de girar el teléfono (solo móvil en orientación vertical) -->
+    <div id="rotate-overlay" class="rotate-overlay hidden" role="dialog" aria-modal="true" aria-label="Gira tu teléfono">
+      <div class="rotate-card">
+        <div class="rotate-phone-icon" aria-hidden="true">📱</div>
+        <h2>Gira tu teléfono</h2>
+        <p>
+          Coloca el dispositivo en posición <strong>horizontal</strong> para jugar cómodamente con
+          el joystick lateral y ver toda la arena sin cortes.
+        </p>
+        <button id="btn-rotate-fullscreen" type="button" class="menu-btn menu-btn-primary">
+          ⛶ Pantalla completa horizontal
+        </button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

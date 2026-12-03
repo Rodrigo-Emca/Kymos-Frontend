@@ -1,0 +1,152 @@
+# Mejoras Futuras e Issues — Kymos Frontend
+
+Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issues de **Kymos-Frontend**. Sigue la estructura de 3 secciones definida en la skill `crear-documentacion`.
+
+## Resumen rápido
+
+| # | Título | Tipo | Estado |
+| :-: | :--- | :--- | :--- |
+| 01 | Conectar récords y estado de jugador con la API de `Kymos-Backend` | Mejora | No realizada |
+| 02 | Desacoplar el estado de partida del bucle del navegador (`GameEngine`) | Deuda técnica | No realizada |
+| 03 | Recalcular resolución HiDPI del canvas al cambiar zoom o tamaño de ventana | Issue | No realizada |
+| 04 | Mostrar versión actual del cliente (`vX.Y.Z`) en el menú principal | Mejora | No realizada |
+| 05 | Ícono personalizado (`.ico`) para los ejecutables de PC (Portable e Instalador) | Mejora | No realizada |
+| 06 | Revisar vulnerabilidades en `devDependencies` (`npm audit`) | Issue | No realizada |
+| 07 | Guardado de partida y opción "Volver al menú" desde pausa | Mejora | No realizada |
+| 08 | Evolucionar el cliente hacia el corte vertical (*Vertical Slice*) de Kymos | Mejora | No realizada |
+
+---
+
+### 01 - Conectar récords y estado de jugador con la API de `Kymos-Backend`
+
+- **Tipo:** Mejora
+- **Prioridad:** Alta
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Actualmente `src/records.ts` guarda los récords únicamente en `localStorage` del navegador. Ahora que `Kymos-Backend` expone los endpoints base `/api/health` y `/api/records`, conviene integrar un cliente HTTP desacoplado con fallback local offline.
+
+#### 2. Solución / Desarrollo propuesto
+Crear un módulo `src/api-client.ts` configurable mediante variable de entorno de Vite (`VITE_API_BASE_URL`) que consulte y registre resultados en `Kymos-Backend`, conservando `localStorage` como respaldo si el servidor no está disponible.
+
+#### 3. Test / Criterio de verificación
+Tests unitarios simulando `fetch` (éxito, timeout y modo offline) más prueba de integración local levantando `Kymos-Backend` y `Kymos-Frontend` en conjunto.
+
+---
+
+### 02 - Desacoplar el estado de partida del bucle del navegador (`GameEngine`)
+
+- **Tipo:** Deuda técnica
+- **Prioridad:** Alta
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+`src/game.ts` combina reglas del juego con APIs del navegador (`requestAnimationFrame`, `localStorage`, `<canvas>`), dificultando pruebas unitarias completas del estado de partida y la futura sincronización cliente-servidor.
+
+#### 2. Solución / Desarrollo propuesto
+Extraer una clase pura `GameEngine` sin referencias al DOM que reciba `step(dt, input)` y emita eventos de dominio, dejando `src/game.ts` como adaptador de renderizado y entrada.
+
+#### 3. Test / Criterio de verificación
+Suite `tests/game-engine.test.ts` ejecutándose bajo `npm test` sin depender de un navegador.
+
+---
+
+### 03 - Recalcular resolución HiDPI del canvas al cambiar zoom o tamaño de ventana
+
+- **Tipo:** Issue
+- **Prioridad:** Media
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+`Renderer.configureCanvasResolution()` solo se invoca una vez al inicializarse; cambiar el zoom del navegador o mover la ventana entre monitores con distinto `devicePixelRatio` puede restar nitidez al canvas.
+
+#### 2. Solución / Desarrollo propuesto
+Escuchar cambios de `window.resize` y `devicePixelRatio` para recalcular el canvas dinámicamente y limpiar listeners en `Game.stop()`.
+
+#### 3. Test / Criterio de verificación
+Cambiar el zoom del navegador (100 % → 150 %) y verificar en DevTools que la resolución interna del `<canvas>` se actualiza sin distorsionar las coordenadas lógicas.
+
+---
+
+### 04 - Mostrar versión actual del cliente (`vX.Y.Z`) en el menú principal
+
+- **Tipo:** Mejora
+- **Prioridad:** Baja
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+La versión del cliente figura en `package.json`, `CHANGELOG.md` y el instalador de PC, pero aún no se muestra en pantalla al jugador.
+
+#### 2. Solución / Desarrollo propuesto
+Importar `"version"` desde `package.json` en tiempo de build y renderizar una etiqueta discreta `vX.Y.Z` en el menú principal.
+
+#### 3. Test / Criterio de verificación
+Incrementar versión con `gestionar-versiones`, ejecutar `npm run build` y confirmar que la etiqueta visible refleja automáticamente la nueva versión.
+
+---
+
+### 05 - Ícono personalizado (`.ico`) para los ejecutables de PC (Portable e Instalador)
+
+- **Tipo:** Mejora
+- **Prioridad:** Baja
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Los ejecutables de `PC-PORTABLE/` y `PC-INSTALADOR/` usan actualmente el ícono genérico de Electron.
+
+#### 2. Solución / Desarrollo propuesto
+Añadir un ícono oficial de Kymos (`.ico`) y enlazarlo en `scripts/build-exe.mjs`, `electron-builder.json` y `electron/main.cjs`.
+
+#### 3. Test / Criterio de verificación
+Ejecutar `npm run build:pc` y comprobar el ícono en el instalador, el Explorador de Windows y la barra de tareas.
+
+---
+
+### 06 - Revisar vulnerabilidades en `devDependencies` (`npm audit`)
+
+- **Tipo:** Issue
+- **Prioridad:** Baja
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Las herramientas de desarrollo y empaquetado (`vitest`, `electron`, `electron-builder`) pueden acumular avisos de seguridad en dependencias transitivas.
+
+#### 2. Solución / Desarrollo propuesto
+Ejecutar `npm audit` y actualizar paquetes compatibles con Node 20 sin romper la suite de tests ni los scripts de PC.
+
+#### 3. Test / Criterio de verificación
+Validar `npm audit`, `npm test`, `npm run build` y `npm run build:pc`.
+
+---
+
+### 07 - Guardado de partida y opción "Volver al menú" desde pausa
+
+- **Tipo:** Mejora
+- **Prioridad:** Media
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+El botón **Continuar Juego** del menú principal está preparado, pero todavía no existe botón para volver al menú desde pausa ni persistencia de partida en curso.
+
+#### 2. Solución / Desarrollo propuesto
+Añadir botón **Volver al menú** en el overlay de pausa conectado a `Game.returnToMenu()` y serializar el estado de sesión en almacenamiento local (y a futuro en `Kymos-Backend`).
+
+#### 3. Test / Criterio de verificación
+Pruebas unitarias de serialización/restauración y verificación manual del flujo `Pausa → Menú → Continuar Juego`.
+
+---
+
+### 08 - Evolucionar el cliente hacia el corte vertical (*Vertical Slice*) de Kymos
+
+- **Tipo:** Mejora
+- **Prioridad:** Alta
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+El código migrado en el hito `00` provee la infraestructura multiplataforma (Web, Mobile, PC) y un prototipo arcade 2D base, pero el diseño final descrito en `referencias/resumen_proyecto_videojuego.md` apunta a un mundo abierto relajado con exploración, granja/microeconomía, combate/magia y misiones literarias.
+
+#### 2. Solución / Desarrollo propuesto
+Definir el motor gráfico/arquitectura del *Vertical Slice* de Kymos reutilizando la estructura de compilación Web/Mobile/PC, el sistema de versionado, la documentación incremental y la comunicación desacoplada con `Kymos-Backend`.
+
+#### 3. Test / Criterio de verificación
+Validar un primer corte vertical jugable en Web, Mobile y PC con pruebas automatizadas del núcleo de reglas.
