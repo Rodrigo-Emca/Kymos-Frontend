@@ -1,7 +1,14 @@
-import type { StorageLike } from './records';
-import type { AudioSettings } from './types';
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
 
-const AUDIO_SETTINGS_STORAGE_KEY = 'videojuego_2d_audio_settings';
+export interface AudioSettings {
+  sfxVolume: number;
+  musicVolume: number;
+}
+
+const AUDIO_SETTINGS_STORAGE_KEY = 'kymos_audio_settings';
 
 export const DEFAULT_AUDIO_SETTINGS: Readonly<AudioSettings> = {
   sfxVolume: 0.7,

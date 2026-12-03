@@ -11,7 +11,7 @@ function createWindow() {
     minWidth: 836,
     minHeight: 596,
     title: 'Kymos',
-    backgroundColor: '#0b0f19',
+    backgroundColor: '#2b243b',
     autoHideMenuBar: true,
     fullscreenable: true,
     webPreferences: {

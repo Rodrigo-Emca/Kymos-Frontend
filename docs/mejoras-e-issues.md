@@ -14,6 +14,7 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 06 | Revisar vulnerabilidades en `devDependencies` (`npm audit`) | Issue | No realizada |
 | 07 | Guardado de partida y opción "Volver al menú" desde pausa | Mejora | No realizada |
 | 08 | Evolucionar el cliente hacia el corte vertical (*Vertical Slice*) de Kymos | Mejora | No realizada |
+| 09 | Pulir arte del fondo de la pantalla inicial (ilustración dedicada o parallax con capas) | Mejora | No realizada |
 
 ---
 
@@ -150,3 +151,20 @@ Definir el motor gráfico/arquitectura del *Vertical Slice* de Kymos reutilizand
 
 #### 3. Test / Criterio de verificación
 Validar un primer corte vertical jugable en Web, Mobile y PC con pruebas automatizadas del núcleo de reglas.
+
+---
+
+### 09 - Pulir arte del fondo de la pantalla inicial (ilustración dedicada o parallax con capas)
+
+- **Tipo:** Mejora
+- **Prioridad:** Media
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+La escena actual de `src/title-scene.ts` funciona como base cálida y animada en Canvas 2D (luciérnagas, humo, movimiento suave), pero una ilustración artesanal por capas (o fondos dedicados en *soft-pixel* / pintura digital) elevará notablemente el acabado visual de la cabaña y el paisaje.
+
+#### 2. Solución / Desarrollo propuesto
+Mantener los efectos dinámicos en Canvas (luciérnagas, humo de chimenea, nubes y destellos de farol) superpuestos sobre capas ilustradas en PNG/WebP o assets definitivos cuando se consolide la dirección de arte de Kymos.
+
+#### 3. Test / Criterio de verificación
+Comprobar carga sin errores en Web, Mobile y PC (Electron) manteniendo 60 FPS fluidos y nitidez en pantallas HiDPI.
