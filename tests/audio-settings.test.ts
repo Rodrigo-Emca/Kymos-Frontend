@@ -4,7 +4,7 @@ import {
   clampVolume,
   DEFAULT_AUDIO_SETTINGS,
   type StorageLike,
-} from '../src/audio-settings';
+} from '../src/core/services/audio-settings';
 
 class MemoryStorage implements StorageLike {
   private readonly data = new Map<string, string>();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeJoystickState } from '../src/touch-joystick';
+import { computeJoystickState } from '../src/platform/touch-joystick';
 
 describe('computeJoystickState', () => {
   it('devuelve vector cero cuando el desplazamiento está dentro de la zona muerta', () => {

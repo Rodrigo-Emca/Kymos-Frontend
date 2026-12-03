@@ -4,7 +4,7 @@ import {
   isFullscreenSupported,
   shouldPromptLandscape,
   toggleFullscreen,
-} from '../src/fullscreen';
+} from '../src/platform/fullscreen';
 
 describe('shouldPromptLandscape', () => {
   it('pide girar a horizontal solo en dispositivos táctiles en orientación vertical', () => {

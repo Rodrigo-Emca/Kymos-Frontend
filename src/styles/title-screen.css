@@ -1,48 +1,3 @@
-:root {
-  --sky-dusk: #2b243b;
-  --sky-lavender: #5b4568;
-  --sky-peach: #da8d6b;
-  --sky-amber: #f3c784;
-
-  --parchment: #faf1df;
-  --linen: #efe0c2;
-  --ink-sepia: #352620;
-  --wood-dark: #4d352b;
-  --wood-warm: #7d5540;
-  --honey-gold: #e8a85a;
-  --lantern-warm: #ffd88a;
-  --clay-accent: #c86d51;
-  --meadow-light: #88a96b;
-
-  --panel-bg: rgba(42, 31, 34, 0.72);
-  --panel-border: rgba(243, 199, 132, 0.42);
-  --panel-inner-line: rgba(250, 241, 223, 0.14);
-
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-pixel-soft: 'Pixelify Sans', 'Trebuchet MS', sans-serif;
-  --font-ui: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background-color: var(--sky-dusk);
-  color: var(--parchment);
-  font-family: var(--font-ui);
-  -webkit-font-smoothing: antialiased;
-  overscroll-behavior: none;
-}
-
 .title-screen {
   position: relative;
   width: 100vw;
@@ -57,7 +12,6 @@ body {
   user-select: none;
 }
 
-/* Lienzo soft-pixel artesanal de fondo */
 .title-scene-canvas {
   position: absolute;
   inset: 0;
@@ -68,18 +22,26 @@ body {
   z-index: 0;
 }
 
-/* Atmósfera cálida suave que une el pixel art con la UI */
 .atmosphere-vignette {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 42%, rgba(252, 228, 176, 0.12) 0%, rgba(43, 36, 59, 0.16) 54%, rgba(30, 22, 34, 0.62) 100%),
-    linear-gradient(180deg, rgba(43, 36, 59, 0.34) 0%, rgba(43, 36, 59, 0) 32%, rgba(33, 25, 28, 0.56) 100%);
+    radial-gradient(
+      circle at 50% 42%,
+      rgba(252, 228, 176, 0.12) 0%,
+      rgba(43, 36, 59, 0.16) 54%,
+      rgba(30, 22, 34, 0.62) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(43, 36, 59, 0.34) 0%,
+      rgba(43, 36, 59, 0) 32%,
+      rgba(33, 25, 28, 0.56) 100%
+    );
 }
 
-/* Barra superior discreta */
 .top-bar {
   position: relative;
   z-index: 2;
@@ -122,11 +84,6 @@ body {
   color: var(--parchment);
 }
 
-.top-pill-btn.hidden {
-  display: none;
-}
-
-/* Escenario central */
 .hero-stage {
   position: relative;
   z-index: 2;
@@ -180,7 +137,6 @@ body {
   text-shadow: 0 1px 6px rgba(24, 16, 20, 0.8);
 }
 
-/* Tarjeta del menú: marco artesanal soft-pixel con esquinas suavizadas */
 .menu-panel {
   position: relative;
   width: 100%;
@@ -199,7 +155,6 @@ body {
   gap: 10px;
 }
 
-/* Detalles sutiles de esquina inspirados en pixel art fino (sin verse cuadrado) */
 .corner-dot {
   position: absolute;
   width: 6px;
@@ -313,7 +268,6 @@ body {
   font-size: 0.95rem;
 }
 
-/* Aviso suave cuando se toca un botón aún en construcción */
 .menu-toast {
   min-height: 28px;
   padding: 5px 14px;
@@ -334,7 +288,6 @@ body {
   transform: translateY(0);
 }
 
-/* Pie sutil */
 .bottom-hint {
   position: relative;
   z-index: 2;
@@ -366,7 +319,6 @@ body {
   }
 }
 
-/* Adaptación cómoda para móvil y pantallas bajitas en horizontal */
 @media (max-width: 600px) {
   .top-pill-label {
     display: none;
