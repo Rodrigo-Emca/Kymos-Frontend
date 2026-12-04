@@ -211,6 +211,32 @@ function drawWoodRings(ctx: CanvasRenderingContext2D, size: number): void {
   }
 }
 
+function drawLeafCluster(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  tones: [string, string, string, string]
+): void {
+  ctx.fillStyle = tones[0];
+  ctx.fillRect(0, 0, size, size);
+
+  for (let y = 0; y < size; y += 4) {
+    for (let x = 0; x < size; x += 4) {
+      const hash = (x * 19 + y * 37) % 17;
+      const offsetX = (y / 4) % 2 === 0 ? 0 : 2;
+      const px = (x + offsetX) % size;
+
+      ctx.fillStyle = hash < 5 ? tones[0] : hash < 11 ? tones[1] : hash < 15 ? tones[2] : tones[3];
+      ctx.fillRect(px, y, 4, 3);
+      ctx.fillRect((px + 1) % size, (y + 1) % size, 2, 3);
+
+      if (hash === 1 || hash === 9) {
+        ctx.fillStyle = 'rgba(43, 30, 27, 0.24)';
+        ctx.fillRect(px, (y + 3) % size, 3, 1);
+      }
+    }
+  }
+}
+
 function drawEarthBank(ctx: CanvasRenderingContext2D, size: number): void {
   // Borde superior de césped/arena colgando sobre el talud de tierra
   ctx.fillStyle = '#6c4934';
@@ -249,6 +275,14 @@ export class PixelMaterialPalette {
   public readonly mossAccent: THREE.MeshLambertMaterial;
   public readonly clothAccent: THREE.MeshLambertMaterial;
   public readonly earthBank: THREE.MeshLambertMaterial;
+  public readonly bushLeaf: THREE.MeshLambertMaterial;
+  public readonly sproutLeaf: THREE.MeshLambertMaterial;
+  public readonly stemGreen: THREE.MeshLambertMaterial;
+  public readonly reedHead: THREE.MeshLambertMaterial;
+  public readonly flowerCream: THREE.MeshLambertMaterial;
+  public readonly flowerGold: THREE.MeshLambertMaterial;
+  public readonly flowerPeach: THREE.MeshLambertMaterial;
+  public readonly berryRed: THREE.MeshLambertMaterial;
 
   private readonly textures: THREE.Texture[] = [];
   private readonly materials: THREE.Material[] = [];
@@ -275,6 +309,18 @@ export class PixelMaterialPalette {
     );
     const ringsTex = createPixelCanvasTexture(32, drawWoodRings);
     const earthBankTex = createPixelCanvasTexture(32, drawEarthBank);
+    const bushLeafTex = createPixelCanvasTexture(
+      32,
+      (ctx, s) => drawLeafCluster(ctx, s, ['#44642a', '#5b7e35', '#789b42', '#9fb855']),
+      2,
+      2
+    );
+    const sproutLeafTex = createPixelCanvasTexture(
+      32,
+      (ctx, s) => drawLeafCluster(ctx, s, ['#5a8235', '#739f41', '#91b84f', '#b8cf68']),
+      1,
+      1
+    );
 
     this.textures.push(
       woodPlanksTex,
@@ -289,7 +335,9 @@ export class PixelMaterialPalette {
       doorTex,
       barkTex,
       ringsTex,
-      earthBankTex
+      earthBankTex,
+      bushLeafTex,
+      sproutLeafTex
     );
 
     this.woodPlanks = this.track(new THREE.MeshLambertMaterial({ map: woodPlanksTex }));
@@ -307,6 +355,14 @@ export class PixelMaterialPalette {
     this.mossAccent = this.track(new THREE.MeshLambertMaterial({ color: 0x6f8d42 }));
     this.clothAccent = this.track(new THREE.MeshLambertMaterial({ color: 0xd96e4c }));
     this.earthBank = this.track(new THREE.MeshLambertMaterial({ map: earthBankTex }));
+    this.bushLeaf = this.track(new THREE.MeshLambertMaterial({ map: bushLeafTex }));
+    this.sproutLeaf = this.track(new THREE.MeshLambertMaterial({ map: sproutLeafTex }));
+    this.stemGreen = this.track(new THREE.MeshLambertMaterial({ color: 0x567738 }));
+    this.reedHead = this.track(new THREE.MeshLambertMaterial({ color: 0x6b4028 }));
+    this.flowerCream = this.track(new THREE.MeshLambertMaterial({ color: 0xf9ebbd }));
+    this.flowerGold = this.track(new THREE.MeshLambertMaterial({ color: 0xf4c864 }));
+    this.flowerPeach = this.track(new THREE.MeshLambertMaterial({ color: 0xea8b68 }));
+    this.berryRed = this.track(new THREE.MeshLambertMaterial({ color: 0xcf4b42 }));
   }
 
   public dispose(): void {

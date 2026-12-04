@@ -22,6 +22,7 @@ export type { CameraSnapshot, IsometricCameraOptions } from './camera';
 export { EditorTextureCache } from './texture-cache';
 export { PixelMaterialPalette } from './pixel-textures';
 export { buildRuinedCabinModel } from './cabin-model';
+export { buildPlantModel, PLANT_3D_IDS } from './plant-models';
 export {
   buildStructureModel,
   disposeObject3DGeometries,

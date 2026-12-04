@@ -127,12 +127,23 @@ export class PropsRenderLayer {
       const center = footprintCenterToWorld(placed.x, placed.y, span.width, span.height);
       const rotRad = -(placed.rotation * Math.PI) / 180;
 
-      // 1. Estructuras y props rígidos: geometría 3D real anclada al piso
+      // 1. Estructuras, plantas bajas y props rígidos: geometría 3D real anclada al piso
       if (asset.renderStyle === 'structure') {
         const model = buildStructureModel(asset.id, this.pixelPalette);
         if (model) {
-          model.position.set(center.x, 0, center.z);
-          model.rotation.y = rotRad;
+          const terrainId = getTerrainAt(map, placed.x, placed.y);
+          const sitsOnWater = asset.id === 'plant-reeds' || asset.id === 'plant-lilypad';
+          const groundY = sitsOnWater && isWaterTerrainId(terrainId) ? WATER_SURFACE_Y : 0;
+          model.position.set(center.x, groundY, center.z);
+
+          // Variación orgánica sutil de giro para plantas y arbustos cuando no tienen ángulo forzado
+          const isOrganicPlant = asset.category === 'plantas' || asset.id === 'farm-sprouts';
+          const organicTwist =
+            isOrganicPlant && placed.rotation === 0
+              ? ((Math.sin(placed.x * 12.9898 + placed.y * 78.233) * 43758.5453) % 1) * Math.PI * 2
+              : 0;
+          model.rotation.y = rotRad + organicTwist;
+
           // Si una cerca se coloca en diagonal (45°/135°/225°/315°), extiende su largo √2 para unir esquinas
           if (
             (asset.id === 'struct-fence-wood' || asset.id === 'struct-fence-broken') &&

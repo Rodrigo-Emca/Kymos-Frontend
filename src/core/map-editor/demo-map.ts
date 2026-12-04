@@ -207,6 +207,11 @@ export function createStarterValleyMap(
   tryPlaceAsset(map, 'res-log-mossy', cx + 5, cy - 1, 0);
   tryPlaceAsset(map, 'res-stump', cx + 6, cy - 4, 0);
   tryPlaceAsset(map, 'res-rock-mossy', cx - 4, cy - 6, 0);
+  tryPlaceAsset(map, 'plant-bush-flowers', cx - 3, cy - 2, 0);
+  tryPlaceAsset(map, 'plant-bush-berries', cx + 4, cy - 2, 0);
+  tryPlaceAsset(map, 'plant-bush-lush', cx - 3, cy - 5, 0);
+  tryPlaceAsset(map, 'plant-wildflowers', cx + 4, cy + 1, 0);
+  tryPlaceAsset(map, 'plant-wildflowers', cx - 3, cy + 1, 0);
 
   // Muelle de pesca adentrándose hacia el estanque
   tryPlaceAsset(map, 'dock-fishing', pondX - 5, pondY - 3, 270);

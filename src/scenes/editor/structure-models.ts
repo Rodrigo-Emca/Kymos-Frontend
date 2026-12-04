@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { buildRuinedCabinModel } from './cabin-model';
 import type { PixelMaterialPalette } from './pixel-textures';
+import { buildPlantModel, PLANT_3D_IDS } from './plant-models';
 
 export const SUPPORTED_STRUCTURE_IDS = [
   'struct-cabin-ruined',
@@ -15,6 +16,7 @@ export const SUPPORTED_STRUCTURE_IDS = [
   'res-log-mossy',
   'res-stump',
   'struct-plot-stake',
+  ...PLANT_3D_IDS,
 ] as const;
 
 const SUPPORTED_SET = new Set<string>(SUPPORTED_STRUCTURE_IDS);
@@ -302,7 +304,7 @@ export function buildStructureModel(
     case 'struct-plot-stake':
       return buildPlotStake(palette);
     default:
-      return null;
+      return buildPlantModel(assetId, palette);
   }
 }
 
