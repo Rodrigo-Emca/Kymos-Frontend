@@ -16,6 +16,7 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 08 | Evolucionar el cliente hacia el corte vertical (*Vertical Slice*) de Kymos | Mejora | No realizada |
 | 09 | Pulir arte del fondo de la pantalla inicial (ilustración dedicada o parallax con capas) | Mejora | No realizada |
 | 10 | Pantallas de carga y transiciones de zona en vista diorama 2.5D con horizonte | Mejora | No realizada |
+| 11 | Reemplazar los 7 sprites pequeños "Base v1" restantes por láminas HD-2D dedicadas | Mejora | No realizada |
 
 ---
 
@@ -186,3 +187,20 @@ Reutilizar ilustraciones en estilo **Soft Pixel Art / HD-2D con perspectiva dior
 
 #### 3. Test / Criterio de verificación
 Mostrar la transición 2.5D al cargar una partida o cambiar de escenario sin saltos visuales ni demoras perceptibles en Web, Mobile y PC.
+
+---
+
+### 11 - Reemplazar los 7 sprites pequeños "Base v1" restantes por láminas HD-2D dedicadas
+
+- **Tipo:** Mejora
+- **Prioridad:** Media
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+En la Fase 2 (`T-009`), 24 de los 31 recursos iniciales ya cuentan con arte Soft Pixel Art HD-2D definitivo (los 8 terrenos, 4 árboles, 3 arbustos, 4 props de piedras/madera, 2 muelles, puente de madera y 2 modelos de cabaña en mal estado). Quedan 7 piezas menores con sprites limpios **Base v1** (`plant-reeds`, `plant-lilypad`, `plant-wildflowers`, `struct-fence-wood`, `struct-fence-broken`, `struct-plot-stake` y `farm-sprouts`).
+
+#### 2. Solución / Desarrollo propuesto
+Al renovarse la cuota de generación de imágenes, generar las 3 láminas restantes sobre fondo `#FF00FF`, recortarlas con `SpriteSlicer` y reemplazar los archivos `.png` en las mismas rutas de `public/assets/library/` sin modificar ningún código del editor ni del catálogo.
+
+#### 3. Test / Criterio de verificación
+Ejecutar `npm test` (`tests/asset-library.test.ts`) e inspeccionar visualmente los 30 recursos en `http://localhost:5173/concepts/library.html`.

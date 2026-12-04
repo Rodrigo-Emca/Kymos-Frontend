@@ -1,0 +1,45 @@
+export {
+  DEFAULT_MAP_SIZE,
+  MAP_FORMAT_VERSION,
+  MAP_SIZE_PRESETS,
+  MAX_MAP_SIZE,
+  MIN_MAP_SIZE,
+} from './types';
+export type {
+  BrushSize,
+  CreateMapOptions,
+  DiagonalTileOverlay,
+  MapDocument,
+  ObjectRotation,
+  PlacedObject,
+  PlaceObjectInput,
+  TileCoord,
+  TileSplitCorner,
+} from './types';
+export {
+  cloneMapDocument,
+  createMapDocument,
+  generateMapId,
+  getTerrainAt,
+  isInBounds,
+  isValidMapDimension,
+} from './map-factory';
+export {
+  canPlaceObject,
+  clearDiagonalTileAt,
+  findObjectAt,
+  floodFillTerrain,
+  getDiagonalTileAt,
+  getOppositeCorner,
+  getRotatedFootprint,
+  paintTerrainBrush,
+  paintTerrainTile,
+  paintTerrainTriangle,
+  placeObject,
+  removeObjectAt,
+  removeObjectByUid,
+} from './map-operations';
+export { HistoryStack } from './history-stack';
+export { parseMapDocument, serializeMapDocument } from './map-serializer';
+export type { MapParseResult } from './map-serializer';
+export { createStarterValleyMap } from './demo-map';

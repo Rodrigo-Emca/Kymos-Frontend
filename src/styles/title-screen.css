@@ -53,6 +53,17 @@
   gap: 12px;
 }
 
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top-pill-dev {
+  border-color: rgba(232, 168, 90, 0.42);
+  color: var(--lantern-warm);
+}
+
 .version-pill,
 .top-pill-btn {
   display: inline-flex;

@@ -38,10 +38,15 @@ function setupFullscreenButton(fullscreenBtn: HTMLButtonElement): void {
   });
 }
 
+export interface TitleMenuOptions {
+  isActive?: () => boolean;
+}
+
 /**
  * Controlador desacoplado del menú de la pantalla inicial (mouse, toque, teclado y toast).
  */
-export function initTitleMenu(): void {
+export function initTitleMenu(options: TitleMenuOptions = {}): void {
+  const isActive = options.isActive ?? (() => true);
   const fullscreenBtn = document.getElementById('btn-fullscreen');
   if (fullscreenBtn instanceof HTMLButtonElement) {
     setupFullscreenButton(fullscreenBtn);
@@ -81,6 +86,7 @@ export function initTitleMenu(): void {
   setSelected(0);
 
   window.addEventListener('keydown', (event) => {
+    if (!isActive()) return;
     if (event.key === 'ArrowDown' || event.key === 's' || event.key === 'S') {
       event.preventDefault();
       setSelected(selectedIndex + 1);
