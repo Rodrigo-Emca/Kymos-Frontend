@@ -7,6 +7,7 @@ Todos los cambios relevantes de este repositorio se documentan en este archivo s
 ## [Unreleased]
 
 ### Agregado
+- **Exploración visual, galería de conceptos y dirección de arte HD-2D (`public/concepts/`, `docs/direccion-de-arte-y-escenarios.md`):** 6 conceptos comparativos de la parcela inicial, galería interactiva con filtros/zoom, aprobación oficial de **Soft Pixel Art / HD-2D Isométrico en Three.js** (ángulo vertical fijo + giro horizontal `Q`/`E`), idea guardada de pantallas de carga 2.5D (`docs/mejoras-e-issues.md #10`) y plan modular del Editor de Mapas (`T-008` a `T-013`) (`docs/03 - Exploración visual, galería de conceptos y dirección de arte HD-2D.md`).
 - **Arquitectura modular y sistema de seguimiento (`docs/`):** mapa de capas (`config/`, `core/`, `platform/`, `scenes/title/`, `ui/`, `styles/`), guía `docs/arquitectura-modular.md`, índice `docs/README.md` y tableros vivos `docs/tareas-pendientes.md` y `docs/bugs-y-errores.md` (`docs/02 - Arquitectura modular y sistema de seguimiento de Frontend.md`).
 - **Pantalla inicial y menú de acceso de Kymos** (`index.html`, `src/styles/`, `src/ui/title-menu/`, `src/scenes/title/`, `src/config/theme.ts`): paleta inicial cálida *"Valle al Atardecer"*, paisaje animado en estilo *soft-pixel* (atardecer, cabaña en 3/4, huerta, arroyo, arco de piedra, humo y luciérnagas) y menú translúcido cálido navegable por mouse, toque y teclado (`docs/01 - Limpieza del prototipo base y pantalla inicial de Kymos.md`).
 

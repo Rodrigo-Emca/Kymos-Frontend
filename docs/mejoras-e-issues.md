@@ -15,6 +15,7 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 07 | Guardado de partida y opción "Volver al menú" desde pausa | Mejora | No realizada |
 | 08 | Evolucionar el cliente hacia el corte vertical (*Vertical Slice*) de Kymos | Mejora | No realizada |
 | 09 | Pulir arte del fondo de la pantalla inicial (ilustración dedicada o parallax con capas) | Mejora | No realizada |
+| 10 | Pantallas de carga y transiciones de zona en vista diorama 2.5D con horizonte | Mejora | No realizada |
 
 ---
 
@@ -168,3 +169,20 @@ Mantener los efectos dinámicos en Canvas (luciérnagas, humo de chimenea, nubes
 
 #### 3. Test / Criterio de verificación
 Comprobar carga sin errores en Web, Mobile y PC (Electron) manteniendo 60 FPS fluidos y nitidez en pantallas HiDPI.
+
+---
+
+### 10 - Pantallas de carga y transiciones de zona en vista diorama 2.5D con horizonte
+
+- **Tipo:** Mejora
+- **Prioridad:** Baja
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Durante la exploración visual de la rama `#003`, se eligió la vista isométrica 3/4 en Soft Pixel Art / HD-2D para la jugabilidad principal, mientras que las vistas diorama 2.5D con horizonte abierto (`public/concepts/escenarios/05-soft-pixel-hd2d-diorama-25d.jpg`) destacaron por su valor atmosférico y narrativo.
+
+#### 2. Solución / Desarrollo propuesto
+Reutilizar ilustraciones en estilo **Soft Pixel Art / HD-2D con perspectiva diorama 2.5D y horizonte** como fondos para **pantallas de carga**, transiciones entre regiones/biomas o aperturas de capítulos/estaciones, acompañadas de textos breves o consejos literarios.
+
+#### 3. Test / Criterio de verificación
+Mostrar la transición 2.5D al cargar una partida o cambiar de escenario sin saltos visuales ni demoras perceptibles en Web, Mobile y PC.

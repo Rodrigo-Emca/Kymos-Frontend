@@ -8,11 +8,17 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | :-: | :--- | :---: | :---: | :--- |
 | T-001 | Definir arquitectura modular por capas y sistema de seguimiento en `docs/` | Alta | `#002` | Completada (03/12/2026) |
 | T-002 | Integrar pantalla de acceso (Login Google / Email) conectada a Supabase Auth | Alta | Pendiente | Pendiente |
-| T-003 | Configurar Three.js y montar la escena 3D base del *Vertical Slice* (terreno, luz y cámara) | Alta | Pendiente | Pendiente |
-| T-004 | Implementar movimiento del personaje 3D (teclado PC + joystick táctil móvil) | Alta | Pendiente | Pendiente |
+| T-003 | Configurar Three.js HD-2D Isométrico (escena base, luz cálida y cámara fija con giro `Q`/`E`) | Alta | `#004` | Pendiente |
+| T-004 | Implementar movimiento del personaje (teclado PC + joystick táctil móvil) | Alta | Pendiente | Pendiente |
 | T-005 | Crear primer módulo de granja (parcelas interactivas en `src/core/farm/`) | Media | Pendiente | Pendiente |
 | T-006 | Construir UI del Libro de Tareas y primer diálogo con NPC literario | Media | Pendiente | Pendiente |
 | T-007 | Conectar guardado local (PC/caché) + sincronización con `Kymos-Backend` | Alta | Pendiente | Pendiente |
+| T-008 | Fase 1 Editor · Modelo de datos de mapas por tiles (`80×80`), operaciones puras, Undo/Redo y JSON | Alta | `#004` | Pendiente |
+| T-009 | Fase 2 Editor · Biblioteca de Recursos Soft Pixel Art organizada por temáticas | Alta | `#004` | Pendiente |
+| T-010 | Fase 3 Editor · Botón "Desarrollador" y visor HD-2D Three.js con WASD, zoom y giro `Q`/`E` | Alta | `#004` | Pendiente |
+| T-011 | Fase 4 Editor · Herramientas de pintado de terrenos y colocación de objetos desde la Biblioteca | Alta | `#004` | Pendiente |
+| T-012 | Fase 5 Editor · Guardado local, carga, exportación e importación de mapas `.json` | Alta | `#004` | Pendiente |
+| T-013 | Fase 6 Editor · Puente `MapLoader` para abrir mapas creados en el Editor desde la aventura | Media | Pendiente | Pendiente |
 
 ---
 
@@ -76,3 +82,57 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 - **Estado:** Pendiente
 - **Descripción:** Implementar `SaveManager` con `saveVersion` y `updatedAt` para guardar en nube (navegador) y local + sync (Electron) con detección de conflictos.
 - **Criterio de cierre:** Pruebas unitarias de resolución de conflictos y persistencia real probada contra `Kymos-Backend` (`DB_SCHEMA=dev`).
+
+---
+
+### T-008 - Fase 1 Editor · Modelo de datos de mapas por tiles y lógica pura
+- **Prioridad:** Alta
+- **Rama:** `004-feature-biblioteca-recursos-y-editor-mapas`
+- **Estado:** Pendiente
+- **Descripción:** Crear `src/core/map-editor/` (sin DOM) con formato `kymos-map-v1`, creación de mapas `N×M` (ej. `80×80`) con terreno base, pintado de tiles, relleno por área, colocación/borrado de objetos con footprint, pila de deshacer/rehacer y serialización/validación JSON.
+- **Criterio de cierre:** Suite de tests unitarios en Vitest en verde + `npm run build` sin errores.
+
+---
+
+### T-009 - Fase 2 Editor · Biblioteca de Recursos Soft Pixel Art organizada por temáticas
+- **Prioridad:** Alta
+- **Rama:** `004-feature-biblioteca-recursos-y-editor-mapas`
+- **Estado:** Pendiente
+- **Descripción:** Construir el catálogo modular (`src/assets/library/`) y los recursos visuales iniciales en estilo `01 · Soft Pixel Art / HD-2D` agrupados por temáticas (Terrenos, Árboles, Plantas y Arbustos, Piedras y Madera, Agua y Muelles, Estructuras y Granja).
+- **Criterio de cierre:** Todos los recursos catalogados, renderizables y listos para previsualización en el panel lateral y uso sobre mapas.
+
+---
+
+### T-010 - Fase 3 Editor · Botón "Desarrollador" y visor HD-2D Three.js
+- **Prioridad:** Alta
+- **Rama:** `004-feature-biblioteca-recursos-y-editor-mapas`
+- **Estado:** Pendiente
+- **Descripción:** Añadir acceso **"Desarrollador"** en la web y montar el visor HD-2D Isométrico en Three.js con ángulo vertical fijo, desplazamiento WASD relativo a cámara, rotación horizontal `Q`/`E`, zoom y grilla activable.
+- **Criterio de cierre:** Navegación fluida a 60 FPS en un mapa `80×80` y retorno limpio al menú de Kymos.
+
+---
+
+### T-011 - Fase 4 Editor · Herramientas de pintado de terrenos y colocación de objetos
+- **Prioridad:** Alta
+- **Rama:** `004-feature-biblioteca-recursos-y-editor-mapas`
+- **Estado:** Pendiente
+- **Descripción:** Integrar asistente "Nuevo Mapa" (tamaño y terreno base), navegador de la Biblioteca por temáticas, pinceles de terreno (`1×1`, `3×3`, relleno), colocación de props con previsualización bajo el cursor, borrador, cuentagotas y atajos `Ctrl+Z` / `Ctrl+Y`.
+- **Criterio de cierre:** Crear y poblar un escenario completo (`80×80`) con terrenos, árboles, piedras, muelles y cabaña.
+
+---
+
+### T-012 - Fase 5 Editor · Guardado local, carga, exportación e importación `.json`
+- **Prioridad:** Alta
+- **Rama:** `004-feature-biblioteca-recursos-y-editor-mapas`
+- **Estado:** Pendiente
+- **Descripción:** Implementar gestor de mapas guardados en `localStorage` junto con exportación e importación validada de archivos `.json` (`kymos-map-v1`) para versionar mapas oficiales en `public/maps/`.
+- **Criterio de cierre:** Exportar un mapa `80×80`, recargar la app e importarlo intacto; tests de validación en verde.
+
+---
+
+### T-013 - Fase 6 Editor · Puente `MapLoader` hacia el juego principal
+- **Prioridad:** Media
+- **Rama:** Por asignar
+- **Estado:** Pendiente
+- **Descripción:** Reutilizar el cargador de mapas y la biblioteca de recursos dentro de `src/scenes/world/` para abrir los escenarios diseñados en el Editor al iniciar la aventura.
+- **Criterio de cierre:** Cargar `public/maps/parcela-inicial.json` desde "Iniciar aventura" con la misma cámara HD-2D.
