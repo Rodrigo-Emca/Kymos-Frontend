@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -9,6 +9,17 @@ import {
 } from '../src/core/world';
 
 const DEG = Math.PI / 180;
+const PILOT_CHARACTER_SLUGS = ['vulpes-cervus', 'procyon-bubo', 'procyon-hydrochoerus'] as const;
+
+function readPngDimensions(filePath: string): { width: number; height: number } {
+  const buf = readFileSync(filePath);
+  // PNG signature: 89 50 4E 47 0D 0A 1A 0A; IHDR width/height at offsets 16 and 20 (big-endian)
+  expect(buf.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  return {
+    width: buf.readUInt32BE(16),
+    height: buf.readUInt32BE(20),
+  };
+}
 
 describe('player-sprite-direction (Billboard HD-2D)', () => {
   it('normaliza ángulos con signo en (-π, π]', () => {
@@ -71,19 +82,18 @@ describe('player-sprite-direction (Billboard HD-2D)', () => {
     });
   });
 
-  it('cuenta con los archivos PNG optimizados del personaje piloto Vulpes-Cervus', () => {
-    const sheetPath = resolve(
-      process.cwd(),
-      'public/assets/characters/vulpes-cervus/spritesheet.png'
-    );
-    const portraitPath = resolve(
-      process.cwd(),
-      'public/assets/characters/vulpes-cervus/portrait.png'
-    );
+  it.each(PILOT_CHARACTER_SLUGS)(
+    'cuenta con spritesheet 576×576 y portrait 256×256 PNG optimizados para %s',
+    (slug) => {
+      const sheetPath = resolve(process.cwd(), `public/assets/characters/${slug}/spritesheet.png`);
+      const portraitPath = resolve(process.cwd(), `public/assets/characters/${slug}/portrait.png`);
 
-    expect(existsSync(sheetPath)).toBe(true);
-    expect(existsSync(portraitPath)).toBe(true);
-    expect(statSync(sheetPath).size).toBeGreaterThan(5000);
-    expect(statSync(portraitPath).size).toBeGreaterThan(2000);
-  });
+      expect(existsSync(sheetPath)).toBe(true);
+      expect(existsSync(portraitPath)).toBe(true);
+      expect(statSync(sheetPath).size).toBeGreaterThan(5000);
+      expect(statSync(portraitPath).size).toBeGreaterThan(2000);
+      expect(readPngDimensions(sheetPath)).toEqual({ width: 576, height: 576 });
+      expect(readPngDimensions(portraitPath)).toEqual({ width: 256, height: 256 });
+    }
+  );
 });

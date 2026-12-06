@@ -99,7 +99,7 @@ Nombres propuestos siguiendo la **regla de orden flexible / eufonía** (pueden a
 | 5 | Zorro + Oso | **`Ursus-Vulpes`** | Guardián Ágil / Vanguardia de Expedición | Ilustración bípeda (`02.15.35`) |
 | 6 | Zorro + Tejón | **`Vulpes-Meles`** | Excavador / Minero de Ruinas | Ilustración bípeda (`02.15.48`) |
 | 7 | Zorro + Castor | **`Vulpes-Castor`** | Ingeniero Constructor / Artesano Fluvial | Ilustración bípeda (`02.16.05`) |
-| 8 | Zorro + Ciervo | **`Vulpes-Cervus`** | Mago Silvestre / Mensajero Veloz | Ilustración bípeda (`02.14.44`) |
+| 8 | Zorro + Ciervo | **`Vulpes-Cervus`** | Mago Silvestre / Mensajero Veloz | **Piloto HD-2D listo** (`public/assets/characters/vulpes-cervus/`) |
 
 ### Grupo B — Cruces con Gato (`Felis`, sin repetir Zorro) · 7/7 con concepto (Ilustración)
 
@@ -117,8 +117,8 @@ Nombres propuestos siguiendo la **regla de orden flexible / eufonía** (pueden a
 
 | # | Combinación | Especie en Latín (Propuesta) | Arquetipo / Rol Sugerido | Estado de Arte Actual |
 | :-: | :--- | :--- | :--- | :--- |
-| 16 | Mapache + Búho | **`Procyon-Bubo`** *(alt. `Procyon-Strix`)* | Cartógrafo Nocturno / Erudito Viajero | **Soft Pixel Art** (`02.52.49`) |
-| 17 | Mapache + Carpincho | **`Procyon-Hydrochoerus`** | Granja & Comercio / Horticultor Amigable | **Soft Pixel Art** (`02.52.57`) |
+| 16 | Mapache + Búho | **`Procyon-Bubo`** *(alt. `Procyon-Strix`)* | Cartógrafo Nocturno / Erudito Viajero | **Piloto HD-2D listo** (`public/assets/characters/procyon-bubo/`) |
+| 17 | Mapache + Carpincho | **`Procyon-Hydrochoerus`** | Granja & Comercio / Horticultor Amigable | **Piloto HD-2D listo** (`public/assets/characters/procyon-hydrochoerus/`) |
 | 18 | Mapache + Oso | **`Ursus-Procyon`** | Caravanero Guardián / Mercader Robusto | **Soft Pixel Art** (`02.53.04`) |
 | 19 | Mapache + Tejón | **`Meles-Procyon`** | Prospector / Buscador de Tesoros y Minerales | **Soft Pixel Art** (`02.53.11`) |
 | 20 | Mapache + Castor | **`Castor-Procyon`** | Maestro Inventor / Constructor Comerciante | **Soft Pixel Art** (`02.53.19`) |

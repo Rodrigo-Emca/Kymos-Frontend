@@ -24,8 +24,8 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-016 | Arte + Biblioteca · Investigar y expandir variedad de árboles, plantas y objetos varios en Soft Pixel Art | Media | Pendiente | Pendiente |
 | T-017 | Reglas de colocación de objetos por superficie (solo tierra, solo agua, orilla/puentes y semillas solo sobre Tierra Arada) | Alta | Pendiente | Pendiente |
 | T-018 | Animaciones ambientales en juego (viento en árboles/plantas, movimiento en agua/ríos y posibles zonas de efecto pintables) | Media *(debatible)* | Pendiente | Pendiente |
-| T-019 | Personajes · Catálogo tipado de especies latinas, 8 stats base, generador aleatorio y servicio de unicidad de nombre | Alta | `#006` | Pendiente |
-| T-020 | Arte Personajes · Pipeline Soft Pixel Art con túnica inicial básica común y spritesheet direccional HD-2D (frente/costado/espalda, caminar/correr) | Alta | `#006` | En curso (Paso 1 validado) |
+| T-019 | Personajes · Catálogo tipado de especies latinas, 8 stats base, generador aleatorio y servicio de unicidad de nombre | Alta | `#006` | En curso (Paso 3) |
+| T-020 | Arte Personajes · Pipeline Soft Pixel Art con túnica inicial básica común y spritesheet direccional HD-2D (frente/costado/espalda, caminar/correr) | Alta | `#006` | Completada (06/12/2026) |
 | T-021 | UI Creación de Personaje · Menú al iniciar nueva aventura (nombre único + aleatorio, género, selector de especie y panel de stats) | Alta | `#006` | Pendiente |
 | T-022 | Mundo HD-2D · Integrar personaje elegido en `WorldView` con render direccional sincronizado a la rotación `Q`/`E` | Alta | `#006` | Pendiente |
 
@@ -203,7 +203,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 ### T-019 - Personajes · Catálogo tipado de especies latinas, 8 stats base, generador aleatorio y unicidad de nombre
 - **Prioridad:** Alta
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** Pendiente (Paso 3)
+- **Estado:** En curso (Paso 3)
 - **Descripción:** Crear `src/core/characters/` (lógica pura sin DOM) con: catálogo de especies puras e híbridas (`biblia-de-personajes.md`) usando nomenclatura latina y los 8 atributos definitivos (presupuesto fijo inmutable), generador de nombres aleatorios de fantasía acogedora y servicio de validación de unicidad de nombre (formato + consulta a API/Backend con respaldo local para modo offline/dev).
 - **Criterio de cierre:** Tests unitarios en Vitest validando presupuesto de stats, unicidad case-insensitive, normalización de nombres y generador aleatorio sin duplicados inmediatos.
 
@@ -212,7 +212,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 ### T-020 - Arte Personajes · Pipeline Soft Pixel Art con túnica inicial básica y spritesheet direccional HD-2D
 - **Prioridad:** Alta
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** En curso — Paso 1 completado y validado el 06/12/2026 (`Vulpes-Cervus` + Billboard HD-2D direccional aprobado en navegador); resta Paso 2 (sumar 1–2 personajes piloto más)
+- **Estado:** Completada el 06/12/2026 — Set piloto de 3 personajes contrastantes aprobado (`Vulpes-Cervus`, `Procyon-Bubo` y `Procyon-Hydrochoerus`), cada uno con spritesheet `3×3` (`576×576`), retrato (`256×256`), túnica inicial común de lino, escala normalizada y eje vertical estable.
 - **Descripción:** Transformar los conceptos iniciales de personajes en assets Soft Pixel Art optimizados (`public/assets/characters/`) donde **todos visten la misma túnica inicial básica** (sin ropa de rol ni herramientas, preparándolos para futuro equipamiento y baúl). Primero validar **1 personaje de prueba** sobre el mapa real hasta asegurar fluidez visual/animación sin cortes, y luego completar un **set piloto de 2 a 3 personajes bien distintos** con retratos y spritesheets direccionales (frente, espalda, costado espejable; reposo, caminata y carrera).
 - **Criterio de cierre:** Set piloto de 2 a 3 personajes disponible en `public/assets/characters/` con túnica común consistente, fondos limpios, proporciones homogéneas y movimiento validado en navegador sin glitches.
 
