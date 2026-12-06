@@ -1,3 +1,4 @@
+import rawCatalogData from './catalog-data.json';
 import type {
   BaseSpeciesInfo,
   BaseSpeciesLatin,
@@ -93,81 +94,104 @@ export const BASE_SPECIES_LATIN_INFO: Readonly<Record<BaseSpeciesLatin, BaseSpec
 };
 
 /**
- * Catálogo cerrado y pre-diseñado de personajes jugables de Kymos.
+ * Catálogo cerrado y pre-diseñado de personajes jugables de Kymos, cargado desde
+ * `catalog-data.json` (fuente única compartida con el Editor Dev de Personajes y Stats).
  * Todos comienzan con la misma túnica inicial básica de lino y cinturón de cuerda;
  * los 8 atributos base son inmutables y suman exactamente `CHARACTER_STAT_BUDGET` (25).
  */
-export const CHARACTER_CATALOG: readonly CharacterSpeciesDefinition[] = [
-  {
-    id: 'vulpes-cervus',
-    latinName: 'Vulpes-Cervus',
-    commonName: 'Zorro-Ciervo',
-    parentSpecies: ['Vulpes', 'Cervus'],
-    archetype: 'Mago Silvestre · Mensajero Veloz',
-    description:
-      'Ágil, intuitivo y de paso ligero. Sus astas rúnicas canalizan con naturalidad la magia del bosque mientras recorre el valle sin esfuerzo.',
-    playable: true,
-    spriteSheetUrl: './assets/characters/vulpes-cervus/spritesheet.png',
-    portraitUrl: './assets/characters/vulpes-cervus/portrait.png',
-    accentColor: '#d97b3e',
-    baseStats: {
-      fuerza: 2,
-      agilidad: 5,
-      inteligencia: 5,
-      resistencia: 2,
-      destreza: 3,
-      carisma: 2,
-      suerte: 3,
-      energia: 3,
-    },
-  },
-  {
-    id: 'procyon-bubo',
-    latinName: 'Procyon-Bubo',
-    commonName: 'Mapache-Búho',
-    parentSpecies: ['Procyon', 'Bubo'],
-    archetype: 'Cartógrafo Nocturno · Erudito Viajero',
-    description:
-      'Observador incansable de mirada dorada y manos minuciosas. Combina sabiduría arcana con instinto artesanal para descubrir secretos y tesoros.',
-    playable: true,
-    spriteSheetUrl: './assets/characters/procyon-bubo/spritesheet.png',
-    portraitUrl: './assets/characters/procyon-bubo/portrait.png',
-    accentColor: '#c98e42',
-    baseStats: {
-      fuerza: 1,
-      agilidad: 3,
-      inteligencia: 5,
-      resistencia: 2,
-      destreza: 4,
-      carisma: 3,
-      suerte: 4,
-      energia: 3,
-    },
-  },
-  {
-    id: 'procyon-hydrochoerus',
-    latinName: 'Procyon-Hydrochoerus',
-    commonName: 'Mapache-Carpincho',
-    parentSpecies: ['Procyon', 'Hydrochoerus'],
-    archetype: 'Horticultor Amigable · Granja y Comercio',
-    description:
-      'De trato sereno y temple resistente. Sobresale cultivando la tierra, negociando con los aldeanos y sosteniendo jornadas largas con una sonrisa.',
-    playable: true,
-    spriteSheetUrl: './assets/characters/procyon-hydrochoerus/spritesheet.png',
-    portraitUrl: './assets/characters/procyon-hydrochoerus/portrait.png',
-    accentColor: '#9c6644',
-    baseStats: {
-      fuerza: 3,
-      agilidad: 2,
-      inteligencia: 2,
-      resistencia: 4,
-      destreza: 4,
-      carisma: 5,
-      suerte: 2,
-      energia: 3,
-    },
-  },
-] as const;
+const liveCharacterCatalog: CharacterSpeciesDefinition[] = (
+  rawCatalogData as unknown as CharacterSpeciesDefinition[]
+).map((entry) => cloneCharacterSpecies(entry));
+
+export const CHARACTER_CATALOG: readonly CharacterSpeciesDefinition[] = liveCharacterCatalog;
+
+export interface CharacterValidationResult {
+  readonly valid: boolean;
+  readonly statSum: number;
+  readonly errors: readonly string[];
+}
+
+export function cloneCharacterSpecies(
+  entry: CharacterSpeciesDefinition
+): CharacterSpeciesDefinition {
+  const parents: readonly [BaseSpeciesLatin] | readonly [BaseSpeciesLatin, BaseSpeciesLatin] =
+    entry.parentSpecies.length === 2
+      ? [entry.parentSpecies[0], entry.parentSpecies[1]]
+      : [entry.parentSpecies[0]];
+
+  return {
+    ...entry,
+    parentSpecies: parents,
+    baseStats: { ...entry.baseStats },
+  };
+}
+
+export function validateCharacterSpeciesEntry(
+  entry: CharacterSpeciesDefinition
+): CharacterValidationResult {
+  const errors: string[] = [];
+  if (!entry.id.trim()) {
+    errors.push('El identificador (id) es obligatorio.');
+  }
+  if (!entry.latinName.trim()) {
+    errors.push('El nombre en latín es obligatorio.');
+  }
+  if (!entry.commonName.trim()) {
+    errors.push('El nombre común es obligatorio.');
+  }
+  if (!entry.archetype.trim()) {
+    errors.push('El arquetipo es obligatorio.');
+  }
+
+  let statSum = 0;
+  for (const meta of CHARACTER_STAT_LIST) {
+    const val = entry.baseStats[meta.key];
+    if (!Number.isInteger(val) || val < MIN_BASE_STAT_VALUE || val > MAX_BASE_STAT_VALUE) {
+      errors.push(
+        `${meta.label} debe ser un entero entre ${MIN_BASE_STAT_VALUE} y ${MAX_BASE_STAT_VALUE}.`
+      );
+    }
+    statSum += Number.isFinite(val) ? val : 0;
+  }
+
+  if (statSum !== CHARACTER_STAT_BUDGET) {
+    const diff = statSum - CHARACTER_STAT_BUDGET;
+    errors.push(
+      diff > 0
+        ? `Sobran ${diff} punto(s) de atributo (${statSum}/${CHARACTER_STAT_BUDGET}).`
+        : `Faltan ${Math.abs(diff)} punto(s) de atributo (${statSum}/${CHARACTER_STAT_BUDGET}).`
+    );
+  }
+
+  return {
+    valid: errors.length === 0,
+    statSum,
+    errors,
+  };
+}
+
+export function getCharacterCatalog(): readonly CharacterSpeciesDefinition[] {
+  return liveCharacterCatalog;
+}
+
+export function applyCharacterCatalogUpdates(
+  nextCatalog: readonly CharacterSpeciesDefinition[]
+): void {
+  if (nextCatalog.length === 0) {
+    throw new Error('El catálogo de personajes no puede quedar vacío.');
+  }
+  for (const entry of nextCatalog) {
+    const check = validateCharacterSpeciesEntry(entry);
+    if (!check.valid) {
+      throw new Error(`Personaje inválido (${entry.latinName || entry.id}): ${check.errors[0]}`);
+    }
+  }
+  liveCharacterCatalog.splice(
+    0,
+    liveCharacterCatalog.length,
+    ...nextCatalog.map((entry) => cloneCharacterSpecies(entry))
+  );
+}
 
 export function sumCharacterStats(stats: CharacterStats): number {
   let total = 0;

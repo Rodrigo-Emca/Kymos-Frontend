@@ -1,0 +1,68 @@
+[
+  {
+    "id": "vulpes-cervus",
+    "latinName": "Vulpes-Cervus",
+    "commonName": "Zorro-Ciervo",
+    "parentSpecies": ["Vulpes", "Cervus"],
+    "archetype": "Mago Silvestre · Mensajero Veloz",
+    "description": "Ágil, intuitivo y de paso ligero. Sus astas rúnicas canalizan con naturalidad la magia del bosque mientras recorre el valle sin esfuerzo.",
+    "playable": true,
+    "spriteSheetUrl": "./assets/characters/vulpes-cervus/spritesheet.png",
+    "portraitUrl": "./assets/characters/vulpes-cervus/portrait.png",
+    "accentColor": "#d97b3e",
+    "baseStats": {
+      "fuerza": 2,
+      "agilidad": 5,
+      "inteligencia": 5,
+      "resistencia": 2,
+      "destreza": 3,
+      "carisma": 2,
+      "suerte": 3,
+      "energia": 3
+    }
+  },
+  {
+    "id": "procyon-bubo",
+    "latinName": "Procyon-Bubo",
+    "commonName": "Mapache-Búho",
+    "parentSpecies": ["Procyon", "Bubo"],
+    "archetype": "Cartógrafo Nocturno · Erudito Viajero",
+    "description": "Observador incansable de mirada dorada y manos minuciosas. Combina sabiduría arcana con instinto artesanal para descubrir secretos y tesoros.",
+    "playable": true,
+    "spriteSheetUrl": "./assets/characters/procyon-bubo/spritesheet.png",
+    "portraitUrl": "./assets/characters/procyon-bubo/portrait.png",
+    "accentColor": "#c98e42",
+    "baseStats": {
+      "fuerza": 1,
+      "agilidad": 3,
+      "inteligencia": 5,
+      "resistencia": 2,
+      "destreza": 4,
+      "carisma": 3,
+      "suerte": 4,
+      "energia": 3
+    }
+  },
+  {
+    "id": "procyon-hydrochoerus",
+    "latinName": "Procyon-Hydrochoerus",
+    "commonName": "Mapache-Carpincho",
+    "parentSpecies": ["Procyon", "Hydrochoerus"],
+    "archetype": "Horticultor Amigable · Granja y Comercio",
+    "description": "De trato sereno y temple resistente. Sobresale cultivando la tierra, negociando con los aldeanos y sosteniendo jornadas largas con una sonrisa.",
+    "playable": true,
+    "spriteSheetUrl": "./assets/characters/procyon-hydrochoerus/spritesheet.png",
+    "portraitUrl": "./assets/characters/procyon-hydrochoerus/portrait.png",
+    "accentColor": "#9c6644",
+    "baseStats": {
+      "fuerza": 3,
+      "agilidad": 2,
+      "inteligencia": 2,
+      "resistencia": 4,
+      "destreza": 4,
+      "carisma": 5,
+      "suerte": 2,
+      "energia": 3
+    }
+  }
+]

@@ -7,6 +7,7 @@ import { NewMapModal } from './new-map-modal';
 export interface DevLauncherOptions {
   root: HTMLElement;
   onSelectMap: (map: MapDocument, options?: { isNew?: boolean }) => void;
+  onOpenCharacters?: () => void;
   onExit: () => void;
 }
 
@@ -31,6 +32,7 @@ export class DevLauncherView {
   private readonly root: HTMLElement;
   private readonly repo: DevMapRepository;
   private readonly onSelectMap: (map: MapDocument, options?: { isNew?: boolean }) => void;
+  private readonly onOpenCharacters?: () => void;
   private readonly onExit: () => void;
 
   private newMapModal: NewMapModal | null = null;
@@ -47,6 +49,7 @@ export class DevLauncherView {
     this.root = options.root;
     this.repo = new DevMapRepository();
     this.onSelectMap = options.onSelectMap;
+    this.onOpenCharacters = options.onOpenCharacters;
     this.onExit = options.onExit;
 
     this.render();
@@ -140,6 +143,15 @@ export class DevLauncherView {
             <button type="button" class="dev-hud-btn dev-btn-accent" data-launcher-demo>
               <span aria-hidden="true">🌿</span>
               <span>Abrir Demo 80×80</span>
+            </button>
+            <button
+              type="button"
+              class="dev-hud-btn dev-btn-accent"
+              data-launcher-characters
+              title="Inspeccionar y editar personajes y sus 8 stats base (catalog-data.json)"
+            >
+              <span aria-hidden="true">🐾</span>
+              <span>Personajes y Stats</span>
             </button>
           </div>
 
@@ -244,6 +256,12 @@ export class DevLauncherView {
       .querySelector<HTMLButtonElement>('[data-launcher-demo]')
       ?.addEventListener('click', () => {
         this.onSelectMap(createStarterValleyMap(), { isNew: true });
+      });
+
+    this.root
+      .querySelector<HTMLButtonElement>('[data-launcher-characters]')
+      ?.addEventListener('click', () => {
+        this.onOpenCharacters?.();
       });
 
     const fileInput = this.root.querySelector<HTMLInputElement>('[data-launcher-file-input]');

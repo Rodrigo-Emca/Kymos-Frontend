@@ -231,8 +231,14 @@ El jugador puede pulsar **Iniciar nueva aventura**, elegir un **nombre único** 
    - Intercalar la pantalla `src/ui/character-creator/` al pulsar **Iniciar nueva aventura**: campo de nombre + botón **🎲 Aleatorio** + indicador de disponibilidad, selector de **género**, grilla de personajes disponibles con retrato + especie en latín + barras de los **8 stats base**, y botón **Comenzar aventura**.
 5. **Paso 5 — Integración Final en el Mundo, Pruebas y Cierre (`T-022`):**
    - Conectar el personaje creado con `WorldView` (mostrando su sprite direccional en el mapa y su identidad en HUD/menú de pausa), correr `npm test` + `npm run build` (verificando que `dist/` no incluya `concepts/`) y documentar el hito `#006`.
-6. **Paso Extra (Solo DEV) — Herramienta de Desarrollador: Inspector y Editor de Personajes y Stats (`T-023`):**
-   - Sumar dentro del menú `🛠 Desarrollador` (aislado estrictamente con `import.meta.env.DEV` para no pasar a Producción, igual que el Editor de Mapas) un acceso web dedicado para listar cada personaje, previsualizar sus sprites/retratos y **editar sus 8 stats base** y datos de balanceo con control de presupuesto y guardado en desarrollo.
+6. **Paso Extra (Solo DEV · Completado) — Herramienta de Desarrollador: Inspector, Editor de Stats y Matriz 9×9 (`T-023`):**
+   - Implementado dentro de `🛠 Desarrollador` (`import.meta.env.DEV`, excluido de Producción) con guardado directo en `src/core/characters/catalog-data.json` y **Matriz 9×9 colapsable** (minimizada por defecto y con auto-minimizado al elegir personaje).
+7. **Próximo Paso 1 (antes de cerrar `#006`) — Animaciones de Inactividad (*Idle* expresivo, `T-024`):**
+   - Tras 15–20 segundos sin movimiento ni acciones, disparar micro-animaciones acogedoras (quedarse dormido con `Zzz`, silbar una melodía con notas musicales, o distraerse/jugar consigo mismo) para dar vida a la escena en reposo; se interrumpen al instante ante cualquier acción.
+8. **Próximo Paso 2 (antes de cerrar `#006`) — Salto corto cosmético con Barra Espaciadora (`T-025`):**
+   - Animación de pequeño salto al pulsar `Space` (arco en altura + ajuste de sombra), estrictamente visual sin alterar colisiones ni permitir saltar ríos ni caer al agua.
+9. **Próximo Paso 3 (antes de cerrar `#006`) — Completar la Matriz 9×9 paso a paso (`T-026`):**
+   - Generar, procesar con túnica inicial común y registrar por lotes las 42 especies/híbridos faltantes (9 puros + 33 híbridos) hasta completar los 45 personajes jugables de la matriz.
 
 ---
 

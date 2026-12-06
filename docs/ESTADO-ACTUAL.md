@@ -25,13 +25,17 @@ Completamos los **Pasos 1, 2 y 3 de la rama `#006` (`006-feature-seleccion-y-cre
   - Implementada `src/ui/character-creator/` (`character-creator.view.ts`, `sprite-preview.ts`) + `src/styles/character-creator.css` conectada en `src/main.ts` al pulsar **✦ Iniciar aventura** (y acceso rápido desde **Continuar viaje** con perfil guardado).
 - **Integración del Personaje Elegido en Mundo HD-2D (`T-022` completada y validada en navegador):**
   - Conectado `PlayerCharacterProfile` de punta a punta (`CharacterCreatorView` → `main.ts` → `WorldView` → `WorldViewport` → `PlayerCharacterMesh`) cargando el spritesheet direccional real de la especie elegida, mostrando la insignia compacta del viajero en el HUD y su ficha completa con los 8 stats en el menú de pausa (`Esc` / `☰`).
-- **Calidad verificada:** **`12` archivos / `68` tests en verde** (`npm test`) y **`npm run build`** limpio (`dist/concepts = 0`, `dist/dev-editor = 0`).
+- **Herramienta Dev de Personajes, Stats y Matriz 9×9 (`T-023` completada y validada en navegador):**
+  - Agregado acceso **🐾 Personajes y Stats** en **🛠 Desarrollador** (solo `import.meta.env.DEV`, 100 % excluido de Producción), con guardado directo en disco sobre `src/core/characters/catalog-data.json` (`/__dev/characters`), editor de los 8 stats (presupuesto fijo de 25 pts) y **Matriz 9×9 de especies** minimizada por defecto que se auto-minimiza al seleccionar un personaje.
+- **Calidad verificada:** **`12` archivos / `70` tests en verde** (`npm test`) y **`npm run build`** limpio (`dist/concepts = 0`, `dist/dev-* = 0`).
 
 ---
 
-## Qué pasos siguen (Plan `#006`)
+## Qué pasos siguen antes de cerrar la etapa `#006`
 
-1. **Paso Extra (Solo DEV · `T-023` · En curso):** Agregar en el **Modo Desarrollador (`🛠 Desarrollador`)** una herramienta web exclusiva de desarrollo (`import.meta.env.DEV`) para ver cada personaje, previsualizar sus sprites y **editar sus 8 stats base** y datos de balanceo con guardado directo en disco en desarrollo.
+1. **`T-024` — Animaciones de inactividad (*Idle* expresivo a los 15–20 s):** micro-animaciones en reposo cuando el personaje no se mueve ni ejecuta acciones (dormirse con `Zzz`, silbar melodía con notas, o jugar/distraerse consigo mismo).
+2. **`T-025` — Salto corto cosmético con Barra Espaciadora (`Space`):** pequeño salto expresivo visual (sin alterar colisiones ni permitir saltar ríos ni caer al agua).
+3. **`T-026` — Completar los 42 personajes restantes de la Matriz 9×9 (3 / 45 listos):** producción progresiva por lotes (9 especies puras + 33 híbridos restantes) con túnica inicial común, spritesheet `3×3`, retrato `256×256` y stats balanceados en `catalog-data.json`.
 
 ---
 

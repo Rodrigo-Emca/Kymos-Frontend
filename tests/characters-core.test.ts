@@ -3,6 +3,12 @@ import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { StorageLike } from '../src/core/types';
 import {
+  MATRIX_BASE_SPECIES_ORDER,
+  buildSpeciesMatrix,
+  createDraftSpeciesEntryFromPair,
+  findCatalogEntryForPair,
+} from '../src/ui/dev-editor/dev-species-matrix';
+import {
   BASE_SPECIES_LATIN_INFO,
   CHARACTER_CATALOG,
   CHARACTER_GENDERS,
@@ -14,8 +20,11 @@ import {
   CharacterProfileStore,
   MAX_BASE_STAT_VALUE,
   MIN_BASE_STAT_VALUE,
+  applyCharacterCatalogUpdates,
+  cloneCharacterSpecies,
   createPlayerCharacterProfile,
   generateRandomCharacterName,
+  getCharacterCatalog,
   getCharacterSpeciesById,
   getDefaultPlayableCharacter,
   getGenderLabel,
@@ -24,6 +33,7 @@ import {
   sanitizeCharacterName,
   sumCharacterStats,
   validateCharacterNameFormat,
+  validateCharacterSpeciesEntry,
 } from '../src/core/characters';
 
 function createMemoryStorage(): StorageLike {
@@ -231,5 +241,60 @@ describe('characters core — generador aleatorio y almacenamiento de perfil', (
 
     storage.setItem('kymos_active_character_v1', '{invalid-json');
     expect(store.loadActiveProfile()).toBeNull();
+  });
+
+  it('valida presupuesto de 25 puntos y actualiza el catálogo vivo al editar stats en modo dev', () => {
+    const originalSnapshot = getCharacterCatalog().map((entry) => cloneCharacterSpecies(entry));
+    const edited = cloneCharacterSpecies(originalSnapshot[0]);
+
+    // Desbalanceado (26 pts): debe fallar validación
+    const unbalanced = {
+      ...edited,
+      baseStats: { ...edited.baseStats, fuerza: edited.baseStats.fuerza + 1 },
+    };
+    const badCheck = validateCharacterSpeciesEntry(unbalanced);
+    expect(badCheck.valid).toBe(false);
+    expect(badCheck.statSum).toBe(CHARACTER_STAT_BUDGET + 1);
+    expect(() => applyCharacterCatalogUpdates([unbalanced, ...originalSnapshot.slice(1)])).toThrow();
+
+    // Balanceado (25 pts): +1 Fuerza, -1 Agilidad -> debe aplicar en memoria
+    const balanced = {
+      ...edited,
+      baseStats: {
+        ...edited.baseStats,
+        fuerza: edited.baseStats.fuerza + 1,
+        agilidad: edited.baseStats.agilidad - 1,
+      },
+    };
+    expect(validateCharacterSpeciesEntry(balanced).valid).toBe(true);
+    applyCharacterCatalogUpdates([balanced, ...originalSnapshot.slice(1)]);
+    expect(getCharacterSpeciesById(balanced.id)?.baseStats.fuerza).toBe(balanced.baseStats.fuerza);
+
+    // Restaurar snapshot original para no afectar otros tests
+    applyCharacterCatalogUpdates(originalSnapshot);
+    expect(getCharacterSpeciesById(balanced.id)?.baseStats.fuerza).toBe(
+      originalSnapshot[0].baseStats.fuerza
+    );
+  });
+
+  it('arma la Matriz 9×9 de especies base con acceso simétrico (A+B = B+A) y borradores válidos', () => {
+    const matrix = buildSpeciesMatrix(getCharacterCatalog());
+    expect(MATRIX_BASE_SPECIES_ORDER).toHaveLength(9);
+    expect(matrix).toHaveLength(9);
+    for (const row of matrix) {
+      expect(row).toHaveLength(9);
+    }
+
+    // Acceso simétrico al mismo híbrido desde ambos triángulos de la matriz
+    const a = findCatalogEntryForPair(getCharacterCatalog(), 'Vulpes', 'Cervus');
+    const b = findCatalogEntryForPair(getCharacterCatalog(), 'Cervus', 'Vulpes');
+    expect(a?.id).toBe('vulpes-cervus');
+    expect(b?.id).toBe('vulpes-cervus');
+
+    // Crear ficha borrador desde cualquier celda pendiente genera 25 pts válidos y playable=false
+    const draft = createDraftSpeciesEntryFromPair('Felis', 'Ursus');
+    expect(draft.latinName).toBe('Felis-Ursus');
+    expect(draft.playable).toBe(false);
+    expect(validateCharacterSpeciesEntry(draft).valid).toBe(true);
   });
 });

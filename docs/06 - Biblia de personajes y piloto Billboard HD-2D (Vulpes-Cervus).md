@@ -26,22 +26,28 @@ Se estableció la documentación maestra de personajes, se limpió `public/` de 
    - Módulo puro `src/core/world/player-sprite-direction.ts` que calcula la orientación relativa `playerFacingRad - cameraYawRad` con histéresis de `±6°` en diagonales (anti-parpadeo) y secuencia de caminata de 4 tiempos (`Paso A → Neutro → Paso B → Neutro`).
    - Reemplazo del placeholder de cubos en `src/scenes/world/player-mesh.ts` por un Billboard HD-2D Soft Pixel Art con compensación de perspectiva isométrica, sombra de contacto, respiración en reposo, rebote vertical al caminar/correr e inclinación sutil hacia adelante solo en perfil lateral.
    - Sincronización en tiempo real en `src/scenes/world/world-viewport.ts` al moverse y también al rotar la cámara estando quieto (`Q`/`E` o clic en rueda).
+4. **Núcleo de Datos, Stats, Nombres y Pantalla de Creación (`T-019`, `T-021` y `T-022` · Pasos 3, 4 y 5):**
+   - Capa pura `src/core/characters/` alimentada desde `catalog-data.json` con las 9 especies base latinas, presupuesto fijo inmutable de **25 puntos** en los 8 atributos, generador aleatorio acogedor por género, `CharacterNameRegistry` con unicidad insensible a mayúsculas y gancho asíncrono listo para `Kymos-Backend` (`T-007`), y `CharacterProfileStore`.
+   - Pantalla `src/ui/character-creator/` (lazy) al pulsar **✦ Iniciar aventura** con validación en vivo, botón **🎲 Aleatorio**, selector de género, grilla de especies con retratos, vista previa animada 2D (`Frente/Perfil/Espalda` · `Caminar/Quieto`) y barras de los 8 stats.
+   - Integración de punta a punta en `WorldView` y `WorldViewport`: el personaje elegido entra al valle con su spritesheet direccional real, insignia compacta en el HUD y ficha completa con sus 8 stats en el menú de pausa (`Esc` / `☰`).
+5. **Herramienta Dev de Personajes, Stats y Matriz 9×9 (`T-023` · Paso Extra, Solo DEV):**
+   - Acceso **🐾 Personajes y Stats** dentro de **🛠 Desarrollador** (`import.meta.env.DEV`, 100 % excluido de Producción) y middleware solo-dev `/__dev/characters` en `scripts/vite-dev-characters-plugin.mjs` que persiste cambios en `src/core/characters/catalog-data.json`.
+   - Incluye sección **⊞ Matriz 9×9 de Especies Base e Híbridos** minimizada por defecto (con acceso simétrico `A+B = B+A`, creación de fichas borrador de 25 pts y auto-minimizado al elegir personaje), inspector con spritesheet animado y editor de los 8 stats con control de presupuesto.
 
 - **Archivos afectados:**
-  - `docs/biblia-de-personajes.md` — Biblia viva de diseño, nomenclatura latina, matriz de híbridos y plan `#006`.
-  - `docs/README.md`, `docs/direccion-de-arte-y-escenarios.md`, `docs/arquitectura-modular.md`, `docs/tareas-pendientes.md`, `docs/ESTADO-ACTUAL.md` — actualización de índices, rutas de referencias y tablero de tareas (`T-019`–`T-022`).
-  - `public/concepts/*` — retirados de `public/` y movidos a `Kymos/referencias/concepts/` para no inflar `dist/`.
-  - `public/assets/characters/vulpes-cervus/{spritesheet.png, portrait.png}` — atlas `3×3` (`576×576`) y retrato (`256×256`) de **Vulpes-Cervus**.
-  - `public/assets/characters/procyon-bubo/{spritesheet.png, portrait.png}` — atlas `3×3` (`576×576`) y retrato (`256×256`) de **Procyon-Bubo**.
-  - `public/assets/characters/procyon-hydrochoerus/{spritesheet.png, portrait.png}` — atlas `3×3` (`576×576`) y retrato (`256×256`) de **Procyon-Hydrochoerus**.
-  - `src/core/world/player-sprite-direction.ts` — lógica pura de ángulo relativo, histéresis y ciclo de frames.
-  - `src/core/world/index.ts` — re-exportación del módulo direccional.
-  - `src/scenes/world/player-mesh.ts` — renderizado Billboard HD-2D direccional con soporte para carga de spritesheets por personaje.
-  - `src/scenes/world/world-viewport.ts` — paso de `cameraYawRad` al personaje en movimiento y al orbitar cámara.
-  - `tests/player-sprite-direction.test.ts` — 9 pruebas unitarias de orientación 360°, histéresis, ciclo de pasos y validación de firma/dimensiones PNG (`576×576` y `256×256`) para los 3 personajes piloto.
+  - `docs/biblia-de-personajes.md`, `docs/README.md`, `docs/direccion-de-arte-y-escenarios.md`, `docs/arquitectura-modular.md`, `docs/tareas-pendientes.md`, `docs/ESTADO-ACTUAL.md`.
+  - `public/concepts/*` — retirados de `public/` y movidos a `Kymos/referencias/concepts/`.
+  - `public/assets/characters/{vulpes-cervus,procyon-bubo,procyon-hydrochoerus}/{spritesheet.png, portrait.png}`.
+  - `src/core/characters/{catalog-data.json, catalog.ts, types.ts, name-registry.ts, name-generator.ts, profile-storage.ts, index.ts}`.
+  - `src/core/world/player-sprite-direction.ts`, `src/core/world/index.ts`.
+  - `src/scenes/world/player-mesh.ts`, `src/scenes/world/world-viewport.ts`.
+  - `src/ui/character-creator/{character-creator.view.ts, sprite-preview.ts}`, `src/styles/character-creator.css`.
+  - `src/ui/world/world.view.ts`, `src/styles/world-hud.css`, `src/main.ts`, `index.html`.
+  - `src/ui/dev-editor/{dev-launcher.ts, dev-characters.view.ts, dev-characters-repository.ts, dev-species-matrix.ts}`, `src/styles/dev-characters.css`, `scripts/vite-dev-characters-plugin.mjs`, `vite.tunnel.config.mjs`, `tsconfig.json`.
+  - `tests/player-sprite-direction.test.ts` (9 tests) y `tests/characters-core.test.ts` (11 tests).
 
 ## 3. Test
 
-- **Tests automatizados:** `npm --prefix Kymos-Frontend test` → **`11` archivos / `59` tests en verde** (incluyendo los 9 de `tests/player-sprite-direction.test.ts` que validan los 3 personajes piloto).
-- **Compilación / Tipado:** `npm --prefix Kymos-Frontend run build` (`tsc --noEmit && vite build --base=./`) → **limpio en `1.99s`**; verificado que `dist/concepts/` ya no se incluye en producción y que el set piloto completo en `dist/assets/characters/` (3 spritesheets + 3 retratos) pesa `~858 KB` totales.
-- **Pruebas manuales:** Paso 1 validado en navegador por el usuario sobre el valle jugable HD-2D; Paso 2 validado visualmente en comparativa conjunta sobre césped Kymos con los 3 diseños aprobados por el usuario.
+- **Tests automatizados:** `npm --prefix Kymos-Frontend test` → **`12` archivos / `70` tests en verde** (incluyendo 9 de `player-sprite-direction.test.ts` y 11 de `characters-core.test.ts`).
+- **Compilación / Tipado:** `npm --prefix Kymos-Frontend run build` (`tsc --noEmit && vite build --base=./`) → **limpio en `1.63s`**; verificado **`dist/concepts = 0`** y **`dist/dev-* = 0`** (Editor de Mapas y Editor de Personajes 100 % excluidos de Producción).
+- **Pruebas manuales:** Validado en navegador por el usuario todo el flujo: creación de personaje, entrada al valle con los 3 híbridos piloto, movimiento/cámara 360°, ficha de pausa y herramienta Dev de Personajes y Stats con Matriz 9×9 colapsable.

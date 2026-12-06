@@ -28,7 +28,10 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-020 | Arte Personajes · Pipeline Soft Pixel Art con túnica inicial básica común y spritesheet direccional HD-2D (frente/costado/espalda, caminar/correr) | Alta | `#006` | Completada (06/12/2026) |
 | T-021 | UI Creación de Personaje · Menú al iniciar nueva aventura (nombre único + aleatorio, género, selector de especie y panel de stats) | Alta | `#006` | Completada (06/12/2026) |
 | T-022 | Mundo HD-2D · Integrar personaje elegido en `WorldView` con render direccional sincronizado a la rotación `Q`/`E` | Alta | `#006` | Completada (06/12/2026) |
-| T-023 | Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes y sus 8 stats base | Media | `#006` | En curso (Paso extra) |
+| T-023 | Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes, sus 8 stats base y Matriz 9×9 | Media | `#006` | Completada (06/12/2026) |
+| T-024 | Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s: dormirse, silbar o distraerse) | Media | `#006` | Pendiente (antes de cerrar `#006`) |
+| T-025 | Personaje In-Game · Salto corto cosmético con Barra Espaciadora (`Space`, sin cruzar ríos ni caer al agua) | Media | `#006` | Pendiente (antes de cerrar `#006`) |
+| T-026 | Arte + Catálogo · Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (9 puros + 33 híbridos) | Alta | `#006` | Pendiente (antes de cerrar `#006`) |
 
 ---
 
@@ -237,9 +240,34 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 
 ---
 
-### T-023 - Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes y stats
+### T-023 - Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes, stats y Matriz 9×9
 - **Prioridad:** Media *(Paso extra de la etapa `#006`)*
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** En curso (Paso extra)
-- **Descripción:** Ampliar el **Modo Desarrollador (`🛠 Desarrollador`)** — estrictamente aislado bajo `import.meta.env.DEV` para que nunca pase a Producción — con un módulo de **Personajes y Stats** paralelo al Editor de Mapas. Permitirá inspeccionar desde la web cada especie/personaje del catálogo (retrato, spritesheet direccional animado, especie en latín, arquetipo y descripción) y **editar sus 8 stats base** controlando el presupuesto de puntos (25 pts) y guardando/exportando los ajustes para iterar el balanceo rápidamente.
-- **Criterio de cierre:** Acceso directo desde el lanzador de `🛠 Desarrollador` para visualizar y editar los stats base de cada personaje con validación de presupuesto y persistencia en modo dev, manteniéndose 100 % excluido del bundle de Producción (`npm run build`).
+- **Estado:** Completada el 06/12/2026 — Implementado y validado en navegador (`dev-characters.view.ts`, `dev-species-matrix.ts`, `dev-characters-repository.ts`, `dev-characters.css` y plugin solo-dev `/__dev/characters` hacia `catalog-data.json`), con Matriz 9×9 minimizada por defecto que se auto-minimiza al seleccionar personaje; 100 % excluido de Producción (`dist/dev-* = 0`, 70/70 tests).
+
+---
+
+### T-024 - Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s)
+- **Prioridad:** Media *(antes de cerrar `#006`)*
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Pendiente
+- **Descripción:** Dar vida al personaje cuando el jugador permanece **15 a 20 segundos sin moverse ni hacer clic en ninguna acción**, alternando micro-animaciones acogedoras (por ejemplo: quedarse dormido cabeceando con `Zzz` flotantes, silbar una melodía con notas musicales suaves, o distraerse/jugar mirando alrededor). Cualquier entrada de movimiento, salto o interacción cancela inmediatamente la animación de ocio y regresa al estado activo.
+- **Criterio de cierre:** Temporizador puro testeado con Vitest (reinicio ante movimiento/clics/salto) + al menos 2–3 micro-animaciones visibles en `PlayerCharacterMesh` que se interrumpan sin cortes al moverse.
+
+---
+
+### T-025 - Personaje In-Game · Salto corto cosmético con Barra Espaciadora (`Space`)
+- **Prioridad:** Media *(antes de cerrar `#006`)*
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Pendiente
+- **Descripción:** Permitir que el personaje dé un **pequeño salto expresivo al pulsar la Barra Espaciadora (`Space`)** — puramente visual/cosmético en esta etapa (arco suave en altura `Y` + reducción sutil de la sombra de contacto + pequeña compresión elástica al aterrizar). **Restricción clave:** no altera el mapa de colisiones ni permite saltar ríos, cercas ni caer al agua.
+- **Criterio de cierre:** Lógica de física vertical cosmética testeada (incluyendo enfriamiento/no doble salto en el aire y bloqueo cuando está en pausa) + animación fluida en `WorldViewport` / `PlayerCharacterMesh` tanto en reposo como al caminar o correr.
+
+---
+
+### T-026 - Arte + Catálogo · Producción paso a paso de los personajes restantes de la Matriz 9×9
+- **Prioridad:** Alta *(antes de cerrar `#006`, avance incremental por lotes)*
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Pendiente (3 / 45 listos: `Vulpes-Cervus`, `Procyon-Bubo`, `Procyon-Hydrochoerus`)
+- **Descripción:** Completar progresivamente las **9 especies puras** y los **33 híbridos simétricos restantes** de la Matriz 9×9 siguiendo estrictamente la Biblia de Personajes (bípedos, Soft Pixel Art con túnica inicial de lino y cinturón de cuerda, spritesheet `3×3` `576×576` con eje vertical estable, retrato `256×256` y ficha de 25 pts en `catalog-data.json`), trabajando en lotes controlados con validación visual por cada grupo.
+- **Criterio de cierre:** Las 45 especies/híbridos de la matriz 9×9 con spritesheet, retrato, ficha balanceada en 25 pts y seleccionables desde la Matriz 9×9 del Editor Dev y el creador de personaje.

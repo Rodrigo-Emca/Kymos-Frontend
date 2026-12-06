@@ -44,6 +44,7 @@ src/
 │   │   ├── demo-map.ts              # Generador de la Parcela Inicial 80×80
 │   │   └── index.ts
 │   ├── characters/                  # Núcleo puro de personajes, especies latinas, stats y nombres (0 DOM)
+│   │   ├── catalog-data.json        # Fuente única editable de especies, descripciones y 8 stats (25 pts)
 │   │   ├── types.ts                 # CharacterStats (8), CharacterGender, CharacterSpeciesDefinition, Profile
 │   │   ├── catalog.ts               # 9 especies base latinas, catálogo jugable con 25 pts fijos y factory
 │   │   ├── name-registry.ts         # Normalización, validación y unicidad case-insensitive (API-ready T-007)
@@ -99,7 +100,10 @@ src/
 │   ├── world/                       # HUD jugable, menú de pausa/cámara y menú contextual de objetos
 │   │   └── world.view.ts            # Orquestador HUD limpio (⛶ + ☰), pausa, cámara, mapas y joystick táctil
 │   ├── dev-editor/                  # Interfaz del Modo Desarrollador (SOLO DEV · excluido de Producción)
-│   │   ├── dev-launcher.ts          # Selector previo de mapa al pulsar Desarrollador desde el Menú
+│   │   ├── dev-launcher.ts          # Lanzador Dev: selector de mapas + acceso a Personajes y Stats
+│   │   ├── dev-characters.view.ts   # Inspector/Editor web de personajes, 8 stats y Matriz 9×9 colapsable
+│   │   ├── dev-characters-repository.ts # Persistencia solo-dev hacia catalog-data.json (/__dev/characters)
+│   │   ├── dev-species-matrix.ts    # Modelo 9×9 simétrico de las 9 especies base y 36 híbridos latinos
 │   │   ├── dev-map-repository.ts    # Repositorio dev sincronizado con public/maps/*.json (/__dev/maps)
 │   │   ├── editor-state.ts          # Estado puro: Seleccionar/Mover grupal, Pintar/Rect/Relleno, Undo/Redo
 │   │   ├── library-panel.ts         # Panel lateral colapsable de la Biblioteca por temáticas
@@ -114,7 +118,8 @@ src/
     ├── title-screen.css             # Estilos exclusivos de la pantalla de título
     ├── character-creator.css        # Estilos de la pantalla de creación y selección de personaje
     ├── world-hud.css                # Estilos del HUD jugable, pausa, cámara y menú contextual
-    └── dev-editor.css               # Estilos del Modo Desarrollador, Biblioteca y modales
+    ├── dev-editor.css               # Estilos del Modo Desarrollador, Biblioteca y modales
+    └── dev-characters.css           # Estilos del Editor Dev de Personajes, Stats y Matriz 9×9 (SOLO DEV)
 ```
 
 ---

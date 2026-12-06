@@ -21,13 +21,18 @@ export {
   CHARACTER_STAT_LIST,
   MAX_BASE_STAT_VALUE,
   MIN_BASE_STAT_VALUE,
+  applyCharacterCatalogUpdates,
+  cloneCharacterSpecies,
   createPlayerCharacterProfile,
+  getCharacterCatalog,
   getCharacterSpeciesById,
   getDefaultPlayableCharacter,
   getGenderLabel,
   getPlayableCharacters,
   getStatValue,
   sumCharacterStats,
+  validateCharacterSpeciesEntry,
+  type CharacterValidationResult,
 } from './catalog';
 
 export {
