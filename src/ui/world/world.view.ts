@@ -1,3 +1,8 @@
+import {
+  CHARACTER_STAT_LIST,
+  getGenderLabel,
+  type PlayerCharacterProfile,
+} from '../../core/characters';
 import { createStarterValleyMap } from '../../core/map-editor';
 import {
   CameraSettingsStore,
@@ -22,6 +27,7 @@ import { WorldViewport, type WorldObjectInteractEvent } from '../../scenes/world
 export interface WorldViewOptions {
   root: HTMLElement;
   initialLoad: WorldMapLoadResult;
+  characterProfile?: PlayerCharacterProfile | null;
   onExitToTitle: () => void;
 }
 
@@ -42,6 +48,7 @@ function escapeHtml(text: string): string {
 export class WorldView {
   private readonly root: HTMLElement;
   private readonly onExitToTitle: () => void;
+  private readonly characterProfile: PlayerCharacterProfile | null;
   private readonly viewport: WorldViewport;
   private readonly joystickController: TouchJoystickController;
   private readonly cameraSettingsStore: CameraSettingsStore;
@@ -76,6 +83,7 @@ export class WorldView {
   constructor(options: WorldViewOptions) {
     this.root = options.root;
     this.onExitToTitle = options.onExitToTitle;
+    this.characterProfile = options.characterProfile ?? null;
     this.availableMaps = options.initialLoad.availableMaps;
     this.activeFilename = options.initialLoad.filename ?? '__starter__';
     this.cameraSettingsStore = new CameraSettingsStore();
@@ -116,6 +124,7 @@ export class WorldView {
     this.viewport = new WorldViewport({
       container: stageEl,
       map: options.initialLoad.map,
+      characterSpriteSheetUrl: this.characterProfile?.spriteSheetUrl,
       cameraSettings: this.cameraSettingsStore.getSettings(),
       onCameraChange: (snapshot) => {
         this.cameraReadoutEl.textContent = `${snapshot.angleDeg}°`;
@@ -152,6 +161,10 @@ export class WorldView {
 
     if (options.initialLoad.warning) {
       this.showToast(options.initialLoad.warning);
+    } else if (this.characterProfile) {
+      this.showToast(
+        `✦ ${this.characterProfile.name} (${this.characterProfile.latinSpeciesName}) llega al valle`
+      );
     }
   }
 
@@ -170,15 +183,77 @@ export class WorldView {
   private renderShell(loadResult: WorldMapLoadResult): string {
     const map = loadResult.map;
     const subtitle = `${map.width}×${map.height} tiles · Valle al Atardecer`;
+    const profile = this.characterProfile;
+
+    const travelerPillHtml = profile
+      ? `
+          <button
+            type="button"
+            class="world-traveler-pill"
+            data-world-action="pause"
+            title="Ver ficha y atributos de ${escapeHtml(profile.name)}"
+          >
+            <img
+              class="world-traveler-portrait"
+              src="${escapeHtml(profile.portraitUrl)}"
+              alt="${escapeHtml(profile.latinSpeciesName)}"
+              width="36"
+              height="36"
+              draggable="false"
+            />
+            <div class="world-traveler-meta">
+              <span class="world-traveler-name">${escapeHtml(profile.name)}</span>
+              <span class="world-traveler-species">${escapeHtml(profile.latinSpeciesName)}</span>
+            </div>
+          </button>
+        `
+      : '';
+
+    const pauseCharacterCardHtml = profile
+      ? `
+          <div class="world-pause-character-card">
+            <div class="world-pause-char-top">
+              <img
+                class="world-pause-char-portrait"
+                src="${escapeHtml(profile.portraitUrl)}"
+                alt="${escapeHtml(profile.latinSpeciesName)}"
+                width="54"
+                height="54"
+                draggable="false"
+              />
+              <div class="world-pause-char-meta">
+                <div class="world-pause-char-name-row">
+                  <strong class="world-pause-char-name">${escapeHtml(profile.name)}</strong>
+                  <span class="world-pause-char-gender">${escapeHtml(getGenderLabel(profile.gender))}</span>
+                </div>
+                <span class="world-pause-char-species">${escapeHtml(profile.latinSpeciesName)} · ${escapeHtml(profile.commonSpeciesName)}</span>
+              </div>
+            </div>
+            <div class="world-pause-stats-mini">
+              ${CHARACTER_STAT_LIST.map(
+                (stat) => `
+                  <div class="world-pause-stat-chip ${profile.baseStats[stat.key] >= 4 ? 'is-high' : ''}" title="${escapeHtml(stat.label)}: ${escapeHtml(stat.description)}">
+                    <span>${escapeHtml(stat.shortLabel)}</span>
+                    <strong>${profile.baseStats[stat.key]}</strong>
+                  </div>
+                `
+              ).join('')}
+            </div>
+          </div>
+        `
+      : '';
 
     return `
       <div class="world-stage" data-world-stage>
         <header class="world-hud-top">
-          <div class="world-location-pill">
-            <span class="world-location-icon" aria-hidden="true">✦</span>
-            <div class="world-location-meta">
-              <span class="world-location-name" data-world-map-name>${escapeHtml(map.name)}</span>
-              <span class="world-location-sub" data-world-map-sub>${escapeHtml(subtitle)}</span>
+          <div class="world-hud-left">
+            ${travelerPillHtml}
+            <div class="world-location-pill">
+              <span class="world-location-icon" aria-hidden="true">✦</span>
+              <div class="world-location-meta">
+                <span class="world-location-name" data-world-map-name>${escapeHtml(map.name)}</span>
+                <span class="world-location-sub" data-world-map-sub>${escapeHtml(subtitle)}</span>
+              </div>
             </div>
           </div>
 
@@ -234,6 +309,8 @@ export class WorldView {
               <h2 class="world-pause-title">Tu viaje en el valle</h2>
               <p class="world-pause-subtitle" data-world-pause-sub>${escapeHtml(map.name)}</p>
             </div>
+
+            ${pauseCharacterCardHtml}
 
             <div class="world-pause-map-picker">
               <label class="world-pause-map-label" for="world-map-select">Escenario activo</label>

@@ -103,6 +103,7 @@ function bootstrap(): void {
       worldView = new WorldViewClass({
         root: worldRoot,
         initialLoad,
+        characterProfile: characterProfile ?? profileStore.loadActiveProfile(),
         onExitToTitle: showTitleView,
       });
     } catch {

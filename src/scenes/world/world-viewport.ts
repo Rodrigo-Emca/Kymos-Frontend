@@ -40,6 +40,7 @@ export interface WorldObjectInteractEvent {
 export interface WorldViewportOptions {
   container: HTMLElement;
   map: MapDocument;
+  characterSpriteSheetUrl?: string;
   cameraSettings?: Readonly<WorldCameraSettings>;
   onCameraChange?: (snapshot: WorldCameraSnapshot) => void;
   onPauseToggle?: () => void;
@@ -154,7 +155,9 @@ export class WorldViewport {
     this.terrainLayer.setTriangleGridVisible(false);
 
     this.propsLayer = new PropsRenderLayer(this.textureCache, this.pixelPalette);
-    this.playerMesh = new PlayerCharacterMesh();
+    this.playerMesh = new PlayerCharacterMesh({
+      spriteSheetUrl: options.characterSpriteSheetUrl,
+    });
 
     // Marcador cálido en el suelo para indicar el destino de la caminata automática
     const ringGeo = new THREE.RingGeometry(0.24, 0.34, 24);
@@ -258,6 +261,10 @@ export class WorldViewport {
 
   public resetCamera(): void {
     this.followCamera.resetView();
+  }
+
+  public setCharacterSpriteSheet(url: string): void {
+    this.playerMesh.setSpriteSheet(url);
   }
 
   public cancelAutoWalk(): void {

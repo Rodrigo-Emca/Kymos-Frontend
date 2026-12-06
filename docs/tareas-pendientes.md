@@ -27,8 +27,8 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-019 | Personajes · Catálogo tipado de especies latinas, 8 stats base, generador aleatorio y servicio de unicidad de nombre | Alta | `#006` | Completada (06/12/2026) |
 | T-020 | Arte Personajes · Pipeline Soft Pixel Art con túnica inicial básica común y spritesheet direccional HD-2D (frente/costado/espalda, caminar/correr) | Alta | `#006` | Completada (06/12/2026) |
 | T-021 | UI Creación de Personaje · Menú al iniciar nueva aventura (nombre único + aleatorio, género, selector de especie y panel de stats) | Alta | `#006` | Completada (06/12/2026) |
-| T-022 | Mundo HD-2D · Integrar personaje elegido en `WorldView` con render direccional sincronizado a la rotación `Q`/`E` | Alta | `#006` | En curso (Paso 5) |
-| T-023 | Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes y sus 8 stats base | Media | `#006` | Pendiente (Paso extra) |
+| T-022 | Mundo HD-2D · Integrar personaje elegido en `WorldView` con render direccional sincronizado a la rotación `Q`/`E` | Alta | `#006` | Completada (06/12/2026) |
+| T-023 | Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes y sus 8 stats base | Media | `#006` | En curso (Paso extra) |
 
 ---
 
@@ -231,7 +231,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 ### T-022 - Mundo HD-2D · Integrar personaje elegido en `WorldView` con render direccional
 - **Prioridad:** Alta
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** En curso (Paso 5)
+- **Estado:** Completada el 06/12/2026 — Validada en navegador por el usuario: el personaje elegido entra al valle con su spritesheet direccional real (`WorldViewport`), insignia compacta arriba a la izquierda, saludo de llegada y ficha con los 8 stats dentro del menú de pausa (`Esc` / `☰`).
 - **Descripción:** Conectar el perfil del personaje creado (`nombre`, `género`, `especie`, `stats`) con `WorldView` y actualizar el render del personaje en `src/scenes/world/` para mostrar el spritesheet direccional Soft Pixel Art del personaje elegido, seleccionando dinámicamente frente/costado/espalda según el ángulo relativo entre `facingRad` y `cameraYawRad` (`Q`/`E`) y animando reposo, caminata y carrera (`Shift`).
 - **Criterio de cierre:** El jugador entra al mapa jugable con el personaje seleccionado, lo ve girar correctamente respecto a la cámara en 360°, caminar/correr con fluidez y mantiene colisiones, A\* y menú contextual intactos.
 
@@ -240,6 +240,6 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 ### T-023 - Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes y stats
 - **Prioridad:** Media *(Paso extra de la etapa `#006`)*
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** Pendiente (Paso extra tras Paso 5)
+- **Estado:** En curso (Paso extra)
 - **Descripción:** Ampliar el **Modo Desarrollador (`🛠 Desarrollador`)** — estrictamente aislado bajo `import.meta.env.DEV` para que nunca pase a Producción — con un módulo de **Personajes y Stats** paralelo al Editor de Mapas. Permitirá inspeccionar desde la web cada especie/personaje del catálogo (retrato, spritesheet direccional animado, especie en latín, arquetipo y descripción) y **editar sus 8 stats base** controlando el presupuesto de puntos (25 pts) y guardando/exportando los ajustes para iterar el balanceo rápidamente.
 - **Criterio de cierre:** Acceso directo desde el lanzador de `🛠 Desarrollador` para visualizar y editar los stats base de cada personaje con validación de presupuesto y persistencia en modo dev, manteniéndose 100 % excluido del bundle de Producción (`npm run build`).
