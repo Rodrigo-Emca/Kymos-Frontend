@@ -19,6 +19,7 @@ import {
 import {
   buildObjectInteractionMenu,
   buildWorldCollisionMap,
+  createInitialJumpState,
   createInitialPlayerState,
   findApproachTileForObject,
   findSafeSpawnPoint,
@@ -28,6 +29,8 @@ import {
   isTileWalkable,
   loadWorldMap,
   PLAYER_COLLISION_RADIUS,
+  stepPlayerJump,
+  triggerPlayerJump,
   resolveCircleMovement,
   sortPublishedMaps,
   stepPlayerState,
@@ -388,5 +391,55 @@ describe('Pathfinding A*, diagnóstico de obstáculos e interacciones estilo Los
     if (approach) {
       expect(isTileWalkable(collision, Math.floor(approach.x), Math.floor(approach.z))).toBe(true);
     }
+  });
+});
+
+describe('Salto corto cosmético con Space (T-025)', () => {
+  it('completa un arco vertical corto sin doble salto en el aire y dispara justLanded al tocar suelo', () => {
+    let jump = createInitialJumpState();
+    expect(jump.isJumping).toBe(false);
+    expect(jump.height).toBe(0);
+
+    jump = triggerPlayerJump(jump);
+    expect(jump.isJumping).toBe(true);
+    expect(jump.justJumped).toBe(true);
+
+    // No debe permitir doble salto estando ya en el aire
+    const midairRetry = triggerPlayerJump(jump);
+    expect(midairRetry.justJumped).toBe(false);
+
+    let maxHeight = 0;
+    let landedCount = 0;
+    for (let i = 0; i < 40; i += 1) {
+      jump = stepPlayerJump(jump, 0.02);
+      if (jump.height > maxHeight) maxHeight = jump.height;
+      if (jump.justLanded) landedCount += 1;
+    }
+
+    expect(maxHeight).toBeGreaterThan(0.35);
+    expect(maxHeight).toBeLessThan(0.7);
+    expect(landedCount).toBe(1);
+    expect(jump.isJumping).toBe(false);
+    expect(jump.height).toBe(0);
+    expect(jump.landingSquash).toBe(0);
+  });
+
+  it('respeta el enfriamiento tras aterrizar y permite saltar de nuevo al finalizar', () => {
+    let jump = triggerPlayerJump(createInitialJumpState());
+    while (jump.isJumping) {
+      jump = stepPlayerJump(jump, 0.02);
+    }
+    expect(jump.justLanded).toBe(true);
+    expect(jump.cooldownSec).toBeGreaterThan(0);
+
+    // Durante el cooldown inmediato no vuelve a despegar
+    const blocked = triggerPlayerJump(jump);
+    expect(blocked.isJumping).toBe(false);
+
+    // Tras superar el cooldown vuelve a saltar limpiamente
+    jump = stepPlayerJump(jump, 0.1);
+    const secondJump = triggerPlayerJump(jump);
+    expect(secondJump.isJumping).toBe(true);
+    expect(secondJump.justJumped).toBe(true);
   });
 });

@@ -29,11 +29,11 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-021 | UI Creación de Personaje · Menú al iniciar nueva aventura (nombre único + aleatorio, género, selector de especie y panel de stats) | Alta | `#006` | Completada (06/12/2026) |
 | T-022 | Mundo HD-2D · Integrar personaje elegido en `WorldView` con render direccional sincronizado a la rotación `Q`/`E` | Alta | `#006` | Completada (06/12/2026) |
 | T-023 | Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes, sus 8 stats base y Matriz 9×9 | Media | `#006` | Completada (06/12/2026) |
-| T-024 | Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s: dormirse, silbar o distraerse) | Media | `#006` | Pendiente (antes de cerrar `#006`) |
-| T-025 | Personaje In-Game · Salto corto cosmético con `Space` + partículas de polvo al correr (`Shift`) y aterrizar | Media | `#006` | En curso (Paso 8) |
+| T-024 | Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s: dormirse, silbar o distraerse) | Media | `#006` | En curso (Paso 9) |
+| T-025 | Personaje In-Game · Salto corto cosmético con `Space` + partículas de polvo al correr (`Shift`) y aterrizar | Media | `#006` | Completada (06/12/2026) |
 | T-026 | Arte + Catálogo · Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (9 puros + 33 híbridos) | Alta | `#006` | Pendiente (antes de cerrar `#006`) |
 | T-027 | Modo Desarrollador (Solo DEV) · Botón `▶ Probar en el mapa` directo desde el Editor de Personajes | Media | `#006` | Completada (06/12/2026) |
-| T-028 | Personaje In-Game · Etiqueta opcional de nombre flotante sobre el personaje (alternable en Pausa) | Baja | `#006` | Pendiente (antes de cerrar `#006`) |
+| T-028 | Personaje In-Game · Etiqueta opcional de nombre flotante sobre el personaje (alternable en Pausa) | Baja | `#006` | En curso (Paso 9) |
 | T-029 | Diseño + UI · Rediseño del selector de especies en "Crea tu Viajero" para 45 personajes (dado aleatorio / Quiz de personalidad) | Media | `#006` | Pendiente (al final de `#006` · a definir) |
 
 ---
@@ -253,7 +253,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 ### T-024 - Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s)
 - **Prioridad:** Media *(antes de cerrar `#006`)*
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** Pendiente
+- **Estado:** En curso (Paso 9)
 - **Descripción:** Dar vida al personaje cuando el jugador permanece **15 a 20 segundos sin moverse ni hacer clic en ninguna acción**, alternando micro-animaciones acogedoras (por ejemplo: quedarse dormido cabeceando con `Zzz` flotantes, silbar una melodía con notas musicales suaves, o distraerse/jugar mirando alrededor). Cualquier entrada de movimiento, salto o interacción cancela inmediatamente la animación de ocio y regresa al estado activo.
 - **Criterio de cierre:** Temporizador puro testeado con Vitest (reinicio ante movimiento/clics/salto) + al menos 2–3 micro-animaciones visibles en `PlayerCharacterMesh` que se interrumpan sin cortes al moverse.
 
@@ -262,7 +262,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 ### T-025 - Personaje In-Game · Salto corto cosmético con `Space` + partículas de polvo
 - **Prioridad:** Media *(antes de cerrar `#006`)*
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** En curso (Paso 8)
+- **Estado:** Completada el 06/12/2026 — Validado en navegador: salto corto en arco `Y` con `Space` (`player-jump.ts`), sombra dinámica, compresión elástica al caer y pool de partículas cálidas (`dust-particles.ts`) al despegar, aterrizar y correr con `Shift`, sin alterar colisiones ni agua (72/72 tests).
 - **Descripción:** Permitir que el personaje dé un **pequeño salto expresivo al pulsar la Barra Espaciadora (`Space`)** — puramente visual/cosmético en esta etapa (arco suave en altura `Y` + reducción sutil de la sombra de contacto + pequeña compresión elástica al aterrizar) acompañado de **2–3 motitas cálidas de polvo** tanto al aterrizar del salto como al correr con `Shift`. **Restricción clave:** no altera el mapa de colisiones ni permite saltar ríos, cercas ni caer al agua.
 - **Criterio de cierre:** Lógica de física vertical cosmética testeada (incluyendo enfriamiento/no doble salto en el aire y bloqueo cuando está en pausa) + animación fluida y partículas sutiles en `WorldViewport` / `PlayerCharacterMesh` tanto en reposo como al caminar o correr.
 
@@ -289,7 +289,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 ### T-028 - Personaje In-Game · Etiqueta opcional de nombre sobre el personaje
 - **Prioridad:** Baja *(antes de cerrar `#006`)*
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** Pendiente
+- **Estado:** En curso (Paso 9)
 - **Descripción:** Mostrar opcionalmente el **nombre del personaje** flotando sutilmente sobre su cabeza en el valle HD-2D (con estética cálida acorde a la UI y un interruptor *Mostrar nombre sobre el personaje* dentro del menú de Pausa persistido en `localStorage`), sentando la base visual para futuras sesiones cooperativas/multijugador.
 - **Criterio de cierre:** Etiqueta legible que sigue al personaje en 360°/zoom/salto sin interferir con clics y toggle funcional persistente en Pausa.
 

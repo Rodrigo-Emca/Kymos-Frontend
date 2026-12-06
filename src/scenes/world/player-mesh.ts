@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   computeDirectionalSpritePose,
+  type PlayerJumpState,
   type SpriteFacingState,
   type PlayerState,
 } from '../../core/world';
@@ -40,6 +41,7 @@ export class PlayerCharacterMesh {
   private readonly spriteMesh: THREE.Mesh;
   private readonly spriteMaterial: THREE.MeshBasicMaterial;
   private readonly shadowMesh: THREE.Mesh;
+  private readonly shadowMaterial: THREE.MeshBasicMaterial;
   private readonly textureLoader = new THREE.TextureLoader();
 
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
@@ -73,6 +75,7 @@ export class PlayerCharacterMesh {
     });
     this.ownedGeometries.push(shadowGeo);
     this.ownedMaterials.push(shadowMat);
+    this.shadowMaterial = shadowMat;
     this.shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
     this.shadowMesh.position.y = 0.025;
     this.group.add(this.shadowMesh);
@@ -143,7 +146,8 @@ export class PlayerCharacterMesh {
   public syncFromState(
     state: PlayerState,
     dtSec: number,
-    cameraYawRad = this.currentCameraYaw
+    cameraYawRad = this.currentCameraYaw,
+    jumpState?: PlayerJumpState
   ): void {
     this.idleTime += dtSec;
     this.currentCameraYaw = cameraYawRad;
@@ -154,7 +158,30 @@ export class PlayerCharacterMesh {
     const pose = this.applyDirectionalPose(state);
     const signX = pose.flipX ? -1 : 1;
 
-    if (state.isMoving) {
+    const jumpHeight = jumpState?.height ?? 0;
+    const isJumping = Boolean(jumpState?.isJumping);
+    const landingSquash = jumpState?.landingSquash ?? 0;
+
+    let offsetY = 0;
+    let scaleXFactor = 1;
+    let scaleYFactor = 1;
+    let shadowScale = 1;
+    let shadowOpacity = 0.34;
+
+    if (isJumping) {
+      // Arco vertical cosmético: ligero estiramiento al subir y sombra que se reduce en el suelo
+      const velFactor = Math.max(-1, Math.min(1, (jumpState?.velocityY ?? 0) / 5.4));
+      offsetY = jumpHeight;
+      scaleXFactor = 1 - Math.max(0, velFactor) * 0.055;
+      scaleYFactor = 1 + Math.max(0, velFactor) * 0.085;
+      shadowScale = Math.max(0.54, 1 - jumpHeight * 0.65);
+      shadowOpacity = Math.max(0.14, 0.34 * (1 - jumpHeight * 0.52));
+
+      const sideLean =
+        pose.row === 'side' ? (pose.flipX ? 1 : -1) * (state.isMoving ? 0.04 : 0.015) : 0;
+      const tiltSettle = Math.min(1, dtSec * 16);
+      this.spriteMesh.rotation.z += (sideLean - this.spriteMesh.rotation.z) * tiltSettle;
+    } else if (state.isMoving) {
       const bounce = Math.abs(Math.sin(state.walkCycle)) * (state.isSprinting ? 0.08 : 0.04);
       const squash = Math.sin(state.walkCycle * 2) * (state.isSprinting ? 0.025 : 0.012);
       // Inclinación sutil hacia adelante SOLO en perfil lateral; de frente y de espaldas el torso
@@ -165,26 +192,34 @@ export class PlayerCharacterMesh {
           : 0;
       const tiltSettle = Math.min(1, dtSec * 16);
 
-      this.spriteMesh.position.y = this.groundOffsetY + bounce;
-      this.spriteMesh.scale.set(
-        signX * this.baseWidth * (1 - squash * 0.4),
-        this.baseHeight * (1 + squash),
-        1
-      );
+      offsetY = bounce;
+      scaleXFactor = 1 - squash * 0.4;
+      scaleYFactor = 1 + squash;
+      shadowScale = 1 - bounce * 1.15;
       this.spriteMesh.rotation.z += (sideLean - this.spriteMesh.rotation.z) * tiltSettle;
-      this.shadowMesh.scale.setScalar(1 - bounce * 1.15);
     } else {
       const breathe = Math.sin(this.idleTime * 2.6);
       const settle = Math.min(1, dtSec * 14);
-      this.spriteMesh.position.y = this.groundOffsetY;
-      this.spriteMesh.scale.set(
-        signX * this.baseWidth * (1 - breathe * 0.008),
-        this.baseHeight * (1 + breathe * 0.014),
-        1
-      );
+      scaleXFactor = 1 - breathe * 0.008;
+      scaleYFactor = 1 + breathe * 0.014;
       this.spriteMesh.rotation.z *= 1 - settle;
-      this.shadowMesh.scale.setScalar(1);
     }
+
+    if (landingSquash > 0 && !isJumping) {
+      // Compresión elástica suave al tocar tierra tras el salto
+      scaleXFactor *= 1 + landingSquash * 0.12;
+      scaleYFactor *= 1 - landingSquash * 0.13;
+      shadowScale *= 1 + landingSquash * 0.12;
+    }
+
+    this.spriteMesh.position.y = this.groundOffsetY + offsetY;
+    this.spriteMesh.scale.set(
+      signX * this.baseWidth * scaleXFactor,
+      this.baseHeight * scaleYFactor,
+      1
+    );
+    this.shadowMesh.scale.setScalar(shadowScale);
+    this.shadowMaterial.opacity = shadowOpacity;
   }
 
   public dispose(): void {

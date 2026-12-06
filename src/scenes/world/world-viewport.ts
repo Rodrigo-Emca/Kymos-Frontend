@@ -6,13 +6,17 @@ import type { Vector2 } from '../../core/types';
 import {
   buildObjectInteractionMenu,
   buildWorldCollisionMap,
+  createInitialJumpState,
   createInitialPlayerState,
   findApproachTileForObject,
   findWorldPath,
   getSurfaceElevationAt,
   isInteractiveWorldAsset,
+  stepPlayerJump,
   stepPlayerState,
+  triggerPlayerJump,
   type ObjectInteractionMenu,
+  type PlayerJumpState,
   type PlayerState,
   type Waypoint,
   type WorldCollisionMap,
@@ -22,6 +26,7 @@ import { PixelMaterialPalette } from '../editor/pixel-textures';
 import { PropsRenderLayer } from '../editor/props-layer';
 import { TerrainMeshLayer } from '../editor/terrain-mesh';
 import { EditorTextureCache } from '../editor/texture-cache';
+import { WorldDustParticles } from './dust-particles';
 import { WorldFollowCamera, type WorldCameraSnapshot } from './follow-camera';
 import { PlayerCharacterMesh } from './player-mesh';
 
@@ -65,6 +70,7 @@ export class WorldViewport {
   private readonly terrainLayer: TerrainMeshLayer;
   private readonly propsLayer: PropsRenderLayer;
   private readonly playerMesh: PlayerCharacterMesh;
+  private readonly dustParticles: WorldDustParticles;
   private readonly followCamera: WorldFollowCamera;
   private readonly resizeObserver: ResizeObserver;
 
@@ -83,6 +89,8 @@ export class WorldViewport {
   private objectByUid = new Map<string, PlacedObject>();
   private collisionMap: WorldCollisionMap;
   private playerState: PlayerState;
+  private jumpState: PlayerJumpState = createInitialJumpState();
+  private sprintDustTimer = 0;
 
   private readonly keysPressed = new Set<string>();
   private joystickVector: Vector2 = { x: 0, y: 0 };
@@ -158,6 +166,7 @@ export class WorldViewport {
     this.playerMesh = new PlayerCharacterMesh({
       spriteSheetUrl: options.characterSpriteSheetUrl,
     });
+    this.dustParticles = new WorldDustParticles();
 
     // Marcador cálido en el suelo para indicar el destino de la caminata automática
     const ringGeo = new THREE.RingGeometry(0.24, 0.34, 24);
@@ -187,6 +196,7 @@ export class WorldViewport {
     this.scene.add(this.terrainLayer.group);
     this.scene.add(this.propsLayer.group);
     this.scene.add(this.destinationGroup);
+    this.scene.add(this.dustParticles.group);
     this.scene.add(this.playerMesh.group);
 
     this.collisionMap = buildWorldCollisionMap(this.map);
@@ -220,6 +230,7 @@ export class WorldViewport {
     this.cancelAutoWalk();
     this.collisionMap = buildWorldCollisionMap(map);
     this.playerState = createInitialPlayerState(map, this.collisionMap);
+    this.jumpState = createInitialJumpState();
     this.followCamera.setMapBounds(map.width, map.height);
     this.rebuildSceneForCurrentMap();
   }
@@ -265,6 +276,18 @@ export class WorldViewport {
 
   public setCharacterSpriteSheet(url: string): void {
     this.playerMesh.setSpriteSheet(url);
+  }
+
+  /**
+   * Dispara un pequeño salto cosmético (`Space`) si el personaje está en tierra y no en pausa.
+   */
+  public triggerJump(): void {
+    if (this.paused) return;
+    const next = triggerPlayerJump(this.jumpState);
+    if (next.justJumped) {
+      this.jumpState = next;
+      this.dustParticles.emitTakeoffPuff(this.playerState.x, this.playerState.y, this.playerState.z);
+    }
   }
 
   public cancelAutoWalk(): void {
@@ -316,6 +339,7 @@ export class WorldViewport {
     this.terrainLayer.dispose();
     this.propsLayer.dispose();
     this.playerMesh.dispose();
+    this.dustParticles.dispose();
     for (const geo of this.destinationGeometries) geo.dispose();
     for (const mat of this.destinationMaterials) mat.dispose();
     this.textureCache.dispose();
@@ -540,6 +564,12 @@ export class WorldViewport {
     if (this.paused) return;
 
     const code = event.code;
+    if (code === 'Space') {
+      event.preventDefault();
+      this.triggerJump();
+      return;
+    }
+
     if (
       code === 'KeyW' ||
       code === 'KeyA' ||
@@ -764,7 +794,33 @@ export class WorldViewport {
           dtSec,
           this.collisionMap
         );
-        this.playerMesh.syncFromState(this.playerState, dtSec, this.followCamera.getYawRad());
+        this.jumpState = stepPlayerJump(this.jumpState, dtSec);
+        if (this.jumpState.justLanded) {
+          this.dustParticles.emitLandingPuff(
+            this.playerState.x,
+            this.playerState.y,
+            this.playerState.z
+          );
+        }
+
+        if (this.playerState.isSprinting && !this.jumpState.isJumping) {
+          this.sprintDustTimer += dtSec;
+          if (this.sprintDustTimer >= 0.16) {
+            this.sprintDustTimer = 0;
+            this.dustParticles.emitSprintStep(
+              this.playerState.x,
+              this.playerState.y,
+              this.playerState.z,
+              this.playerState.facingRad
+            );
+          }
+        } else {
+          this.sprintDustTimer = 0.1;
+        }
+
+        const activeYaw = this.followCamera.getYawRad();
+        this.playerMesh.syncFromState(this.playerState, dtSec, activeYaw, this.jumpState);
+        this.dustParticles.update(dtSec, activeYaw);
         if (this.playerState.isMoving) {
           this.followCamera.clearPeekOffset();
         }

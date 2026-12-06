@@ -41,6 +41,16 @@ export {
   type PlayerState,
 } from './player-controller';
 export {
+  JUMP_COOLDOWN_SEC,
+  JUMP_GRAVITY,
+  JUMP_INITIAL_VELOCITY,
+  LANDING_SQUASH_DECAY_RATE,
+  createInitialJumpState,
+  stepPlayerJump,
+  triggerPlayerJump,
+  type PlayerJumpState,
+} from './player-jump';
+export {
   computeDirectionalSpritePose,
   normalizeSignedAngleRad,
   resolveSpriteFacing,

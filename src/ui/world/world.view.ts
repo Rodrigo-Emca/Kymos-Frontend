@@ -292,7 +292,7 @@ export class WorldView {
         ></div>
 
         <div class="world-controls-hint" aria-hidden="true">
-          Clic izq. caminar / interactuar · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>Shift</kbd> correr · <kbd>Q</kbd>/<kbd>E</kbd> o Rueda girar · Clic der. cámara · <kbd>Esc</kbd> menú
+          Clic izq. caminar / interactuar · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>Shift</kbd> correr · <kbd>Space</kbd> saltar · <kbd>Q</kbd>/<kbd>E</kbd> girar · Clic der. cámara · <kbd>Esc</kbd> menú
         </div>
 
         <div class="world-floating-joystick hidden" data-world-floating-joystick aria-hidden="true">
