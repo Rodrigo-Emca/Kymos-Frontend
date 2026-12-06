@@ -19,6 +19,10 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 11 | Reemplazar los 7 sprites pequeños "Base v1" restantes por láminas HD-2D dedicadas | Mejora | No realizada |
 | 12 | Aislar el Editor de Desarrollador fuera de Producción y reutilizar piezas en el Modo Granja del jugador | Arquitectura / Mejora | Parcial (Aislamiento en Producción completado el 05/12/2026 · Modo Granja pendiente) |
 | 13 | Capas de diagnóstico en el Editor de Desarrollador (caminabilidad `walkable` y puntos de aparición) | Mejora | No realizada |
+| 14 | Sistema de variantes lógicas de tamaño por objeto (`<nombre>_WxH`) y redimensionado con 4 flechas en el Editor | Diseño / Mejora | No realizada |
+| 15 | Ampliación de la Biblioteca de Recursos: investigación y generación Soft Pixel Art de árboles, plantas y objetos varios | Arte / Mejora | No realizada |
+| 16 | Reglas de restricción de colocación por superficie (tierra, agua, orilla y semillas solo en Tierra Arada) | Diseño / Lógica | No realizada |
+| 17 | Animaciones ambientales en juego (viento en árboles/plantas, agua viva y pincel de zonas de efecto) | Arte / Atmósfera *(debatible)* | No realizada |
 
 ---
 
@@ -241,3 +245,77 @@ Añadir un botón opcional en el dock de vista del Editor de Desarrollador (solo
 
 #### 3. Test / Criterio de verificación
 Activar la capa en un mapa `80×80` y verificar que coincide con las colisiones de movimiento del personaje al cargar el escenario en el juego.
+
+---
+
+### 14 - Sistema de variantes lógicas de tamaño por objeto (`<nombre>_WxH`) y redimensionado con 4 flechas en el Editor
+
+- **Tipo:** Diseño / Mejora
+- **Prioridad:** Alta *(registrada también como tarea `T-015`)*
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Actualmente cada objeto tiene un único tamaño fijo (por ejemplo `bridge-wood` de `2×1`), por lo que sobre un río de 4 tiles el puente termina a mitad del agua. Además, contar con tamaños variados pero acotados aporta gran riqueza visual al diseño de mapas sin perder coherencia.
+
+#### 2. Solución / Desarrollo propuesto
+1. **Variantes lógicas de diseño por objeto:** definir en el catálogo qué tamaños existen para cada familia de objeto con convención explícita `<nombre>_WxH` (ej. `cabaña_base_4x3`, `cabaña_base_5x3`, `cabaña_base_4x4`; puentes `2×1`, `3×1`, `4×1`, `5×1`, `4×2`; árboles `1×1`, `2×2`, `3×3` y opcionalmente gigante `4×4`; muelles escalables), descartando proporciones ilógicas (no cabañas `50×25` ni `2×1`).
+2. **Tiradores de 4 flechas en `Seleccionar`:** al seleccionar un objeto en el Editor de Mapas, mostrar flechas en los 4 lados del objeto que permitan agrandarlo o reducirlo paso a paso entre sus variantes permitidas (validando límites del mapa, colisiones y registrando el cambio en Undo/Redo).
+
+#### 3. Test / Criterio de verificación
+Pruebas unitarias de cambio de variante/footprint con validación de colisiones y Undo/Redo + prueba en navegador estirando un puente de `2×1` a `4×1` sobre un río de 4 tiles y variando el tamaño de árboles y cabañas.
+
+---
+
+### 15 - Ampliación de la Biblioteca de Recursos: investigación y generación Soft Pixel Art de árboles, plantas y objetos varios
+
+- **Tipo:** Arte / Mejora
+- **Prioridad:** Media *(registrada también como tarea `T-016`)*
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+La Biblioteca base de 31 recursos permite armar la parcela inicial, pero para poblar múltiples biomas, pueblos, bosques y estaciones se necesita una variedad mucho mayor de flora y props ambientales con coherencia artística.
+
+#### 2. Solución / Desarrollo propuesto
+Investigar referencias de **árboles, plantas y objetos varios** (faroles, bancos, pozos, barriles, carretas, carteles, hongos, cultivos estacionales, vegetación ribereña, etc.) y generar nuevas láminas en estilo **Soft Pixel Art / HD-2D** siguiendo la skill `skills/crear-recursos-mapa/SKILL.md`, recortarlas y registrarlas en `src/assets/library/catalog.ts` (coordinado además con las variantes de tamaño de `T-015`).
+
+#### 3. Test / Criterio de verificación
+Suite `tests/asset-library.test.ts` en verde comprobando archivos PNG no vacíos, IDs únicos y revisión visual en la Biblioteca y en el visor 3D del Editor.
+
+---
+
+### 16 - Reglas de restricción de colocación por superficie (tierra, agua, orilla y semillas solo en Tierra Arada)
+
+- **Tipo:** Diseño / Lógica
+- **Prioridad:** Alta *(registrada también como tarea `T-017`)*
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Actualmente es posible colocar objetos en superficies incoherentes (por ejemplo, un árbol en medio de un río o laguna, o brotes de cultivo directamente sobre pasto sin arar), porque `canPlaceObject()` solo comprueba límites del mapa y solapamiento con otros objetos.
+
+#### 2. Solución / Desarrollo propuesto
+Agregar restricciones declarativas en `AssetDefinition` (`placementRule`) validadas centralmente en `src/core/map-editor/map-operations.ts` (reutilizables tanto en el Editor de Mapas como en la jugabilidad real de granja):
+- **Solo tierra firme:** árboles, cabañas, cercas, rocas, cajones, arbustos y parcelas de Tierra Arada.
+- **Solo agua:** nenúfares y flora/objetos acuáticos.
+- **Orilla / transición agua-tierra:** juncos, muelles y puentes.
+- **Solo sobre Tierra Arada (`canHostCrops`):** semillas y cultivos (`farm-sprouts` y futuros cultivos), impidiendo sembrar en pasto, arena o agua.
+
+#### 3. Test / Criterio de verificación
+Tests unitarios en `tests/map-editor.test.ts` verificando rechazo de árboles sobre agua, rechazo de semillas fuera de Tierra Arada y aceptación de cada objeto en sus superficies válidas + vista previa en rojo/verde en el Editor.
+
+---
+
+### 17 - Animaciones ambientales en juego (viento en árboles/plantas, agua viva y pincel de zonas de efecto) *(debatible)*
+
+- **Tipo:** Arte / Atmósfera *(registrada también como tarea `T-018`)*
+- **Prioridad:** Media *(a debatir al avanzar en el mundo jugable)*
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Para reforzar la estética cálida y viva de Kymos en modo juego (`play`), conviene incorporar movimiento sutil en el entorno (árboles meciéndose con viento suave, reflejos o corriente en ríos y estanques) manteniendo el mapa completamente quieto en pausa y durante la edición.
+
+#### 2. Solución / Desarrollo propuesto
+- Animar por shader o transformaciones livianas los árboles, juncos, flores y agua **únicamente cuando el reloj de simulación del juego esté corriendo** (detenido en pausa y en el Editor de Mapas).
+- **Opción a evaluar:** añadir en el Editor de Desarrollador una capa opcional tipo **pincel de zonas de efecto** (ej. viento fuerte/suave, corriente de río, luciérnagas, hojas cayendo) persistida en `kymos-map-v1` para controlar exactamente qué áreas del mapa activan cada efecto durante la partida.
+
+#### 3. Test / Criterio de verificación
+Comprobar que los efectos corren a 60 FPS en Web/Mobile/PC durante `play`, se congelan instantáneamente en pausa y no se ejecutan en el Editor salvo que se habilite una vista previa manual.

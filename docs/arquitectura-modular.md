@@ -19,7 +19,7 @@ Esta guía define cómo organizamos el código de **Kymos-Frontend** para que el
 
 ```text
 src/
-├── main.ts                          # Enrutador liviano de vistas (Title Screen <-> Modo Desarrollador lazy)
+├── main.ts                          # Enrutador liviano de vistas (Title Screen <-> Mundo jugable <-> Dev lazy)
 ├── config/
 │   └── theme.ts                     # Paleta oficial ("Valle al Atardecer") y constantes globales
 ├── assets/
@@ -32,7 +32,8 @@ src/
 ├── core/                            # Lógica pura del juego (100 % testeable sin navegador)
 │   ├── types.ts                     # Tipos compartidos (Vector2, StorageLike, AudioSettings...)
 │   ├── services/
-│   │   └── audio-settings.ts        # Preferencias de audio persistentes
+│   │   ├── audio-settings.ts        # Preferencias de audio persistentes
+│   │   └── camera-settings.ts       # Preferencias persistentes de velocidad de cámara y zoom
 │   ├── map-editor/                  # Motor puro de mapas por tiles (kymos-map-v1)
 │   │   ├── types.ts                 # MapDocument, DiagonalTileOverlay, ObjectRotation (0°..315°)
 │   │   ├── map-factory.ts           # Creación, validación de límites y clonado profundo
@@ -42,7 +43,14 @@ src/
 │   │   ├── map-storage.ts           # Servicio puro multimapa sobre StorageLike y nombres .json
 │   │   ├── demo-map.ts              # Generador de la Parcela Inicial 80×80
 │   │   └── index.ts
-│   └── (futuro: world/, farm/, inventory/, quests/, combat/, save/)
+│   ├── world/                       # Núcleo puro del mundo jugable (0 DOM / 0 Three.js)
+│   │   ├── map-loader.ts            # Cargador de mapas reales desde public/maps/ con fallback
+│   │   ├── collision.ts             # Transitabilidad, puentes sobre agua, costas diagonales y deslizamiento
+│   │   ├── player-controller.ts     # Spawn seguro, movimiento 360° relativo a cámara y sprint
+│   │   ├── pathfinding.ts           # A* 8 direcciones, suavizado y diagnóstico de obstáculos
+│   │   ├── interactions.ts          # Catálogo de menú contextual estilo Los Sims por objeto
+│   │   └── index.ts
+│   └── (futuro: farm/, inventory/, quests/, combat/, save/)
 ├── platform/                        # Adaptadores de navegador, móvil y Electron (PC)
 │   ├── fullscreen.ts                # Fullscreen API y detección de orientación móvil
 │   └── touch-joystick.ts            # Joystick virtual analógico 360°
@@ -69,10 +77,16 @@ src/
 │   │   ├── props-layer.ts           # Render híbrido (3D + árboles 2D) y vista previa fantasma
 │   │   ├── editor-viewport.ts       # Orquestador WebGLRenderer, sombras suaves e interacción
 │   │   └── index.ts
-│   └── (futuro: world/ reutilizando MapDocument y capas HD-2D)
+│   ├── world/                       # Escena HD-2D jugable en Three.js (sin herramientas del editor)
+│   │   ├── player-mesh.ts           # Modelo 3D Soft Pixel Art del personaje viajero y animación de paso
+│   │   ├── follow-camera.ts         # Cámara de seguimiento (Q/E, clic rueda, clic der., zoom 75%–250%)
+│   │   ├── world-viewport.ts        # Orquestador jugable (WASD, click-to-move A*, hold-follow, picking 3D)
+│   │   └── index.ts
 ├── ui/                              # Controladores de interfaz HTML/CSS superpuesta
 │   ├── title-menu/
 │   │   └── title-menu.controller.ts # Navegación del menú inicial, teclado y avisos
+│   ├── world/                       # HUD jugable, menú de pausa/cámara y menú contextual de objetos
+│   │   └── world.view.ts            # Orquestador HUD limpio (⛶ + ☰), pausa, cámara, mapas y joystick táctil
 │   ├── dev-editor/                  # Interfaz del Modo Desarrollador (SOLO DEV · excluido de Producción)
 │   │   ├── dev-launcher.ts          # Selector previo de mapa al pulsar Desarrollador desde el Menú
 │   │   ├── dev-map-repository.ts    # Repositorio dev sincronizado con public/maps/*.json (/__dev/maps)
@@ -87,6 +101,7 @@ src/
     ├── tokens.css                   # Variables CSS de paleta y tipografías
     ├── base.css                     # Reset global y utilidades comunes
     ├── title-screen.css             # Estilos exclusivos de la pantalla de título
+    ├── world-hud.css                # Estilos del HUD jugable, pausa, cámara y menú contextual
     └── dev-editor.css               # Estilos del Modo Desarrollador, Biblioteca y modales
 ```
 

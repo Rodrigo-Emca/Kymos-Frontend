@@ -353,6 +353,7 @@ export class PropsRenderLayer {
           ) {
             model.scale.set(Math.SQRT2, 1, 1);
           }
+          model.userData.placedUid = placed.uid;
           this.structuresGroup.add(model);
           this.renderedByUid.set(placed.uid, {
             node: model,
@@ -380,6 +381,7 @@ export class PropsRenderLayer {
         flatMesh.position.set(center.x, surfaceY, center.z);
         flatMesh.scale.set(span.width * tileScale, 1, span.height * tileScale);
         flatMesh.rotation.y = rotRad;
+        flatMesh.userData.placedUid = placed.uid;
         this.objectsGroup.add(flatMesh);
         this.renderedByUid.set(placed.uid, {
           node: flatMesh,
@@ -404,6 +406,8 @@ export class PropsRenderLayer {
       spriteMesh.position.set(center.x, baseY + 0.014, center.z);
       spriteMesh.scale.set(visualSize.width, visualSize.height, 1);
       spriteMesh.rotation.y = this.currentCameraYaw;
+      spriteMesh.userData.placedUid = placed.uid;
+      spriteMesh.userData.isBillboardPick = true;
 
       this.objectsGroup.add(spriteMesh);
       this.facingMeshes.push(spriteMesh);
@@ -450,6 +454,48 @@ export class PropsRenderLayer {
       this.carriedFloatGroup.position.y = liftY;
       this.carriedTetherLine.scale.set(1, liftY / CARRY_BASE_LIFT_Y, 1);
     }
+  }
+
+  /**
+   * Realiza un raycast 3D contra estructuras, props planos y árboles billboard
+   * para identificar con precisión el `uid` del objeto bajo el puntero.
+   */
+  public pickObjectUid(raycaster: THREE.Raycaster): string | null {
+    const targets: THREE.Object3D[] = [this.structuresGroup, this.objectsGroup];
+    const hits = raycaster.intersectObjects(targets, true);
+
+    for (const hit of hits) {
+      let node: THREE.Object3D | null = hit.object;
+      let foundUid: string | null = null;
+      let isBillboard = false;
+
+      while (node && node !== this.group) {
+        if (typeof node.userData.placedUid === 'string') {
+          foundUid = node.userData.placedUid;
+          isBillboard = Boolean(node.userData.isBillboardPick);
+          break;
+        }
+        node = node.parent;
+      }
+
+      if (!foundUid) continue;
+
+      // En billboards 2D (árboles), ignoramos las esquinas transparentes del quad
+      // para evitar robar clics al terreno vacío adyacente.
+      if (isBillboard && hit.uv) {
+        const u = hit.uv.x;
+        const v = hit.uv.y;
+        const dx = (u - 0.5) / 0.34;
+        const dy = (v - 0.48) / 0.44;
+        if (dx * dx + dy * dy > 1.05) {
+          continue;
+        }
+      }
+
+      return foundUid;
+    }
+
+    return null;
   }
 
   /**

@@ -1,43 +1,46 @@
 # Estado Actual y Punto de Reanudación — Kymos
 
-> **Última actualización:** 05/12/2026  
-> **Rama activa (espejo en ambos repos):** `004-feature-biblioteca-recursos-y-editor-mapas`  
-> **Repositorios:** `Kymos-Frontend` (Hito `#004` completo: Fases 1–5 + `T-014` commiteadas y validadas) · `Kymos-Backend` (limpio en rama espejo; conexión a Supabase PostgreSQL verificada)  
+> **Última actualización:** 06/12/2026  
+> **Rama activa (espejo en ambos repos):** `005-feature-vertical-slice-mundo-y-personaje`  
+> **Repositorios:** `Kymos-Frontend` (Hito `#005` — Primera entrega del Vertical Slice jugable cerrada y pusheada) · `Kymos-Backend` (limpio en rama espejo `005-...`; conexión a Supabase PostgreSQL verificada)  
 > **Reglas activas del usuario:**
-> - No hacer `git push` ni pasajes a `develop`/`main` de forma automática.
-> - **El Editor de Mapas de Desarrollador (`src/ui/dev-editor/`, `/#dev`, botón `🛠 Desarrollador`) NO pasa a Producción** (ya aislado automáticamente con `import.meta.env.DEV` en `T-014`).
+> - No hacer `git push` ni pasajes a `develop`/`main` de forma automática (solo cuando el usuario lo indique).
+> - **El Editor de Mapas de Desarrollador (`src/ui/dev-editor/`, `/#dev`, botón `🛠 Desarrollador`) NO pasa a Producción** (aislado con `import.meta.env.DEV` en `T-014`).
 
 ---
 
 ## ¿Dónde nos quedamos?
 
-Cerramos por completo el hito **`#004` — Biblioteca de Recursos y Editor de Mapas HD-2D** en `Kymos-Frontend`:
+Completamos y validamos en navegador la **primera etapa del Camino A — Vertical Slice jugable (`#005`)** en `Kymos-Frontend`:
 
-- **Fases 1 a 5 (`T-008` a `T-012`) + Aislamiento de Producción (`T-014`) completadas y validadas en navegador:**
-  - Motor puro `kymos-map-v1`, Biblioteca de 31 recursos Soft Pixel Art (con **Tierra Arada** como objeto cultivable compatible con cultivos encima), visor HD-2D híbrido Three.js, herramientas completas (garra mecánica individual/grupal con `Shift+Clic` y `Ctrl+Shift+Clic`, `Pintar` desplegable con `Rectángulo`/`Rellenar`, contorno real en hover, confirmación al borrar objetos).
-  - **Persistencia directa en el proyecto (`T-012`):** pantalla previa **Selecciona un mapa para editar** al tocar `🛠 Desarrollador`, sincronización en disco con `Kymos-Frontend/public/maps/*.json` + `index.json` vía plugin solo-dev de Vite (`/__dev/maps`), `💾 Guardar` (`Ctrl+S`), buscador, renombrado, duplicado, eliminar y exportar/importar `.json`. Validado reiniciando ambos servidores desde cero.
-  - **Aislamiento de Producción (`T-014`):** `npm run build` compila solo **17 módulos (`23.35 kB` JS + `6.77 kB` CSS)** sin ningún código ni estilo del editor.
-  - **Tests:** **9 archivos / 37 pruebas en verde** (`npm test`).
-- **Base de Datos (`Kymos-Backend`):** conexión TLS a Supabase PostgreSQL (`Session Pooler`) y Auth/REST API verificada (`200 OK`). Pendiente crear schemas `dev`/`develop` y módulo `src/db/` (`T-002`).
+- **`T-013` (`MapLoader`) + `T-003` (Escena HD-2D jugable) + `T-004` (Personaje, colisiones y navegación):**
+  - El botón **✦ Iniciar aventura** carga de forma diferida los mapas reales de `public/maps/` (con respaldo al valle inicial y selector de escenario dentro del menú de pausa) en una escena HD-2D limpia (`src/scenes/world/`) sin grillas ni herramientas del editor.
+  - **Personaje viajero Soft Pixel Art / HD-2D** con animación de caminata/reposo, sombra proyectada y **colisiones reales** (bloqueo de agua, costas diagonales, cercas, cabañas, rocas y troncos de árboles 2×2; paso habilitado y elevado sobre puentes y muelles).
+  - **Controles multiplataforma y navegación inteligente:**
+    - `WASD` / Flechas + `Shift` para correr + Joystick táctil en móvil/tablet.
+    - **Clic izquierdo corto en terreno:** pathfinding **A\*** (8 direcciones, suavizado de línea de vista) con anillo dorado en destino, `Shift` para correr durante la ruta y alerta explicativa de obstáculo si es inalcanzable (`"No es posible llegar ahí por ahora (Obstáculo: Río)"`).
+    - **Mantener clic izquierdo en terreno:** seguimiento continuo al cursor (con `Shift` para correr).
+    - **Clic izquierdo en objetos interactivos:** abre menú contextual estilo *Los Sims* (`👣 Ir aquí` + acciones temáticas preparadas como `🪓 Talar`, `🎣 Pescar`, `🔨 Inspeccionar y reparar`, `🌾 Sembrar semillas`).
+  - **Cámara y HUD pulidos:** rotación con `Q`/`E` o **clic en la rueda del mouse**, paneo temporal con **clic derecho**, zoom acotado entre **`75%`** y **`250%`**, esquina superior derecha limpia con solo dos iconos (**`⛶`** Pantalla completa + **`☰`** Menú) y sección desplegable **🎥 Cámara** dentro del Menú con lectura de ángulo/zoom y 3 deslizadores persistentes de velocidad (`CameraSettingsStore`).
+- **Calidad verificada:** **`10` archivos / `50` tests en verde** (`npm test`) y **`npm run build`** limpio sin rastros del editor de desarrollo en `dist/`.
 
 ---
 
 ## Qué pasos siguen
 
-1. **Integración de rama `#004` (cuando el usuario lo indique):** pasar `004-feature-biblioteca-recursos-y-editor-mapas` → `develop` en espejo en ambos repos (`Kymos-Frontend` y `Kymos-Backend`) y abrir la siguiente rama numerada `#005-...`.
-2. **Camino A — Vertical Slice jugable (recomendado para empezar a jugar tus propios mapas):**
-   - `T-013` (**Fase 6 · `MapLoader`**): cargar desde **"Iniciar aventura"** un mapa real `.json` creado en `public/maps/` dentro de `src/scenes/world/` reutilizando la cámara HD-2D y el renderizado híbrido.
-   - `T-003` + `T-004`: montar la escena jugable del valle + personaje 3D/HD-2D moviéndose con `WASD`/flechas y joystick táctil móvil respetando colisiones (`walkable`).
-   - Luego `T-005` (módulo de granja interactivo sobre tus parcelas de Tierra Arada) y `T-006` (Libro de Tareas + primer NPC).
+1. **Integración opcional de rama `#005` → `develop`** cuando el usuario lo indique (o continuar agregando el siguiente paso del Camino A sobre una nueva rama `#006`).
+2. **Siguientes hitos de jugabilidad (Camino A):**
+   - `T-005` (**Granja interactiva**): activar la siembra, riego y crecimiento sobre las parcelas de `Tierra Arada` (conectando las acciones del menú contextual de huerta).
+   - `T-006` (**Libro de Tareas y primer NPC**): misiones iniciales y diálogos narrativos.
+   - Mejoras de diseño y editor anotadas en backlog: `T-015` (variantes de tamaño `<nombre>_WxH` y 4 flechas en `Seleccionar`), `T-017` (reglas de colocación por superficie), `T-016` (más variedad de flora/objetos) y `T-018` (animaciones ambientales en juego).
 3. **Camino B — Cuentas y Persistencia en la nube (Supabase + Backend):**
-   - `Kymos-Backend` `T-002` + `T-003`: crear schemas `dev`/`develop`, módulo `src/db/` con `pg` y migraciones `players` / `saves`.
-   - `Kymos-Frontend` `T-002` + `Kymos-Backend` `T-004`/`T-005`: Login Google/Email con Supabase Auth y guardado/sincronización de partidas (`GET/PUT /api/saves`).
+   - `Kymos-Backend` `T-002` + `T-003` (schemas `dev`/`develop`, `src/db/`, migraciones `players` y `saves`) y `Kymos-Frontend` `T-002` + `T-007` (Login Google/Email y sincronización).
 
 ---
 
 ## Referencias rápidas
-- Historial completo de esta rama: [04 - Biblioteca de recursos, visor HD-2D 3D y editor de mapas.md](./04%20-%20Biblioteca%20de%20recursos%2C%20visor%20HD-2D%203D%20y%20editor%20de%20mapas.md)
+- Hito actual documentado: [05 - Vertical Slice jugable, mundo HD-2D, personaje y navegación.md](./05%20-%20Vertical%20Slice%20jugable%2C%20mundo%20HD-2D%2C%20personaje%20y%20navegaci%C3%B3n.md)
 - Tablero de tareas Frontend: [tareas-pendientes.md](./tareas-pendientes.md)
 - Tablero de tareas Backend: [../../Kymos-Backend/docs/tareas-pendientes.md](../../Kymos-Backend/docs/tareas-pendientes.md)
-- Bugs resueltos: [bugs-y-errores.md](./bugs-y-errores.md) (`B-001`, `B-002`, `B-003`)
+- Bugs resueltos: [bugs-y-errores.md](./bugs-y-errores.md)
 - Mejoras futuras: [mejoras-e-issues.md](./mejoras-e-issues.md)
