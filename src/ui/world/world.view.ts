@@ -1,0 +1,619 @@
+import { createStarterValleyMap } from '../../core/map-editor';
+import {
+  CameraSettingsStore,
+  MAX_CAMERA_SPEED,
+  MIN_CAMERA_SPEED,
+} from '../../core/services/camera-settings';
+import {
+  loadWorldMap,
+  type ObjectInteractionMenu,
+  type PublishedMapEntry,
+  type WorldMapLoadResult,
+} from '../../core/world';
+import {
+  isFullscreenActive,
+  isFullscreenSupported,
+  onFullscreenChange,
+  toggleFullscreen,
+} from '../../platform/fullscreen';
+import { TouchJoystickController } from '../../platform/touch-joystick';
+import { WorldViewport, type WorldObjectInteractEvent } from '../../scenes/world';
+
+export interface WorldViewOptions {
+  root: HTMLElement;
+  initialLoad: WorldMapLoadResult;
+  onExitToTitle: () => void;
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Vista jugable principal de Kymos:
+ * monta el visor HD-2D `WorldViewport`, un HUD limpio (solo iconos de Pantalla completa y Menú
+ * arriba a la derecha), el joystick táctil en móvil/tablet y el menú de pausa (`Esc`) con
+ * la sección «Cámara» (ángulo, zoom y velocidades) y selector de escenario.
+ */
+export class WorldView {
+  private readonly root: HTMLElement;
+  private readonly onExitToTitle: () => void;
+  private readonly viewport: WorldViewport;
+  private readonly joystickController: TouchJoystickController;
+  private readonly cameraSettingsStore: CameraSettingsStore;
+
+  private readonly mapNameEl: HTMLElement;
+  private readonly mapSubEl: HTMLElement;
+  private readonly cameraReadoutEl: HTMLElement;
+  private readonly zoomReadoutEl: HTMLElement;
+  private readonly cameraSectionToggleEl: HTMLButtonElement;
+  private readonly cameraSectionBodyEl: HTMLElement;
+  private readonly rotSpeedInputEl: HTMLInputElement;
+  private readonly rotSpeedValueEl: HTMLElement;
+  private readonly panSpeedInputEl: HTMLInputElement;
+  private readonly panSpeedValueEl: HTMLElement;
+  private readonly zoomSpeedInputEl: HTMLInputElement;
+  private readonly zoomSpeedValueEl: HTMLElement;
+  private readonly pauseBackdropEl: HTMLElement;
+  private readonly pauseSubtitleEl: HTMLElement;
+  private readonly mapSelectEl: HTMLSelectElement;
+  private readonly toastEl: HTMLElement;
+  private readonly contextMenuEl: HTMLElement;
+  private readonly fullscreenBtnEl: HTMLButtonElement | null;
+  private readonly unsubscribeFullscreen: () => void;
+
+  private availableMaps: PublishedMapEntry[];
+  private activeFilename: string;
+  private activeInteractionMenu: ObjectInteractionMenu | null = null;
+  private toastTimeout: number | undefined;
+  private isSwitchingMap = false;
+  private disposed = false;
+
+  constructor(options: WorldViewOptions) {
+    this.root = options.root;
+    this.onExitToTitle = options.onExitToTitle;
+    this.availableMaps = options.initialLoad.availableMaps;
+    this.activeFilename = options.initialLoad.filename ?? '__starter__';
+    this.cameraSettingsStore = new CameraSettingsStore();
+
+    this.root.innerHTML = this.renderShell(options.initialLoad);
+
+    const stageEl = this.requireElement<HTMLElement>('[data-world-stage]');
+    const touchPadEl = this.requireElement<HTMLElement>('[data-world-touch-pad]');
+    const floatingJoystickEl = this.requireElement<HTMLElement>('[data-world-floating-joystick]');
+    const floatingKnobEl = this.requireElement<HTMLElement>('[data-world-floating-knob]');
+    const dockedJoystickEl = this.requireElement<HTMLElement>('[data-world-docked-joystick]');
+    const dockedKnobEl = this.requireElement<HTMLElement>('[data-world-docked-knob]');
+
+    this.mapNameEl = this.requireElement<HTMLElement>('[data-world-map-name]');
+    this.mapSubEl = this.requireElement<HTMLElement>('[data-world-map-sub]');
+    this.cameraReadoutEl = this.requireElement<HTMLElement>('[data-world-camera-readout]');
+    this.zoomReadoutEl = this.requireElement<HTMLElement>('[data-world-zoom-readout]');
+    this.cameraSectionToggleEl = this.requireElement<HTMLButtonElement>(
+      '[data-world-action="toggle-camera-section"]'
+    );
+    this.cameraSectionBodyEl = this.requireElement<HTMLElement>('[data-world-camera-section]');
+    this.rotSpeedInputEl = this.requireElement<HTMLInputElement>('[data-cam-speed="rotation"]');
+    this.rotSpeedValueEl = this.requireElement<HTMLElement>('[data-cam-speed-value="rotation"]');
+    this.panSpeedInputEl = this.requireElement<HTMLInputElement>('[data-cam-speed="pan"]');
+    this.panSpeedValueEl = this.requireElement<HTMLElement>('[data-cam-speed-value="pan"]');
+    this.zoomSpeedInputEl = this.requireElement<HTMLInputElement>('[data-cam-speed="zoom"]');
+    this.zoomSpeedValueEl = this.requireElement<HTMLElement>('[data-cam-speed-value="zoom"]');
+    this.pauseBackdropEl = this.requireElement<HTMLElement>('[data-world-pause]');
+    this.pauseSubtitleEl = this.requireElement<HTMLElement>('[data-world-pause-sub]');
+    this.mapSelectEl = this.requireElement<HTMLSelectElement>('[data-world-map-select]');
+    this.toastEl = this.requireElement<HTMLElement>('[data-world-toast]');
+    this.contextMenuEl = this.requireElement<HTMLElement>('[data-world-context-menu]');
+    this.fullscreenBtnEl = this.root.querySelector<HTMLButtonElement>(
+      '[data-world-action="fullscreen"]'
+    );
+    this.unsubscribeFullscreen = this.setupFullscreenButton();
+
+    this.viewport = new WorldViewport({
+      container: stageEl,
+      map: options.initialLoad.map,
+      cameraSettings: this.cameraSettingsStore.getSettings(),
+      onCameraChange: (snapshot) => {
+        this.cameraReadoutEl.textContent = `${snapshot.angleDeg}°`;
+        this.zoomReadoutEl.textContent = `${snapshot.zoomPercent}%`;
+      },
+      onPauseToggle: () => {
+        if (this.activeInteractionMenu) {
+          this.hideInteractionMenu();
+          return;
+        }
+        this.togglePause();
+      },
+      onObjectInteract: (event) => this.showInteractionMenu(event),
+      onDismissInteraction: () => this.hideInteractionMenu(),
+      onNavigationBlocked: (message) => this.showToast(message, 'warning'),
+    });
+
+    this.joystickController = new TouchJoystickController(
+      {
+        canvasSurface: this.viewport.getCanvasElement(),
+        portraitPadSurface: touchPadEl,
+        floatingJoystickEl,
+        floatingKnobEl,
+        dockedJoystickEl,
+        dockedKnobEl,
+      },
+      (vector) => this.viewport.setJoystickVector(vector),
+      () => !this.disposed && !this.viewport.isPaused()
+    );
+
+    this.bindHudEvents();
+    this.syncCameraSettingsInputs();
+    this.syncMapSelectOptions();
+
+    if (options.initialLoad.warning) {
+      this.showToast(options.initialLoad.warning);
+    }
+  }
+
+  public dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    if (this.toastTimeout !== undefined) {
+      window.clearTimeout(this.toastTimeout);
+    }
+    this.unsubscribeFullscreen();
+    this.joystickController.destroy();
+    this.viewport.dispose();
+    this.root.innerHTML = '';
+  }
+
+  private renderShell(loadResult: WorldMapLoadResult): string {
+    const map = loadResult.map;
+    const subtitle = `${map.width}×${map.height} tiles · Valle al Atardecer`;
+
+    return `
+      <div class="world-stage" data-world-stage>
+        <header class="world-hud-top">
+          <div class="world-location-pill">
+            <span class="world-location-icon" aria-hidden="true">✦</span>
+            <div class="world-location-meta">
+              <span class="world-location-name" data-world-map-name>${escapeHtml(map.name)}</span>
+              <span class="world-location-sub" data-world-map-sub>${escapeHtml(subtitle)}</span>
+            </div>
+          </div>
+
+          <div class="world-hud-actions">
+            <button
+              type="button"
+              class="world-hud-btn world-hud-btn-icon"
+              data-world-action="fullscreen"
+              title="Pantalla completa (F)"
+              aria-label="Activar pantalla completa"
+            >
+              <span aria-hidden="true">⛶</span>
+            </button>
+            <button
+              type="button"
+              class="world-hud-btn world-hud-btn-icon"
+              data-world-action="pause"
+              title="Menú de pausa y cámara (Esc)"
+              aria-label="Abrir menú de pausa"
+            >
+              <span aria-hidden="true">☰</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="world-toast" data-world-toast role="status" aria-live="polite"></div>
+
+        <div
+          class="world-context-menu hidden"
+          data-world-context-menu
+          role="menu"
+          aria-label="Acciones del objeto"
+        ></div>
+
+        <div class="world-controls-hint" aria-hidden="true">
+          Clic izq. caminar / interactuar · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>Shift</kbd> correr · <kbd>Q</kbd>/<kbd>E</kbd> o Rueda girar · Clic der. cámara · <kbd>Esc</kbd> menú
+        </div>
+
+        <div class="world-floating-joystick hidden" data-world-floating-joystick aria-hidden="true">
+          <div class="world-joystick-knob" data-world-floating-knob></div>
+        </div>
+
+        <div class="world-touch-pad" data-world-touch-pad aria-label="Joystick táctil de movimiento">
+          <div class="world-docked-joystick" data-world-docked-joystick>
+            <div class="world-joystick-knob" data-world-docked-knob></div>
+          </div>
+        </div>
+
+        <div class="world-pause-backdrop hidden" data-world-pause role="dialog" aria-modal="true" aria-label="Menú de pausa">
+          <div class="world-pause-card">
+            <div class="world-pause-header">
+              <span class="world-pause-eyebrow">Kymos · Menú</span>
+              <h2 class="world-pause-title">Tu viaje en el valle</h2>
+              <p class="world-pause-subtitle" data-world-pause-sub>${escapeHtml(map.name)}</p>
+            </div>
+
+            <div class="world-pause-map-picker">
+              <label class="world-pause-map-label" for="world-map-select">Escenario activo</label>
+              <select id="world-map-select" class="world-pause-map-select" data-world-map-select></select>
+            </div>
+
+            <div class="world-pause-camera-box">
+              <button
+                type="button"
+                class="world-pause-accordion-btn"
+                data-world-action="toggle-camera-section"
+                aria-expanded="false"
+              >
+                <span>🎥 Cámara (ángulo, zoom y velocidades)</span>
+                <span class="world-accordion-chevron" aria-hidden="true">▸</span>
+              </button>
+
+              <div class="world-pause-camera-body hidden" data-world-camera-section>
+                <div class="world-camera-controls-grid">
+                  <div class="world-camera-control-row">
+                    <span class="world-camera-control-label">Ángulo</span>
+                    <div class="world-camera-stepper">
+                      <button type="button" class="world-hud-btn" data-world-action="rot-left" title="Girar a la izquierda (Q)">↺</button>
+                      <span class="world-camera-readout" data-world-camera-readout>45°</span>
+                      <button type="button" class="world-hud-btn" data-world-action="rot-right" title="Girar a la derecha (E)">↻</button>
+                    </div>
+                  </div>
+
+                  <div class="world-camera-control-row">
+                    <span class="world-camera-control-label">Zoom (75%–250%)</span>
+                    <div class="world-camera-stepper">
+                      <button type="button" class="world-hud-btn" data-world-action="zoom-out" title="Alejar cámara">−</button>
+                      <span class="world-camera-readout world-zoom-readout" data-world-zoom-readout>100%</span>
+                      <button type="button" class="world-hud-btn" data-world-action="zoom-in" title="Acercar cámara">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <label class="world-speed-row">
+                  <div class="world-speed-row-top">
+                    <span>Velocidad de rotación (Q/E y rueda)</span>
+                    <strong data-cam-speed-value="rotation">1.0×</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min="${MIN_CAMERA_SPEED}"
+                    max="${MAX_CAMERA_SPEED}"
+                    step="0.1"
+                    value="1.0"
+                    data-cam-speed="rotation"
+                  />
+                </label>
+
+                <label class="world-speed-row">
+                  <div class="world-speed-row-top">
+                    <span>Movimiento de cámara (clic derecho)</span>
+                    <strong data-cam-speed-value="pan">1.0×</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min="${MIN_CAMERA_SPEED}"
+                    max="${MAX_CAMERA_SPEED}"
+                    step="0.1"
+                    value="1.0"
+                    data-cam-speed="pan"
+                  />
+                </label>
+
+                <label class="world-speed-row">
+                  <div class="world-speed-row-top">
+                    <span>Velocidad de zoom</span>
+                    <strong data-cam-speed-value="zoom">1.0×</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min="${MIN_CAMERA_SPEED}"
+                    max="${MAX_CAMERA_SPEED}"
+                    step="0.1"
+                    value="1.0"
+                    data-cam-speed="zoom"
+                  />
+                </label>
+
+                <div class="world-camera-footer-actions">
+                  <button type="button" class="world-camera-mini-btn" data-world-action="reset-camera">
+                    Centrar cámara (R)
+                  </button>
+                  <button type="button" class="world-camera-mini-btn" data-world-action="reset-camera-speeds">
+                    Restaurar velocidades
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="world-pause-actions">
+              <button type="button" class="world-pause-btn world-pause-btn-primary" data-world-action="resume">
+                ✦ Continuar aventura
+              </button>
+              <button type="button" class="world-pause-btn world-pause-btn-exit" data-world-action="exit-title">
+                Volver a la pantalla inicial
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  private bindHudEvents(): void {
+    this.root.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+
+      const interactionBtn = target?.closest<HTMLButtonElement>('[data-object-action-id]');
+      if (interactionBtn) {
+        const actionId = interactionBtn.dataset.objectActionId;
+        if (actionId) {
+          this.handleObjectActionClick(actionId);
+        }
+        return;
+      }
+
+      const btn = target?.closest<HTMLButtonElement>('[data-world-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.worldAction;
+      switch (action) {
+        case 'rot-left':
+          this.viewport.rotateCameraByStep(-45);
+          break;
+        case 'rot-right':
+          this.viewport.rotateCameraByStep(45);
+          break;
+        case 'zoom-in':
+          this.viewport.zoomIn();
+          break;
+        case 'zoom-out':
+          this.viewport.zoomOut();
+          break;
+        case 'toggle-camera-section':
+          this.setCameraSectionOpen(this.cameraSectionBodyEl.classList.contains('hidden'));
+          break;
+        case 'reset-camera-speeds': {
+          const defaults = this.cameraSettingsStore.resetDefaults();
+          this.viewport.setCameraSettings(defaults);
+          this.syncCameraSettingsInputs();
+          this.showToast('Velocidades de cámara y zoom restauradas');
+          break;
+        }
+        case 'fullscreen':
+          void toggleFullscreen(document.documentElement, document, false);
+          break;
+        case 'pause':
+          this.togglePause();
+          break;
+        case 'resume':
+          this.setPaused(false);
+          break;
+        case 'reset-camera':
+          this.viewport.resetCamera();
+          this.showToast('Cámara restablecida (45° · 100%)');
+          break;
+        case 'exit-title':
+          this.onExitToTitle();
+          break;
+      }
+    });
+
+    this.mapSelectEl.addEventListener('change', () => {
+      void this.handleMapSwitch(this.mapSelectEl.value);
+    });
+
+    const handleSliderInput = (): void => {
+      const updated = this.cameraSettingsStore.update({
+        rotationSpeed: Number(this.rotSpeedInputEl.value),
+        panSpeed: Number(this.panSpeedInputEl.value),
+        zoomSpeed: Number(this.zoomSpeedInputEl.value),
+      });
+      this.viewport.setCameraSettings(updated);
+      this.syncCameraSettingsInputs();
+    };
+
+    this.rotSpeedInputEl.addEventListener('input', handleSliderInput);
+    this.panSpeedInputEl.addEventListener('input', handleSliderInput);
+    this.zoomSpeedInputEl.addEventListener('input', handleSliderInput);
+  }
+
+  private setCameraSectionOpen(open: boolean): void {
+    this.cameraSectionBodyEl.classList.toggle('hidden', !open);
+    this.cameraSectionToggleEl.classList.toggle('is-open', open);
+    this.cameraSectionToggleEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  private syncCameraSettingsInputs(): void {
+    const settings = this.cameraSettingsStore.getSettings();
+    this.rotSpeedInputEl.value = settings.rotationSpeed.toFixed(1);
+    this.rotSpeedValueEl.textContent = `${settings.rotationSpeed.toFixed(1)}×`;
+    this.panSpeedInputEl.value = settings.panSpeed.toFixed(1);
+    this.panSpeedValueEl.textContent = `${settings.panSpeed.toFixed(1)}×`;
+    this.zoomSpeedInputEl.value = settings.zoomSpeed.toFixed(1);
+    this.zoomSpeedValueEl.textContent = `${settings.zoomSpeed.toFixed(1)}×`;
+  }
+
+  private setupFullscreenButton(): () => void {
+    const btn = this.fullscreenBtnEl;
+    if (!btn) return () => {};
+    if (!isFullscreenSupported()) {
+      btn.classList.add('hidden');
+      return () => {};
+    }
+
+    const sync = (active: boolean): void => {
+      btn.classList.toggle('is-active', active);
+      btn.title = active ? 'Salir de pantalla completa (F)' : 'Pantalla completa (F)';
+      btn.setAttribute(
+        'aria-label',
+        active ? 'Salir de pantalla completa' : 'Activar pantalla completa'
+      );
+    };
+
+    sync(isFullscreenActive());
+    return onFullscreenChange(sync);
+  }
+
+  private syncMapSelectOptions(): void {
+    const optionsHtml: string[] = [];
+
+    for (const entry of this.availableMaps) {
+      const selected = entry.filename === this.activeFilename ? ' selected' : '';
+      optionsHtml.push(
+        `<option value="${escapeHtml(entry.filename)}"${selected}>${escapeHtml(entry.name)} (${entry.width}×${entry.height})</option>`
+      );
+    }
+
+    const starterSelected = this.activeFilename === '__starter__' ? ' selected' : '';
+    optionsHtml.push(
+      `<option value="__starter__"${starterSelected}>Parcela Inicial del Valle (base integrada)</option>`
+    );
+
+    this.mapSelectEl.innerHTML = optionsHtml.join('');
+  }
+
+  private async handleMapSwitch(selectedValue: string): Promise<void> {
+    if (this.isSwitchingMap || this.disposed) return;
+    this.isSwitchingMap = true;
+    this.mapSelectEl.disabled = true;
+
+    try {
+      if (selectedValue === '__starter__') {
+        const starterMap = createStarterValleyMap();
+        this.activeFilename = '__starter__';
+        this.viewport.setMap(starterMap);
+        this.updateMapHeader(starterMap.name, starterMap.width, starterMap.height);
+        this.setPaused(false);
+        this.showToast(`Cargado: ${starterMap.name}`);
+        return;
+      }
+
+      const result = await loadWorldMap({ filename: selectedValue });
+      if (this.disposed) return;
+
+      this.availableMaps = result.availableMaps;
+      this.activeFilename = result.filename ?? '__starter__';
+      this.viewport.setMap(result.map);
+      this.updateMapHeader(result.map.name, result.map.width, result.map.height);
+      this.syncMapSelectOptions();
+      this.setPaused(false);
+      this.showToast(result.warning ?? `Cargado: ${result.map.name}`);
+    } finally {
+      this.isSwitchingMap = false;
+      this.mapSelectEl.disabled = false;
+    }
+  }
+
+  private updateMapHeader(name: string, width: number, height: number): void {
+    this.mapNameEl.textContent = name;
+    this.mapSubEl.textContent = `${width}×${height} tiles · Valle al Atardecer`;
+    this.pauseSubtitleEl.textContent = name;
+  }
+
+  private togglePause(): void {
+    this.setPaused(!this.viewport.isPaused());
+  }
+
+  private showInteractionMenu(event: WorldObjectInteractEvent): void {
+    this.activeInteractionMenu = event.menu;
+    const actionsHtml = event.menu.actions
+      .map(
+        (action) => `
+          <button
+            type="button"
+            class="world-context-item${action.kind === 'walk-here' ? ' is-primary' : ''}"
+            data-object-action-id="${escapeHtml(action.id)}"
+            role="menuitem"
+          >
+            <span class="world-context-item-icon" aria-hidden="true">${escapeHtml(action.icon)}</span>
+            <span>${escapeHtml(action.label)}</span>
+          </button>
+        `
+      )
+      .join('');
+
+    this.contextMenuEl.innerHTML = `
+      <div class="world-context-header">
+        <span aria-hidden="true">${escapeHtml(event.menu.icon)}</span>
+        <span class="world-context-title">${escapeHtml(event.menu.title)}</span>
+      </div>
+      <div class="world-context-list">${actionsHtml}</div>
+    `;
+
+    this.contextMenuEl.classList.remove('hidden');
+
+    // Posicionar junto al clic manteniéndolo siempre dentro de los márgenes visibles
+    const stageRect = this.root.getBoundingClientRect();
+    const menuWidth = this.contextMenuEl.offsetWidth || 210;
+    const menuHeight = this.contextMenuEl.offsetHeight || 150;
+    const margin = 12;
+
+    let left = event.clientX - stageRect.left + 12;
+    let top = event.clientY - stageRect.top - 12;
+
+    if (left + menuWidth + margin > stageRect.width) {
+      left = Math.max(margin, event.clientX - stageRect.left - menuWidth - 12);
+    }
+    if (top + menuHeight + margin > stageRect.height) {
+      top = Math.max(margin, stageRect.height - menuHeight - margin);
+    }
+    top = Math.max(margin, top);
+
+    this.contextMenuEl.style.left = `${Math.round(left)}px`;
+    this.contextMenuEl.style.top = `${Math.round(top)}px`;
+  }
+
+  private hideInteractionMenu(): void {
+    if (!this.activeInteractionMenu && this.contextMenuEl.classList.contains('hidden')) return;
+    this.activeInteractionMenu = null;
+    this.contextMenuEl.classList.add('hidden');
+    this.contextMenuEl.innerHTML = '';
+  }
+
+  private handleObjectActionClick(actionId: string): void {
+    const menu = this.activeInteractionMenu;
+    if (!menu) return;
+    const action = menu.actions.find((a) => a.id === actionId);
+    this.hideInteractionMenu();
+    if (!action) return;
+
+    if (action.kind === 'walk-here') {
+      this.viewport.walkToObject(menu.object);
+      return;
+    }
+
+    this.showToast(action.placeholderMessage ?? `${action.label} · Próximamente`);
+  }
+
+  private setPaused(paused: boolean): void {
+    this.viewport.setPaused(paused);
+    if (paused) {
+      this.hideInteractionMenu();
+      this.joystickController.reset();
+    }
+    this.pauseBackdropEl.classList.toggle('hidden', !paused);
+  }
+
+  private showToast(message: string, tone: 'info' | 'warning' = 'info'): void {
+    this.toastEl.textContent = tone === 'warning' ? `⚠ ${message}` : message;
+    this.toastEl.classList.toggle('is-warning', tone === 'warning');
+    this.toastEl.classList.add('is-visible');
+    if (this.toastTimeout !== undefined) {
+      window.clearTimeout(this.toastTimeout);
+    }
+    this.toastTimeout = window.setTimeout(() => {
+      this.toastEl.classList.remove('is-visible');
+    }, tone === 'warning' ? 3800 : 3200);
+  }
+
+  private requireElement<T extends Element>(selector: string): T {
+    const el = this.root.querySelector<T>(selector);
+    if (!el) {
+      throw new Error(`No se encontró el elemento del HUD jugable: ${selector}`);
+    }
+    return el;
+  }
+}

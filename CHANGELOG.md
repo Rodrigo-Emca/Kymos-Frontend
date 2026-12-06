@@ -7,6 +7,11 @@ Todos los cambios relevantes de este repositorio se documentan en este archivo s
 ## [Unreleased]
 
 ### Agregado
+- **Vertical Slice jugable HD-2D, personaje, colisiones y navegación inteligente (`#005`, `docs/05 - Vertical Slice jugable, mundo HD-2D, personaje y navegación.md`):**
+  - **Puente `MapLoader` (`T-013`, `src/core/world/map-loader.ts`):** el botón **✦ Iniciar aventura** carga de forma diferida los mapas publicados en `public/maps/index.json` (con selector de escenario en el menú de pausa y respaldo automático al valle inicial integrado).
+  - **Escena jugable HD-2D (`T-003`, `src/scenes/world/`):** visor limpio Three.js sin herramientas ni grillas del editor, cámara de seguimiento con giro `Q`/`E` + **clic en la rueda del mouse**, paneo temporal con **clic derecho**, zoom de exploración **`75%`–`250%`** y preferencias persistentes de velocidad de rotación, movimiento y zoom (`src/core/services/camera-settings.ts`).
+  - **Personaje jugable, colisiones y navegación (`T-004`, `src/core/world/` + `src/ui/world/`):** personaje viajero Soft Pixel Art / HD-2D, colisiones reales con deslizamiento y paso elevado sobre puentes/muelles, movimiento manual (`WASD`/Flechas/`Shift` + joystick táctil móvil), **clic izquierdo A\*** con alerta diagnóstica de obstáculos (`Obstáculo: Río/Cerca...`), **mantener clic izquierdo** para seguir continuamente al cursor y **menú contextual estilo Los Sims** al hacer clic en objetos interactivos (`Ir aquí`, `Talar`, `Pescar`, `Inspeccionar y reparar`, etc.).
+  - **HUD minimalista:** esquina superior derecha con solo dos iconos con tooltip (**`⛶`** Pantalla completa y **`☰`** Menú) y desplegable **🎥 Cámara** dentro del menú de pausa; el Editor de Mapas sigue 100% excluido de Producción (`T-014`).
 - **Biblioteca de Recursos Soft Pixel Art, Visor HD-2D 3D y Editor de Mapas (`#004`, `docs/04 - Biblioteca de recursos, visor HD-2D 3D y editor de mapas.md`):**
   - Motor puro de mapas `kymos-map-v1` (`src/core/map-editor/`) para terrenos `16..160` (`80×80` por defecto), triángulos diagonales (`nw`/`ne`/`sw`/`se`), rotaciones cada 45° (`0°..315°`), brochas, *flood fill*, Undo/Redo y mapa inicial de demostración.
   - Catálogo tipado de 31 recursos en 6 temáticas (`src/assets/library/` + `public/assets/library/`) y visor web en `public/concepts/library.html`.

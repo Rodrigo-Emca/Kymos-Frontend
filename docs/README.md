@@ -21,3 +21,4 @@
 * [02 - Arquitectura modular y sistema de seguimiento de Frontend.md](./02%20-%20Arquitectura%20modular%20y%20sistema%20de%20seguimiento%20de%20Frontend.md)
 * [03 - Exploración visual, galería de conceptos y dirección de arte HD-2D.md](./03%20-%20Exploraci%C3%B3n%20visual%2C%20galer%C3%ADa%20de%20conceptos%20y%20direcci%C3%B3n%20de%20arte%20HD-2D.md)
 * [04 - Biblioteca de recursos, visor HD-2D 3D y editor de mapas.md](./04%20-%20Biblioteca%20de%20recursos%2C%20visor%20HD-2D%203D%20y%20editor%20de%20mapas.md)
+* [05 - Vertical Slice jugable, mundo HD-2D, personaje y navegación.md](./05%20-%20Vertical%20Slice%20jugable%2C%20mundo%20HD-2D%2C%20personaje%20y%20navegaci%C3%B3n.md)

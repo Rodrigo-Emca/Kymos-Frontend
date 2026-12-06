@@ -8,8 +8,8 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | :-: | :--- | :---: | :---: | :--- |
 | T-001 | Definir arquitectura modular por capas y sistema de seguimiento en `docs/` | Alta | `#002` | Completada (03/12/2026) |
 | T-002 | Integrar pantalla de acceso (Login Google / Email) conectada a Supabase Auth | Alta | Pendiente | Pendiente |
-| T-003 | Configurar Three.js HD-2D Isométrico (escena base, luz cálida y cámara fija con giro `Q`/`E`) | Alta | `#004` | Pendiente |
-| T-004 | Implementar movimiento del personaje (teclado PC + joystick táctil móvil) | Alta | Pendiente | Pendiente |
+| T-003 | Configurar Three.js HD-2D Isométrico (escena jugable `src/scenes/world/`, luz cálida y cámara de seguimiento) | Alta | `#005` | Completada (06/12/2026) |
+| T-004 | Implementar personaje jugable, colisiones reales, teclado/móvil, click-to-move A\* y menú contextual | Alta | `#005` | Completada (06/12/2026) |
 | T-005 | Crear primer módulo de granja (parcelas interactivas en `src/core/farm/`) | Media | Pendiente | Pendiente |
 | T-006 | Construir UI del Libro de Tareas y primer diálogo con NPC literario | Media | Pendiente | Pendiente |
 | T-007 | Conectar guardado local (PC/caché) + sincronización con `Kymos-Backend` | Alta | Pendiente | Pendiente |
@@ -18,8 +18,12 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-010 | Fase 3 Editor · Botón "Desarrollador" y visor HD-2D Three.js con WASD, zoom y giro `Q`/`E` | Alta | `#004` | Completada (03/12/2026) |
 | T-011 | Fase 4 Editor · Herramientas de pintado, selección múltiple/mover, contorno y Biblioteca | Alta | `#004` | Completada (05/12/2026) |
 | T-012 | Fase 5 Editor · Guardado multimapa en `public/maps/`, selector previo y exportar/importar `.json` | Alta | `#004` | Completada (05/12/2026) |
-| T-013 | Fase 6 Editor · Puente `MapLoader` para abrir mapas creados en el Editor desde la aventura | Media | Pendiente | Pendiente |
+| T-013 | Fase 6 Editor · Puente `MapLoader` para abrir mapas creados en el Editor desde la aventura | Media | `#005` | Completada (06/12/2026) |
 | T-014 | Excluir el Modo Desarrollador / Editor de Mapas de compilaciones de Producción (`import.meta.env.DEV`) | Alta | `#004` | Completada (05/12/2026) |
+| T-015 | Diseño + Editor · Variantes lógicas de tamaño por objeto (`<nombre>_WxH`) y redimensionado con 4 flechas en `Seleccionar` | Alta | Pendiente | Pendiente |
+| T-016 | Arte + Biblioteca · Investigar y expandir variedad de árboles, plantas y objetos varios en Soft Pixel Art | Media | Pendiente | Pendiente |
+| T-017 | Reglas de colocación de objetos por superficie (solo tierra, solo agua, orilla/puentes y semillas solo sobre Tierra Arada) | Alta | Pendiente | Pendiente |
+| T-018 | Animaciones ambientales en juego (viento en árboles/plantas, movimiento en agua/ríos y posibles zonas de efecto pintables) | Media *(debatible)* | Pendiente | Pendiente |
 
 ---
 
@@ -41,21 +45,21 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 
 ---
 
-### T-003 - Configurar Three.js y montar la escena 3D base del *Vertical Slice*
+### T-003 - Configurar Three.js y montar la escena HD-2D jugable del *Vertical Slice*
 - **Prioridad:** Alta
-- **Rama:** Por asignar
-- **Estado:** Pendiente
-- **Descripción:** Instalar `three` + `@types/three` y crear `src/scenes/world/` dividido en módulos pequeños (escena, iluminación cálida de la paleta Kymos, cámara y terreno inicial).
-- **Criterio de cierre:** Transición desde **Iniciar aventura** hacia el mini-valle 3D a 60 FPS en navegador y móvil.
+- **Rama:** `005-feature-vertical-slice-mundo-y-personaje`
+- **Estado:** Completada el 06/12/2026 (validada en navegador + 50/50 tests + build limpio)
+- **Descripción:** Montar `src/scenes/world/` (`world-viewport.ts`, `follow-camera.ts`, `player-mesh.ts`) reutilizando terreno continuo y props híbridos HD-2D sin grillas ni herramientas del editor, con iluminación cálida *"Valle al Atardecer"*, cámara de seguimiento con giro `Q`/`E` + clic rueda, paneo con clic derecho, zoom `75%–250%` y HUD limpio (`⛶` + `☰`) con menú de pausa y ajustes de cámara.
+- **Criterio de cierre:** Transición fluida desde **Iniciar aventura** hacia el valle 3D jugable y regreso limpio al menú principal manteniendo el Editor fuera de Producción.
 
 ---
 
-### T-004 - Implementar movimiento del personaje 3D (teclado PC + joystick táctil móvil)
+### T-004 - Implementar personaje jugable, colisiones reales y navegación multiplataforma
 - **Prioridad:** Alta
-- **Rama:** Por asignar
-- **Estado:** Pendiente
-- **Descripción:** Reutilizar `src/platform/touch-joystick.ts` y sumar controlador de teclado WASD/Flechas desacoplado para mover el personaje con colisiones básicas en el valle.
-- **Criterio de cierre:** Movimiento fluido en 360° en PC y móvil con pruebas unitarias de física/límites en `src/core/`.
+- **Rama:** `005-feature-vertical-slice-mundo-y-personaje`
+- **Estado:** Completada el 06/12/2026 (validada en navegador + 50/50 tests)
+- **Descripción:** Implementar `src/core/world/` (`collision.ts`, `player-controller.ts`, `pathfinding.ts`, `interactions.ts`) y `src/core/services/camera-settings.ts`: movimiento 360° con `WASD`/Flechas + `Shift` para correr + joystick táctil móvil, colisiones reales con deslizamiento y cruce elevado sobre puentes/muelles, **clic izquierdo A\*** con diagnóstico de obstáculos, **mantener clic izquierdo para seguir al cursor** y menú contextual estilo *Los Sims* en objetos.
+- **Criterio de cierre:** Movimiento fluido y colisiones precisas en navegador + pruebas unitarias en `tests/world-core.test.ts` en verde.
 
 ---
 
@@ -133,10 +137,10 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 
 ### T-013 - Fase 6 Editor · Puente `MapLoader` hacia el juego principal
 - **Prioridad:** Media
-- **Rama:** Por asignar
-- **Estado:** Pendiente
-- **Descripción:** Reutilizar el cargador de mapas y la biblioteca de recursos dentro de `src/scenes/world/` para abrir los escenarios diseñados en el Editor al iniciar la aventura.
-- **Criterio de cierre:** Cargar `public/maps/parcela-inicial.json` desde "Iniciar aventura" con la misma cámara HD-2D.
+- **Rama:** `005-feature-vertical-slice-mundo-y-personaje`
+- **Estado:** Completada el 06/12/2026
+- **Descripción:** Implementar `src/core/world/map-loader.ts` para cargar mapas reales desde `public/maps/index.json` y `public/maps/*.json` al pulsar **Iniciar aventura** (con selector de escenario en el menú de pausa y respaldo automático al valle inicial integrado).
+- **Criterio de cierre:** Cargar mapas creados en el Editor desde **Iniciar aventura** con validación estricta `kymos-map-v1` y tests unitarios en verde.
 
 ---
 
@@ -146,3 +150,46 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 - **Estado:** Completada el 05/12/2026
 - **Descripción:** El Editor de Mapas (`src/ui/dev-editor/`, ruta `/#dev` y botón `🛠 Desarrollador`) es una herramienta interna exclusiva del desarrollador y **no debe pasar a Producción**. Se condicionó su montaje, hoja de estilos (`dev-editor.css`), ruta `/#dev` y botón `#btn-dev-mode` mediante `import.meta.env.DEV` en `src/main.ts` + clase `hidden` inicial en `index.html`. En Producción se eliminan `#btn-dev-mode` y `#dev-editor-root` del DOM y Vite descarta por completo el editor del bundle.
 - **Criterio de cierre:** Verificado con `npm run build`: `dist/` compila solo 17 módulos (`23.35 kB` JS + `6.77 kB` CSS) sin ningún chunk `dev-editor.view` ni `dev-editor.css`, y `npm test` mantiene 32/32 pruebas en verde.
+
+---
+
+### T-015 - Diseño + Editor · Variantes lógicas de tamaño por objeto (`<nombre>_WxH`) y redimensionado con 4 flechas en `Seleccionar`
+- **Prioridad:** Alta *(tarea clave de Diseño de Objetos y Editor)*
+- **Rama:** Por asignar
+- **Estado:** Pendiente
+- **Descripción:** Al cruzar ríos anchos (ej. 4 tiles con un puente fijo de `2×1`) o variar escala de escenarios, un tamaño único por recurso queda corto. Se debe definir un sistema de **variantes lógicas de tamaño por objeto** con nomenclatura explícita (ej. `cabaña_base_4x3`, `cabaña_base_5x3`, `cabaña_base_4x4`; puentes `2×1`..`5×1` o `4×2`; árboles `1×1`, `2×2`, `3×3` y eventualmente árbol gigante `4×4`; muelles escalables) acotado siempre a proporciones realistas (sin tamaños absurdos como una cabaña `50×25` o `2×1`). En la herramienta **`Seleccionar`** del Editor, al seleccionar un objeto aparecerán **4 flechas en sus lados** para agrandarlo o reducirlo saltando únicamente entre las variantes de tamaño válidas definidas para ese objeto.
+- **Criterio de cierre:** Catálogo de variantes lógicas definido y documentado + tiradores de 4 flechas funcionales en el Editor que permiten estirar un puente para cruzar un río de 4 tiles y alternar tamaños válidos en árboles, cabañas y estructuras respetando colisiones y Undo/Redo.
+
+---
+
+### T-016 - Arte + Biblioteca · Investigar y expandir variedad de árboles, plantas y objetos varios en Soft Pixel Art
+- **Prioridad:** Media *(tarea de Arte y Diseño de Catálogo)*
+- **Rama:** Por asignar
+- **Estado:** Pendiente
+- **Descripción:** Ampliar la Biblioteca de Recursos más allá de los 31 assets iniciales investigando especies y referencias reales/literarias de **árboles** (ej. sauces, abedules, frutales, árboles otoñales/floridos), **plantas y flora** (helechos, hongos, enredaderas, cultivos variados por estación) y **objetos varios de entorno/vida cotidiana** (faroles, bancos, pozos de agua, carretas, carteles, barriles, fogatas, piedras decorativas, muebles rurales), generando todas las imágenes estrictamente bajo la guía oficial `skills/crear-recursos-mapa/SKILL.md` (estilo Soft Pixel Art / HD-2D y paleta *"Valle al Atardecer"*).
+- **Criterio de cierre:** Nuevos packs de sprites recortados e integrados en `public/assets/library/` y `src/assets/library/catalog.ts`, pasando `tests/asset-library.test.ts` y visualizados sin mezclas de estilo en el Editor y la galería de Biblioteca.
+
+---
+
+### T-017 - Reglas de colocación de objetos por superficie (tierra, agua, orilla y semillas en Tierra Arada)
+- **Prioridad:** Alta *(regla compartida entre Editor de Mapas y futura jugabilidad de granja)*
+- **Rama:** Por asignar
+- **Estado:** Pendiente
+- **Descripción:** Actualmente `canPlaceObject()` solo valida límites y superposición entre footprints, permitiendo colocar un árbol en medio de un río/estanque o brotes sobre pasto común. Se debe definir un sistema tipado de **restricciones de colocación por objeto** en `AssetDefinition` (`placementRule`) y aplicarlo en `canPlaceObject()`:
+  - **Solo tierra firme (`land-only`):** árboles, cabañas, cercas, rocas, troncos, arbustos, cajones y parcelas de Tierra Arada (bloqueado en agua).
+  - **Solo agua (`water-only`):** nenúfares y elementos acuáticos.
+  - **Orilla / agua-tierra (`shore` / `bridge`):** juncos, muelles y puentes (ej. puente cruzando agua con apoyos válidos).
+  - **Solo sobre Tierra Arada (`tilled-soil-only`):** semillas y brotes de cultivo (`isCrop: true`), exigiendo una parcela `canHostCrops` debajo y bloqueando cualquier otro terreno.
+- **Criterio de cierre:** Validación pura implementada en `src/core/map-editor/map-operations.ts` con tests unitarios cubriendo todos los tipos de superficie + feedback visual rojo/verde en el Editor y reutilizable en el futuro modo jugable.
+
+---
+
+### T-018 - Animaciones ambientales en juego (viento en árboles/plantas, agua viva y zonas de efecto) *(a definir / debatible)*
+- **Prioridad:** Media *(debatible según rendimiento y alcance del Vertical Slice)*
+- **Rama:** Por asignar
+- **Estado:** Pendiente
+- **Descripción:** Dar sensación de vida y atmósfera a los escenarios mediante animaciones sutiles **exclusivamente durante la partida activa (`play`)** — permaneciendo estáticas en pausa y dentro del Editor de Mapas:
+  - **Viento suave:** balanceo sutil en copas de árboles 2D, juncos, flores silvestres y brotes de cultivo.
+  - **Agua con vida:** reflejos suaves, vaivén o sentido de corriente en estanques y arroyos.
+  - **Zonas de efecto pintables en el Editor (a evaluar):** herramienta tipo pincel de zonas (ej. zona de viento, corriente de río, luciérnagas u hojas cayendo) guardada como capa opcional en `kymos-map-v1` para que solo esas áreas activen el efecto en tiempo de juego.
+- **Criterio de cierre:** Definir si se aplica de forma global por tipo de objeto/terreno o mediante zonas pintables en el Editor; implementar con impacto mínimo en FPS (60 FPS en PC y móvil) y pausa limpia al congelar la simulación.

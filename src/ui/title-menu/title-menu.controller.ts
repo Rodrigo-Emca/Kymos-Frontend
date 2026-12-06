@@ -40,6 +40,11 @@ function setupFullscreenButton(fullscreenBtn: HTMLButtonElement): void {
 
 export interface TitleMenuOptions {
   isActive?: () => boolean;
+  /**
+   * Manejador opcional de acciones del menú. Si devuelve `true`, se considera
+   * manejada y no se muestra el toast por defecto ("Próximamente").
+   */
+  onAction?: (action: TitleMenuAction) => boolean | void;
 }
 
 /**
@@ -79,6 +84,9 @@ export function initTitleMenu(options: TitleMenuOptions = {}): void {
     btn.addEventListener('click', () => {
       setSelected(idx);
       const action = btn.dataset.menuAction as TitleMenuAction | undefined;
+      if (action && options.onAction?.(action) === true) {
+        return;
+      }
       showToast((action && MENU_MESSAGES[action]) ?? 'Próximamente en Kymos');
     });
   });
