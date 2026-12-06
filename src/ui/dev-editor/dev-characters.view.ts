@@ -10,6 +10,7 @@ import {
   type BaseSpeciesLatin,
   type CharacterSpeciesDefinition,
   type CharacterStatKey,
+  type PlayerCharacterProfile,
 } from '../../core/characters';
 import { CharacterSpritePreview, type PreviewDirection } from '../character-creator/sprite-preview';
 import {
@@ -26,8 +27,10 @@ import {
 
 export interface DevCharactersViewOptions {
   root: HTMLElement;
+  initialSelectedId?: string;
   onBackToLauncher: () => void;
   onExitToTitle: () => void;
+  onTestInWorld?: (profile: PlayerCharacterProfile) => void;
 }
 
 function escapeHtml(text: string): string {
@@ -47,8 +50,10 @@ function escapeHtml(text: string): string {
 export class DevCharactersView {
   private readonly root: HTMLElement;
   private readonly repo = new DevCharactersRepository();
+  private readonly initialSelectedId?: string;
   private readonly onBackToLauncher: () => void;
   private readonly onExitToTitle: () => void;
+  private readonly onTestInWorld?: (profile: PlayerCharacterProfile) => void;
 
   private savedSnapshot: CharacterSpeciesDefinition[] = [];
   private draftCatalog: CharacterSpeciesDefinition[] = [];
@@ -66,8 +71,10 @@ export class DevCharactersView {
 
   constructor(options: DevCharactersViewOptions) {
     this.root = options.root;
+    this.initialSelectedId = options.initialSelectedId;
     this.onBackToLauncher = options.onBackToLauncher;
     this.onExitToTitle = options.onExitToTitle;
+    this.onTestInWorld = options.onTestInWorld;
 
     window.addEventListener('keydown', this.handleKeyDown);
     void this.initialize();
@@ -87,7 +94,9 @@ export class DevCharactersView {
     if (this.disposed) return;
     this.savedSnapshot = loaded.map((item) => cloneCharacterSpecies(item));
     this.draftCatalog = loaded.map((item) => cloneCharacterSpecies(item));
-    this.selectedId = this.draftCatalog[0]?.id ?? '';
+    const hasInitial =
+      this.initialSelectedId && this.draftCatalog.some((c) => c.id === this.initialSelectedId);
+    this.selectedId = hasInitial ? this.initialSelectedId! : (this.draftCatalog[0]?.id ?? '');
     this.render();
   }
 
@@ -204,6 +213,15 @@ export class DevCharactersView {
           </div>
 
           <div class="dev-chars-topbar-actions">
+            <button
+              type="button"
+              class="dev-hud-btn dev-btn-accent"
+              data-dev-chars-test-world
+              ${selected?.spriteSheetUrl ? '' : 'disabled'}
+              title="${selected?.spriteSheetUrl ? 'Abrir el valle HD-2D directamente con este personaje para probarlo' : 'Este personaje todavía no tiene spritesheet para probar en el mapa'}"
+            >
+              ▶ Probar en el mapa
+            </button>
             <button
               type="button"
               class="dev-hud-btn"
@@ -582,6 +600,10 @@ export class DevCharactersView {
       ?.addEventListener('click', () => this.onExitToTitle());
 
     this.root
+      .querySelector<HTMLButtonElement>('[data-dev-chars-test-world]')
+      ?.addEventListener('click', () => this.handleTestInWorld());
+
+    this.root
       .querySelector<HTMLButtonElement>('[data-dev-chars-save]')
       ?.addEventListener('click', () => void this.handleSave());
 
@@ -768,6 +790,27 @@ export class DevCharactersView {
     if (discardBtn) {
       discardBtn.disabled = !dirtyAny;
     }
+  }
+
+  private handleTestInWorld(): void {
+    const selected = this.getSelectedDraft();
+    if (!selected || !selected.spriteSheetUrl || !this.onTestInWorld) return;
+
+    const devProfile: PlayerCharacterProfile = {
+      id: `dev_preview_${selected.id}`,
+      name: `${selected.commonName} (Dev)`,
+      normalizedName: `dev_${selected.id}`,
+      gender: 'no-binario',
+      speciesId: selected.id,
+      latinSpeciesName: selected.latinName,
+      commonSpeciesName: selected.commonName,
+      spriteSheetUrl: selected.spriteSheetUrl,
+      portraitUrl: selected.portraitUrl ?? selected.spriteSheetUrl,
+      baseStats: { ...selected.baseStats },
+      createdAt: new Date().toISOString(),
+    };
+
+    this.onTestInWorld(devProfile);
   }
 
   private handleDiscard(): void {

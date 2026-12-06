@@ -28,6 +28,7 @@ export interface WorldViewOptions {
   root: HTMLElement;
   initialLoad: WorldMapLoadResult;
   characterProfile?: PlayerCharacterProfile | null;
+  exitLabel?: string;
   onExitToTitle: () => void;
 }
 
@@ -48,6 +49,7 @@ function escapeHtml(text: string): string {
 export class WorldView {
   private readonly root: HTMLElement;
   private readonly onExitToTitle: () => void;
+  private readonly exitLabel: string;
   private readonly characterProfile: PlayerCharacterProfile | null;
   private readonly viewport: WorldViewport;
   private readonly joystickController: TouchJoystickController;
@@ -83,6 +85,7 @@ export class WorldView {
   constructor(options: WorldViewOptions) {
     this.root = options.root;
     this.onExitToTitle = options.onExitToTitle;
+    this.exitLabel = options.exitLabel ?? 'Volver a la pantalla inicial';
     this.characterProfile = options.characterProfile ?? null;
     this.availableMaps = options.initialLoad.availableMaps;
     this.activeFilename = options.initialLoad.filename ?? '__starter__';
@@ -410,7 +413,7 @@ export class WorldView {
                 ✦ Continuar aventura
               </button>
               <button type="button" class="world-pause-btn world-pause-btn-exit" data-world-action="exit-title">
-                Volver a la pantalla inicial
+                ${escapeHtml(this.exitLabel)}
               </button>
             </div>
           </div>

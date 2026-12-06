@@ -30,8 +30,11 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-022 | Mundo HD-2D · Integrar personaje elegido en `WorldView` con render direccional sincronizado a la rotación `Q`/`E` | Alta | `#006` | Completada (06/12/2026) |
 | T-023 | Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes, sus 8 stats base y Matriz 9×9 | Media | `#006` | Completada (06/12/2026) |
 | T-024 | Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s: dormirse, silbar o distraerse) | Media | `#006` | Pendiente (antes de cerrar `#006`) |
-| T-025 | Personaje In-Game · Salto corto cosmético con Barra Espaciadora (`Space`, sin cruzar ríos ni caer al agua) | Media | `#006` | Pendiente (antes de cerrar `#006`) |
+| T-025 | Personaje In-Game · Salto corto cosmético con `Space` + partículas de polvo al correr (`Shift`) y aterrizar | Media | `#006` | En curso (Paso 8) |
 | T-026 | Arte + Catálogo · Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (9 puros + 33 híbridos) | Alta | `#006` | Pendiente (antes de cerrar `#006`) |
+| T-027 | Modo Desarrollador (Solo DEV) · Botón `▶ Probar en el mapa` directo desde el Editor de Personajes | Media | `#006` | Completada (06/12/2026) |
+| T-028 | Personaje In-Game · Etiqueta opcional de nombre flotante sobre el personaje (alternable en Pausa) | Baja | `#006` | Pendiente (antes de cerrar `#006`) |
+| T-029 | Diseño + UI · Rediseño del selector de especies en "Crea tu Viajero" para 45 personajes (dado aleatorio / Quiz de personalidad) | Media | `#006` | Pendiente (al final de `#006` · a definir) |
 
 ---
 
@@ -256,12 +259,12 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 
 ---
 
-### T-025 - Personaje In-Game · Salto corto cosmético con Barra Espaciadora (`Space`)
+### T-025 - Personaje In-Game · Salto corto cosmético con `Space` + partículas de polvo
 - **Prioridad:** Media *(antes de cerrar `#006`)*
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** Pendiente
-- **Descripción:** Permitir que el personaje dé un **pequeño salto expresivo al pulsar la Barra Espaciadora (`Space`)** — puramente visual/cosmético en esta etapa (arco suave en altura `Y` + reducción sutil de la sombra de contacto + pequeña compresión elástica al aterrizar). **Restricción clave:** no altera el mapa de colisiones ni permite saltar ríos, cercas ni caer al agua.
-- **Criterio de cierre:** Lógica de física vertical cosmética testeada (incluyendo enfriamiento/no doble salto en el aire y bloqueo cuando está en pausa) + animación fluida en `WorldViewport` / `PlayerCharacterMesh` tanto en reposo como al caminar o correr.
+- **Estado:** En curso (Paso 8)
+- **Descripción:** Permitir que el personaje dé un **pequeño salto expresivo al pulsar la Barra Espaciadora (`Space`)** — puramente visual/cosmético en esta etapa (arco suave en altura `Y` + reducción sutil de la sombra de contacto + pequeña compresión elástica al aterrizar) acompañado de **2–3 motitas cálidas de polvo** tanto al aterrizar del salto como al correr con `Shift`. **Restricción clave:** no altera el mapa de colisiones ni permite saltar ríos, cercas ni caer al agua.
+- **Criterio de cierre:** Lógica de física vertical cosmética testeada (incluyendo enfriamiento/no doble salto en el aire y bloqueo cuando está en pausa) + animación fluida y partículas sutiles en `WorldViewport` / `PlayerCharacterMesh` tanto en reposo como al caminar o correr.
 
 ---
 
@@ -271,3 +274,30 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 - **Estado:** Pendiente (3 / 45 listos: `Vulpes-Cervus`, `Procyon-Bubo`, `Procyon-Hydrochoerus`)
 - **Descripción:** Completar progresivamente las **9 especies puras** y los **33 híbridos simétricos restantes** de la Matriz 9×9 siguiendo estrictamente la Biblia de Personajes (bípedos, Soft Pixel Art con túnica inicial de lino y cinturón de cuerda, spritesheet `3×3` `576×576` con eje vertical estable, retrato `256×256` y ficha de 25 pts en `catalog-data.json`), trabajando en lotes controlados con validación visual por cada grupo.
 - **Criterio de cierre:** Las 45 especies/híbridos de la matriz 9×9 con spritesheet, retrato, ficha balanceada en 25 pts y seleccionables desde la Matriz 9×9 del Editor Dev y el creador de personaje.
+
+---
+
+### T-027 - Modo Desarrollador (Solo DEV) · Botón `▶ Probar en el mapa` desde el Editor de Personajes
+- **Prioridad:** Media *(antes de cerrar `#006` — acelerador de QA para `T-026`)*
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Completada el 06/12/2026 — Validado en navegador: lanza el valle directamente con el personaje y stats en edición y vuelve en 1 clic al Editor de Personajes (`dist/dev-* = 0`, 70/70 tests).
+- **Descripción:** Añadir un botón **`▶ Probar en el mapa`** dentro de **🐾 Personajes y Stats** (solo `import.meta.env.DEV`) para entrar directamente al valle HD-2D controlando al personaje seleccionado (y volver con un clic al Editor de Personajes al salir), sin tener que pasar cada vez por el flujo de creación de nombre nuevo al validar los 42 personajes restantes.
+- **Criterio de cierre:** Lanzamiento directo de cualquier personaje con spritesheet desde el Editor Dev hacia `WorldView` y retorno limpio al Editor Dev, 100 % excluido de Producción.
+
+---
+
+### T-028 - Personaje In-Game · Etiqueta opcional de nombre sobre el personaje
+- **Prioridad:** Baja *(antes de cerrar `#006`)*
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Pendiente
+- **Descripción:** Mostrar opcionalmente el **nombre del personaje** flotando sutilmente sobre su cabeza en el valle HD-2D (con estética cálida acorde a la UI y un interruptor *Mostrar nombre sobre el personaje* dentro del menú de Pausa persistido en `localStorage`), sentando la base visual para futuras sesiones cooperativas/multijugador.
+- **Criterio de cierre:** Etiqueta legible que sigue al personaje en 360°/zoom/salto sin interferir con clics y toggle funcional persistente en Pausa.
+
+---
+
+### T-029 - Diseño + UI · Rediseño del selector de especies en "Crea tu Viajero" (para 45 personajes)
+- **Prioridad:** Media *(dejar para el final de `#006`, una vez avanzada la matriz)*
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Pendiente *(definición abierta)*
+- **Descripción:** Evitar filtros por texto o `<select>` aburridos cuando el catálogo escale a 45 especies/híbridos. Rediseñar la experiencia de elección en **Crea tu Viajero** explorando alternativas acogedoras y lúdicas: por ejemplo, un **dado de personaje aleatorio** entre los disponibles y/o un **pequeño Quiz inicial de personalidad** que, a partir de unas breves preguntas narrativas, proponga entre **4 y 5 especies** acordes a la personalidad del jugador.
+- **Criterio de cierre:** Definir con el usuario la dinámica elegida (Quiz de personalidad, dado aleatorio y/o explorador visual) e implementarla en `src/ui/character-creator/` sin perder claridad ni fluidez en escritorio y móvil.

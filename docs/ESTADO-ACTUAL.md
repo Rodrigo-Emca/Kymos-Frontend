@@ -31,11 +31,13 @@ Completamos los **Pasos 1, 2 y 3 de la rama `#006` (`006-feature-seleccion-y-cre
 
 ---
 
-## Qué pasos siguen antes de cerrar la etapa `#006`
+## Qué pasos siguen antes de cerrar la etapa `#006` (orden recomendado)
 
-1. **`T-024` — Animaciones de inactividad (*Idle* expresivo a los 15–20 s):** micro-animaciones en reposo cuando el personaje no se mueve ni ejecuta acciones (dormirse con `Zzz`, silbar melodía con notas, o jugar/distraerse consigo mismo).
-2. **`T-025` — Salto corto cosmético con Barra Espaciadora (`Space`):** pequeño salto expresivo visual (sin alterar colisiones ni permitir saltar ríos ni caer al agua).
-3. **`T-026` — Completar los 42 personajes restantes de la Matriz 9×9 (3 / 45 listos):** producción progresiva por lotes (9 especies puras + 33 híbridos restantes) con túnica inicial común, spritesheet `3×3`, retrato `256×256` y stats balanceados en `catalog-data.json`.
+1. **`T-025` (En curso · Paso 8) — Salto corto cosmético (`Space`) + partículas de polvo:** pequeño salto visual sin alterar colisiones/agua + motitas cálidas al aterrizar y al correr (`Shift`).
+2. **`T-024` — Animaciones de inactividad (*Idle* expresivo a los 15–20 s):** dormirse (`Zzz`), silbar melodía (notas flotantes) o distraerse/jugar al estar quieto sin acciones.
+3. **`T-028` — Etiqueta opcional de nombre sobre el personaje:** cartel sutil flotante alternable en el menú de Pausa (base para futuro cooperativo).
+4. **`T-026` — Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (3 / 45 listos):** lotes controlados de las 9 especies puras + 33 híbridos restantes con túnica inicial común y stats de 25 pts.
+5. **`T-029` (Al final de `#006` · a definir) — Rediseño de "Crea tu Viajero" para 45 personajes:** evitar filtros por texto/select; evaluar dado aleatorio y/o un pequeño **Quiz inicial de personalidad** que proponga 4–5 especies según el resultado.
 
 ---
 

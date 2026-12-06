@@ -233,12 +233,16 @@ El jugador puede pulsar **Iniciar nueva aventura**, elegir un **nombre único** 
    - Conectar el personaje creado con `WorldView` (mostrando su sprite direccional en el mapa y su identidad en HUD/menú de pausa), correr `npm test` + `npm run build` (verificando que `dist/` no incluya `concepts/`) y documentar el hito `#006`.
 6. **Paso Extra (Solo DEV · Completado) — Herramienta de Desarrollador: Inspector, Editor de Stats y Matriz 9×9 (`T-023`):**
    - Implementado dentro de `🛠 Desarrollador` (`import.meta.env.DEV`, excluido de Producción) con guardado directo en `src/core/characters/catalog-data.json` y **Matriz 9×9 colapsable** (minimizada por defecto y con auto-minimizado al elegir personaje).
-7. **Próximo Paso 1 (antes de cerrar `#006`) — Animaciones de Inactividad (*Idle* expresivo, `T-024`):**
-   - Tras 15–20 segundos sin movimiento ni acciones, disparar micro-animaciones acogedoras (quedarse dormido con `Zzz`, silbar una melodía con notas musicales, o distraerse/jugar consigo mismo) para dar vida a la escena en reposo; se interrumpen al instante ante cualquier acción.
-8. **Próximo Paso 2 (antes de cerrar `#006`) — Salto corto cosmético con Barra Espaciadora (`T-025`):**
-   - Animación de pequeño salto al pulsar `Space` (arco en altura + ajuste de sombra), estrictamente visual sin alterar colisiones ni permitir saltar ríos ni caer al agua.
-9. **Próximo Paso 3 (antes de cerrar `#006`) — Completar la Matriz 9×9 paso a paso (`T-026`):**
-   - Generar, procesar con túnica inicial común y registrar por lotes las 42 especies/híbridos faltantes (9 puros + 33 híbridos) hasta completar los 45 personajes jugables de la matriz.
+7. **Paso 7 (Solo DEV) — Botón `▶ Probar en el mapa` desde el Editor de Personajes (`T-027`):**
+   - Acceso en 1 clic desde **🐾 Personajes y Stats** para abrir el valle controlando al personaje seleccionado y agilizar la validación visual de todos los lotes de la matriz.
+8. **Paso 8 — Salto corto cosmético (`Space`) + partículas de polvo (`T-025`):**
+   - Animación de pequeño salto al pulsar `Space` (arco en altura + sombra dinámica + compresión al caer) más motitas cálidas de polvo al aterrizar y al correr (`Shift`), estrictamente visual sin alterar colisiones ni cruzar agua/ríos.
+9. **Paso 9 — Animaciones de Inactividad (*Idle* expresivo a los 15–20 s, `T-024`) + etiqueta opcional de nombre (`T-028`):**
+   - Micro-animaciones acogedoras en reposo (dormirse con `Zzz`, silbar melodía con notas musicales, o distraerse/jugar) que se interrumpen al instante ante cualquier acción, más etiqueta opcional flotante con el nombre del viajero alternable en Pausa.
+10. **Paso 10 — Completar la Matriz 9×9 paso a paso por lotes (`T-026`):**
+    - Generar, procesar con túnica inicial común y registrar progresivamente las 42 especies/híbridos faltantes (9 puros + 33 híbridos) hasta completar los 45 personajes jugables.
+11. **Paso 11 (Cierre de `#006` · a definir) — Rediseño del selector de especies en "Crea tu Viajero" (`T-029`):**
+    - Evitar filtros por texto/select; definir e implementar una experiencia cálida para 45 personajes (ej. dado de personaje aleatorio y/o pequeño **Quiz inicial de personalidad** que sugiera 4–5 especies afines).
 
 ---
 
@@ -250,3 +254,4 @@ El jugador puede pulsar **Iniciar nueva aventura**, elegir un **nombre único** 
 - [ ] Completar el arte conceptual en **Soft Pixel Art** (las 9 especies puras + los 15 híbridos del Grupo D + adaptar los grupos de Zorro y Gato al estilo pixel art de Mapache).
 - [ ] Seleccionar una lista acotada de personajes iniciales para integrar primero en el **Vertical Slice** y el selector de personaje.
 - [ ] Definir modalidad de acceso a tiendas (virtual / pueblo físico / híbrido) y reglas de persistencia/permisos para granjas cooperativas de hasta 4 jugadores.
+- [ ] Definir el rediseño final de selección de especie en **"Crea tu Viajero"** para 45 personajes (`T-029`): dado aleatorio, **Quiz inicial de personalidad** que proponga 4–5 especies afines, o combinación de ambos (evitando filtros por texto/`select`).

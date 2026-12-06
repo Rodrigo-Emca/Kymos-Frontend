@@ -74,7 +74,10 @@ function bootstrap(): void {
     }
   };
 
-  const showWorldView = async (characterProfile?: PlayerCharacterProfile): Promise<void> => {
+  const showWorldView = async (
+    characterProfile?: PlayerCharacterProfile,
+    worldOverrides?: { onExit?: () => void; exitLabel?: string }
+  ): Promise<void> => {
     if (!worldRoot || isLoadingWorld) return;
     isLoadingWorld = true;
     disposeCharacterCreatorView();
@@ -111,7 +114,8 @@ function bootstrap(): void {
         root: worldRoot,
         initialLoad,
         characterProfile: characterProfile ?? profileStore.loadActiveProfile(),
-        onExitToTitle: showTitleView,
+        exitLabel: worldOverrides?.exitLabel,
+        onExitToTitle: worldOverrides?.onExit ?? showTitleView,
       });
     } catch {
       showTitleView();
@@ -227,7 +231,7 @@ function bootstrap(): void {
       }
     };
 
-    const showDevCharactersView = async (): Promise<void> => {
+    const showDevCharactersView = async (initialSelectedId?: string): Promise<void> => {
       if (!devEditorRoot || isLoadingDevModule) return;
       isLoadingDevModule = true;
       disposeCharacterCreatorView();
@@ -249,10 +253,19 @@ function bootstrap(): void {
         if (activeView !== 'dev-characters') return;
         devCharactersView = new DevCharactersViewClass({
           root: devEditorRoot,
+          initialSelectedId,
           onBackToLauncher: () => {
             void showDevLauncherView();
           },
           onExitToTitle: showTitleView,
+          onTestInWorld: (devProfile) => {
+            void showWorldView(devProfile, {
+              exitLabel: '← Volver al Editor de Personajes',
+              onExit: () => {
+                void showDevCharactersView(devProfile.speciesId);
+              },
+            });
+          },
         });
 
         if (window.location.hash !== '#dev-characters') {
