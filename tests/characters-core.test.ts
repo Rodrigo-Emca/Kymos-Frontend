@@ -18,11 +18,17 @@ import {
   CHARACTER_STAT_LIST,
   CharacterNameRegistry,
   CharacterProfileStore,
+  EQUIPMENT_EXTRA_STAT_MAX,
   MAX_BASE_STAT_VALUE,
   MIN_BASE_STAT_VALUE,
+  NATURAL_STAT_MAX,
   applyCharacterCatalogUpdates,
   cloneCharacterSpecies,
+  computeActivityBonuses,
+  computeEffectiveStats,
   createPlayerCharacterProfile,
+  createStarterEquipmentState,
+  equipItemFromBag,
   generateRandomCharacterName,
   getCharacterCatalog,
   getCharacterSpeciesById,
@@ -32,6 +38,7 @@ import {
   normalizeCharacterName,
   sanitizeCharacterName,
   sumCharacterStats,
+  unequipSlotToBag,
   validateCharacterNameFormat,
   validateCharacterSpeciesEntry,
 } from '../src/core/characters';
@@ -296,5 +303,76 @@ describe('characters core — generador aleatorio y almacenamiento de perfil', (
     expect(draft.latinName).toBe('Felis-Ursus');
     expect(draft.playable).toBe(false);
     expect(validateCharacterSpeciesEntry(draft).valid).toBe(true);
+  });
+
+  it('equipa/desequipa ítems desde la Bolsa, respeta el tope +5 extra y actualiza bonus de actividades (T-031)', () => {
+    const vulpes = getCharacterSpeciesById('vulpes-cervus')!;
+    let equip = createStarterEquipmentState();
+
+    // Túnica de lino y Bolsa inicial equipadas
+    expect(equip.equipped.body?.id).toBe('body-linen-tunic');
+    expect(equip.equipped.bag?.id).toBe('bag-traveler-basic');
+
+    // No permite quitar la bolsa base bloqueada
+    expect(unequipSlotToBag(equip, 'bag').changed).toBe(false);
+
+    // Equipar Botas Ligeras (+2 AGI, -1 FUE) desde la Bolsa
+    const bootsIdx = equip.bagItems.findIndex((i) => i.id === 'feet-explorer-boots');
+    expect(bootsIdx).toBeGreaterThanOrEqual(0);
+    const afterBoots = equipItemFromBag(equip, bootsIdx);
+    expect(afterBoots.changed).toBe(true);
+    equip = afterBoots.state;
+
+    const eff = computeEffectiveStats(vulpes.baseStats, equip);
+    expect(eff.agilidad.base).toBe(5);
+    expect(eff.agilidad.bonus).toBe(2);
+    expect(eff.agilidad.total).toBe(7);
+    expect(eff.fuerza.bonus).toBe(-1);
+    expect(eff.fuerza.total).toBe(1);
+
+    // Verifica que Actividades y Bonus refleja la Agilidad bonificada (7 * 2% = +14%)
+    const groups = computeActivityBonuses(eff);
+    const moveRow = groups
+      .flatMap((g) => g.items)
+      .find((item) => item.id === 'move-speed');
+    expect(moveRow?.valueText).toBe('+14%');
+    expect(moveRow?.isBoosted).toBe(true);
+
+    // Verifica tope máximo de +5 extra de equipo incluso sobre una base de 10 (total máx 15)
+    const extremeStats = { ...vulpes.baseStats, inteligencia: NATURAL_STAT_MAX };
+    const overgeared = {
+      ...equip,
+      equipped: {
+        ...equip.equipped,
+        head: {
+          id: 'test-hat',
+          name: 'Corona Test',
+          icon: '👑',
+          category: 'equipment' as const,
+          slot: 'head' as const,
+          description: 'Test',
+          statModifiers: { inteligencia: 4 },
+        },
+        hand: {
+          id: 'test-staff',
+          name: 'Bastón Test',
+          icon: '🪄',
+          category: 'equipment' as const,
+          slot: 'hand' as const,
+          description: 'Test',
+          statModifiers: { inteligencia: 4 },
+        },
+      },
+    };
+    const cappedEff = computeEffectiveStats(extremeStats, overgeared);
+    expect(cappedEff.inteligencia.bonus).toBe(EQUIPMENT_EXTRA_STAT_MAX);
+    expect(cappedEff.inteligencia.total).toBe(NATURAL_STAT_MAX + EQUIPMENT_EXTRA_STAT_MAX);
+    expect(cappedEff.inteligencia.overflowPortion).toBe(EQUIPMENT_EXTRA_STAT_MAX);
+
+    // Desequipar botas las devuelve limpiamente a la Bolsa
+    const unequipped = unequipSlotToBag(equip, 'feet');
+    expect(unequipped.changed).toBe(true);
+    expect(unequipped.state.equipped.feet).toBeNull();
+    expect(unequipped.state.bagItems.some((i) => i.id === 'feet-explorer-boots')).toBe(true);
   });
 });

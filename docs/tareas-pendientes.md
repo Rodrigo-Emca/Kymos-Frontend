@@ -36,6 +36,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-028 | Personaje In-Game · Etiqueta opcional de nombre flotante sobre el personaje (semitransparente + resalte en hover, alternable en Pausa) | Baja | `#006` | Completada (06/12/2026) |
 | T-029 | Diseño + UI · Rediseño del selector de especies en "Crea tu Viajero" para 45 personajes (dado aleatorio / Quiz de personalidad) | Media | `#006` | Pendiente (al final de `#006` · a definir) |
 | T-030 | Versionado + UI · Sistema de Notas de Parche / Novedades de versión in-game para notificar nuevas funciones y ajustes excepcionales de balanceo/stats | Media | Pre-Producción | Pendiente |
+| T-031 | Personaje In-Game · Menú contextual al hacer clic en el Personaje ("Mi Perfil" estilo Paper-Doll, Bolsa paralela, Stats `0–10` + `5`, Actividades y zoom `125%–250%` elástico) | Alta | `#006` | Completada (06/12/2026) |
 
 ---
 
@@ -314,3 +315,15 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
   - Persistir la última versión vista por el jugador (`lastSeenVersion` en almacenamiento local y futuro perfil en nube) para mostrar automáticamente un modal cálido de **"Novedades de Kymos vX.Y.Z"** la primera vez que entra tras una actualización (y permitir releerlo desde el indicador de versión / *Acerca de Kymos*).
   - **Regla de diseño:** los ajustes en stats de personajes ya lanzados deben ser **poco frecuentes / excepcionales** para no resultar injustos con quien eligió una especie por sus atributos; cuando sean necesarios, destacar visiblemente si afectan al personaje actual del jugador.
 - **Criterio de cierre:** Modal de novedades funcional al detectar cambio de versión (`lastSeenVersion !== appVersion`), reabrible manualmente desde el menú, con soporte para destacar cambios de balanceo de especies y pruebas unitarias del comparador de versiones.
+
+---
+
+### T-031 - Personaje In-Game · Menú contextual del Personaje y Panel Lateral "Mi Perfil"
+- **Prioridad:** Alta *(etapa `#006`)*
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Completada el 06/12/2026 — Validada en navegador: menú contextual al hacer clic sobre el personaje, panel lateral derecho «Mi Perfil» con Paper-Doll estilo *Diablo / Albion*, Bolsa paralela con ítems piloto, barras `0–10 (+5)` con descripción en hover, solapa de Actividades/Bonus en vivo y cámara `125%–250%` con rebote elástico desde `100%` (75/75 tests).
+- **Descripción:** Al hacer clic sobre el personaje propio en el valle HD-2D, abrir un menú contextual estilo *Los Sims* incluyendo la opción **«Mi Perfil»** (además de abrir la Bolsa o disparar gestos rápidos). **«Mi Perfil»** despliega un panel lateral derecho con 2 solapas:
+  1. **Equipamiento y Atributos (Paper-Doll estilo *Diablo / Albion Online*):** personaje en el centro superior rodeado por ranuras únicas de equipamiento (limitando a 1 objeto por ranura, preparado para reflejar visualmente ropa/bastones/armas sobre el personaje en futuras etapas), **desplegable paralelo de «Bolsa»** y **barras de stats simplificadas (`0–10` natural + hasta `+5` extra por equipamiento)** con la descripción en *hover*.
+  2. **Actividades y Bonus:** vista técnica con los modificadores derivados de los atributos efectivos (ej. `Movimiento +X%` por Agilidad, recolección, magia, comercio, energía diaria).
+  - *Ajuste de cámara incluido:* zoom inicial y límite mínimo en reposo fijado en **`125%`**, máximo acercamiento en **`250%`**, y **alejamiento elástico temporal hasta `100%`** con la rueda del mouse que vuelve suavemente a `125%` al dejar de girar la rueda.
+- **Criterio de cierre:** Clic sobre el personaje abre el menú contextual, **«Mi Perfil»** muestra el Paper-Doll con las 2 solapas + Bolsa desplegable paralela, equipar/desequipar ítems actualiza en vivo las barras `0–10 (+5)` y los bonus de actividades, cámara calibrada a `125%–250%` con rebote elástico desde `100%`, con pruebas unitarias y build limpio.

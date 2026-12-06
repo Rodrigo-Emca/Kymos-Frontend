@@ -14,12 +14,19 @@ import {
   normalizeAngleRad,
 } from '../editor/camera-math';
 
-/** Zoom por defecto (100%) cómodo para explorar el entorno cercano. */
+/** Escala base de referencia (100%) usada para calcular porcentajes de zoom. */
 export const WORLD_DEFAULT_HALF_HEIGHT = 7.4;
+/** Zoom inicial y límite mínimo en reposo (125%): vista cercana y acogedora del personaje. */
+export const WORLD_INITIAL_HALF_HEIGHT = WORLD_DEFAULT_HALF_HEIGHT / 1.25; // 5.92 -> 125%
 /** Acercamiento máximo (250%): permite ver bien de cerca al personaje y los detalles HD-2D. */
 export const WORLD_MIN_HALF_HEIGHT = WORLD_DEFAULT_HALF_HEIGHT / 2.5; // 2.96 -> 250%
-/** Alejamiento máximo (75%): evita ver el mapa entero e incentiva la exploración del valle. */
-export const WORLD_MAX_HALF_HEIGHT = WORLD_DEFAULT_HALF_HEIGHT / 0.75; // ~9.867 -> 75%
+/** Límite de alejamiento en reposo (125%): no permite fijar un zoom menor a 125%. */
+export const WORLD_MAX_HALF_HEIGHT = WORLD_INITIAL_HALF_HEIGHT; // 5.92 -> 125%
+/** Alejamiento elástico temporal con la rueda del mouse (hasta 100%) que vuelve a 125% al soltar. */
+export const WORLD_ELASTIC_MAX_HALF_HEIGHT = WORLD_DEFAULT_HALF_HEIGHT; // 7.4 -> 100%
+
+const ELASTIC_ZOOM_HOLD_SEC = 0.2;
+const ELASTIC_ZOOM_SPRING_RATE = 7.5;
 
 /** Radio máximo (en tiles) que el jugador puede desplazar la vista con clic derecho. */
 export const MAX_CAMERA_PEEK_RADIUS = 7.5;
@@ -75,8 +82,9 @@ export class WorldFollowCamera {
 
   private yawRad = DEFAULT_YAW_RAD;
   private targetYawRad = DEFAULT_YAW_RAD;
-  private halfHeight = WORLD_DEFAULT_HALF_HEIGHT;
-  private targetHalfHeight = WORLD_DEFAULT_HALF_HEIGHT;
+  private halfHeight = WORLD_INITIAL_HALF_HEIGHT;
+  private targetHalfHeight = WORLD_INITIAL_HALF_HEIGHT;
+  private elasticZoomHoldSec = 0;
 
   private rotateLeftHeld = false;
   private rotateRightHeld = false;
@@ -161,24 +169,33 @@ export class WorldFollowCamera {
 
   public resetView(): void {
     this.targetYawRad = DEFAULT_YAW_RAD;
-    this.targetHalfHeight = WORLD_DEFAULT_HALF_HEIGHT;
+    this.targetHalfHeight = WORLD_INITIAL_HALF_HEIGHT;
+    this.elasticZoomHoldSec = 0;
     this.peekOffsetX = 0;
     this.peekOffsetZ = 0;
   }
 
-  public adjustZoom(factor: number): void {
+  public adjustZoom(factor: number, allowElasticOverscroll = false): void {
+    const upperLimit = allowElasticOverscroll
+      ? WORLD_ELASTIC_MAX_HALF_HEIGHT
+      : WORLD_MAX_HALF_HEIGHT;
     this.targetHalfHeight = clamp(
       this.targetHalfHeight * factor,
       WORLD_MIN_HALF_HEIGHT,
-      WORLD_MAX_HALF_HEIGHT
+      upperLimit
     );
+    if (allowElasticOverscroll && this.targetHalfHeight > WORLD_MAX_HALF_HEIGHT) {
+      this.elasticZoomHoldSec = ELASTIC_ZOOM_HOLD_SEC;
+    } else if (this.targetHalfHeight <= WORLD_MAX_HALF_HEIGHT) {
+      this.elasticZoomHoldSec = 0;
+    }
   }
 
   public zoomByStep(direction: 'in' | 'out', source: 'wheel' | 'button' = 'button'): void {
     const baseStep = source === 'wheel' ? BASE_WHEEL_ZOOM_STEP : BASE_BUTTON_ZOOM_STEP;
     const scaledStep = baseStep * this.settings.zoomSpeed;
     const factor = direction === 'in' ? Math.exp(-scaledStep) : Math.exp(scaledStep);
-    this.adjustZoom(factor);
+    this.adjustZoom(factor, source === 'wheel' && direction === 'out');
   }
 
   public getYawRad(): number {
@@ -239,6 +256,18 @@ export class WorldFollowCamera {
     this.currentTargetZ += (desired.z - this.currentTargetZ) * followAlpha;
 
     const prevYaw = this.yawRad;
+    if (this.targetHalfHeight > WORLD_MAX_HALF_HEIGHT) {
+      if (this.elasticZoomHoldSec > 0) {
+        this.elasticZoomHoldSec = Math.max(0, this.elasticZoomHoldSec - safeDt);
+      } else {
+        const springAlpha = 1 - Math.exp(-ELASTIC_ZOOM_SPRING_RATE * safeDt);
+        this.targetHalfHeight += (WORLD_MAX_HALF_HEIGHT - this.targetHalfHeight) * springAlpha;
+        if (Math.abs(this.targetHalfHeight - WORLD_MAX_HALF_HEIGHT) < 0.005) {
+          this.targetHalfHeight = WORLD_MAX_HALF_HEIGHT;
+        }
+      }
+    }
+
     this.yawRad += (this.targetYawRad - this.yawRad) * rotAlpha;
     this.halfHeight += (this.targetHalfHeight - this.halfHeight) * rotAlpha;
 

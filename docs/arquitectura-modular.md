@@ -45,7 +45,8 @@ src/
 │   │   ├── demo-map.ts              # Generador de la Parcela Inicial 80×80
 │   │   └── index.ts
 │   ├── characters/                  # Núcleo puro de personajes, especies latinas, stats y nombres (0 DOM)
-│   │   ├── catalog-data.json        # Fuente única editable de especies, descripciones y 8 stats (25 pts)
+│   │   ├── catalog-data.json        # Fuente única editable de especies, descripciones, faceRig y 8 stats (25 pts)
+│   │   ├── equipment.ts             # Ranuras de equipo, Bolsa, stats efectivos 0–10 (+5) y bonus de actividades
 │   │   ├── types.ts                 # CharacterStats (8), CharacterGender, CharacterSpeciesDefinition, Profile
 │   │   ├── catalog.ts               # 9 especies base latinas, catálogo jugable con 25 pts fijos y factory
 │   │   ├── name-registry.ts         # Normalización, validación y unicidad case-insensitive (API-ready T-007)
@@ -105,7 +106,8 @@ src/
 │   ├── character-creator/           # Pantalla de Creación / Selección de Personaje (lazy)
 │   │   ├── character-creator.view.ts # Nombre único + Aleatorio, género, especies piloto y 8 stats
 │   │   └── sprite-preview.ts        # Visor Canvas 2D animado (Frente/Perfil/Espalda · Quieto/Caminar)
-│   ├── world/                       # HUD jugable, menú de pausa/cámara y menú contextual de objetos
+│   ├── world/                       # HUD jugable, menú de pausa/cámara y menú contextual de objetos/personaje
+│   │   ├── player-profile-drawer.ts # Panel lateral «Mi Perfil» (Paper-Doll, Bolsa paralela, Stats 0–10+5, Bonus)
 │   │   └── world.view.ts            # Orquestador HUD limpio (⛶ + ☰), pausa, cámara, mapas y joystick táctil
 │   ├── dev-editor/                  # Interfaz del Modo Desarrollador (SOLO DEV · excluido de Producción)
 │   │   ├── dev-launcher.ts          # Lanzador Dev: selector de mapas + acceso a Personajes y Stats

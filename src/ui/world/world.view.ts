@@ -1,5 +1,7 @@
 import {
   CHARACTER_STAT_LIST,
+  createPlayerCharacterProfile,
+  getDefaultPlayableCharacter,
   getGenderLabel,
   type PlayerCharacterProfile,
 } from '../../core/characters';
@@ -12,6 +14,7 @@ import {
 import { WorldUiSettingsStore } from '../../core/services/world-ui-settings';
 import {
   loadWorldMap,
+  type ActiveIdleEmoteKind,
   type ObjectInteractionMenu,
   type PublishedMapEntry,
   type WorldMapLoadResult,
@@ -24,6 +27,7 @@ import {
 } from '../../platform/fullscreen';
 import { TouchJoystickController } from '../../platform/touch-joystick';
 import { WorldViewport, type WorldObjectInteractEvent } from '../../scenes/world';
+import { PlayerProfileDrawer } from './player-profile-drawer';
 
 export interface WorldViewOptions {
   root: HTMLElement;
@@ -56,6 +60,7 @@ export class WorldView {
   private readonly joystickController: TouchJoystickController;
   private readonly cameraSettingsStore: CameraSettingsStore;
   private readonly worldUiSettingsStore: WorldUiSettingsStore;
+  private readonly profileDrawer: PlayerProfileDrawer;
 
   private readonly mapNameEl: HTMLElement;
   private readonly mapSubEl: HTMLElement;
@@ -89,7 +94,13 @@ export class WorldView {
     this.root = options.root;
     this.onExitToTitle = options.onExitToTitle;
     this.exitLabel = options.exitLabel ?? 'Volver a la pantalla inicial';
-    this.characterProfile = options.characterProfile ?? null;
+    this.characterProfile =
+      options.characterProfile ??
+      createPlayerCharacterProfile({
+        name: 'Viajero',
+        gender: 'no-binario',
+        speciesId: getDefaultPlayableCharacter().id,
+      });
     this.availableMaps = options.initialLoad.availableMaps;
     this.activeFilename = options.initialLoad.filename ?? '__starter__';
     this.cameraSettingsStore = new CameraSettingsStore();
@@ -126,6 +137,12 @@ export class WorldView {
     );
     this.toastEl = this.requireElement<HTMLElement>('[data-world-toast]');
     this.contextMenuEl = this.requireElement<HTMLElement>('[data-world-context-menu]');
+    const profileHostEl = this.requireElement<HTMLElement>('[data-world-profile-host]');
+    this.profileDrawer = new PlayerProfileDrawer({
+      host: profileHostEl,
+      profile: this.characterProfile,
+      onNotify: (msg) => this.showToast(msg),
+    });
     this.fullscreenBtnEl = this.root.querySelector<HTMLButtonElement>(
       '[data-world-action="fullscreen"]'
     );
@@ -144,12 +161,17 @@ export class WorldView {
         this.zoomReadoutEl.textContent = `${snapshot.zoomPercent}%`;
       },
       onPauseToggle: () => {
-        if (this.activeInteractionMenu) {
+        if (!this.contextMenuEl.classList.contains('hidden')) {
           this.hideInteractionMenu();
+          return;
+        }
+        if (this.profileDrawer.isOpen()) {
+          this.profileDrawer.close();
           return;
         }
         this.togglePause();
       },
+      onPlayerInteract: (event) => this.showPlayerContextMenu(event),
       onObjectInteract: (event) => this.showInteractionMenu(event),
       onDismissInteraction: () => this.hideInteractionMenu(),
       onNavigationBlocked: (message) => this.showToast(message, 'warning'),
@@ -189,6 +211,7 @@ export class WorldView {
     }
     this.unsubscribeFullscreen();
     this.joystickController.destroy();
+    this.profileDrawer.dispose();
     this.viewport.dispose();
     this.root.innerHTML = '';
   }
@@ -203,8 +226,8 @@ export class WorldView {
           <button
             type="button"
             class="world-traveler-pill"
-            data-world-action="pause"
-            title="Ver ficha y atributos de ${escapeHtml(profile.name)}"
+            data-world-action="toggle-profile"
+            title="Abrir Mi Perfil, Equipamiento y Bolsa de ${escapeHtml(profile.name)}"
           >
             <img
               class="world-traveler-portrait"
@@ -298,8 +321,10 @@ export class WorldView {
           class="world-context-menu hidden"
           data-world-context-menu
           role="menu"
-          aria-label="Acciones del objeto"
+          aria-label="Acciones"
         ></div>
+
+        <div class="world-profile-host hidden" data-world-profile-host></div>
 
         <div class="world-controls-hint" aria-hidden="true">
           Clic izq. caminar / interactuar · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>Shift</kbd> correr · <kbd>Space</kbd> saltar · <kbd>Q</kbd>/<kbd>E</kbd> girar · Clic der. cámara · <kbd>Esc</kbd> menú
@@ -368,10 +393,10 @@ export class WorldView {
                   </div>
 
                   <div class="world-camera-control-row">
-                    <span class="world-camera-control-label">Zoom (75%–250%)</span>
+                    <span class="world-camera-control-label">Zoom (125%–250%)</span>
                     <div class="world-camera-stepper">
                       <button type="button" class="world-hud-btn" data-world-action="zoom-out" title="Alejar cámara">−</button>
-                      <span class="world-camera-readout world-zoom-readout" data-world-zoom-readout>100%</span>
+                      <span class="world-camera-readout world-zoom-readout" data-world-zoom-readout>125%</span>
                       <button type="button" class="world-hud-btn" data-world-action="zoom-in" title="Acercar cámara">+</button>
                     </div>
                   </div>
@@ -451,6 +476,15 @@ export class WorldView {
     this.root.addEventListener('click', (event) => {
       const target = event.target as HTMLElement | null;
 
+      const playerActionBtn = target?.closest<HTMLButtonElement>('[data-player-action-id]');
+      if (playerActionBtn) {
+        const playerAction = playerActionBtn.dataset.playerActionId;
+        if (playerAction) {
+          this.handlePlayerActionClick(playerAction);
+        }
+        return;
+      }
+
       const interactionBtn = target?.closest<HTMLButtonElement>('[data-object-action-id]');
       if (interactionBtn) {
         const actionId = interactionBtn.dataset.objectActionId;
@@ -490,6 +524,10 @@ export class WorldView {
         case 'fullscreen':
           void toggleFullscreen(document.documentElement, document, false);
           break;
+        case 'toggle-profile':
+          this.hideInteractionMenu();
+          this.profileDrawer.toggle();
+          break;
         case 'pause':
           this.togglePause();
           break;
@@ -498,7 +536,7 @@ export class WorldView {
           break;
         case 'reset-camera':
           this.viewport.resetCamera();
-          this.showToast('Cámara restablecida (45° · 100%)');
+          this.showToast('Cámara restablecida (45° · 125%)');
           break;
         case 'exit-title':
           this.onExitToTitle();
@@ -628,6 +666,97 @@ export class WorldView {
     this.setPaused(!this.viewport.isPaused());
   }
 
+  private showPlayerContextMenu(event: { clientX: number; clientY: number }): void {
+    this.activeInteractionMenu = null;
+    const profile = this.characterProfile;
+    const title = profile ? `${profile.name}` : 'Mi Personaje';
+
+    const playerActions: ReadonlyArray<{
+      id: string;
+      icon: string;
+      label: string;
+      primary?: boolean;
+    }> = [
+      { id: 'open-profile', icon: '✦', label: 'Mi Perfil', primary: true },
+      { id: 'open-bag', icon: '🎒', label: 'Abrir Bolsa' },
+      { id: 'open-activities', icon: '📊', label: 'Actividades y Bonus' },
+      { id: 'emote-whistle', icon: '♪', label: 'Silbar melodía' },
+      { id: 'emote-play', icon: '✿', label: 'Jugar / Distraerse' },
+      { id: 'emote-sleep', icon: '💤', label: 'Dormitar' },
+    ];
+
+    const actionsHtml = playerActions
+      .map(
+        (action) => `
+          <button
+            type="button"
+            class="world-context-item${action.primary ? ' is-primary' : ''}"
+            data-player-action-id="${action.id}"
+            role="menuitem"
+          >
+            <span class="world-context-item-icon" aria-hidden="true">${action.icon}</span>
+            <span>${escapeHtml(action.label)}</span>
+          </button>
+        `
+      )
+      .join('');
+
+    this.contextMenuEl.innerHTML = `
+      <div class="world-context-header">
+        <span aria-hidden="true">🐾</span>
+        <span class="world-context-title">${escapeHtml(title)}</span>
+      </div>
+      <div class="world-context-list">${actionsHtml}</div>
+    `;
+
+    this.positionAndShowContextMenu(event.clientX, event.clientY);
+  }
+
+  private handlePlayerActionClick(actionId: string): void {
+    this.hideInteractionMenu();
+    switch (actionId) {
+      case 'open-profile':
+        this.profileDrawer.open({ tab: 'equipment' });
+        break;
+      case 'open-bag':
+        this.profileDrawer.open({ tab: 'equipment', openBag: true });
+        break;
+      case 'open-activities':
+        this.profileDrawer.open({ tab: 'activities', openBag: false });
+        break;
+      case 'emote-whistle':
+      case 'emote-play':
+      case 'emote-sleep': {
+        const emote = actionId.replace('emote-', '') as ActiveIdleEmoteKind;
+        this.viewport.playIdleEmote(emote);
+        break;
+      }
+    }
+  }
+
+  private positionAndShowContextMenu(clientX: number, clientY: number): void {
+    this.contextMenuEl.classList.remove('hidden');
+
+    const stageRect = this.root.getBoundingClientRect();
+    const menuWidth = this.contextMenuEl.offsetWidth || 210;
+    const menuHeight = this.contextMenuEl.offsetHeight || 150;
+    const margin = 12;
+
+    let left = clientX - stageRect.left + 12;
+    let top = clientY - stageRect.top - 12;
+
+    if (left + menuWidth + margin > stageRect.width) {
+      left = Math.max(margin, clientX - stageRect.left - menuWidth - 12);
+    }
+    if (top + menuHeight + margin > stageRect.height) {
+      top = Math.max(margin, stageRect.height - menuHeight - margin);
+    }
+    top = Math.max(margin, top);
+
+    this.contextMenuEl.style.left = `${Math.round(left)}px`;
+    this.contextMenuEl.style.top = `${Math.round(top)}px`;
+  }
+
   private showInteractionMenu(event: WorldObjectInteractEvent): void {
     this.activeInteractionMenu = event.menu;
     const actionsHtml = event.menu.actions
@@ -654,27 +783,7 @@ export class WorldView {
       <div class="world-context-list">${actionsHtml}</div>
     `;
 
-    this.contextMenuEl.classList.remove('hidden');
-
-    // Posicionar junto al clic manteniéndolo siempre dentro de los márgenes visibles
-    const stageRect = this.root.getBoundingClientRect();
-    const menuWidth = this.contextMenuEl.offsetWidth || 210;
-    const menuHeight = this.contextMenuEl.offsetHeight || 150;
-    const margin = 12;
-
-    let left = event.clientX - stageRect.left + 12;
-    let top = event.clientY - stageRect.top - 12;
-
-    if (left + menuWidth + margin > stageRect.width) {
-      left = Math.max(margin, event.clientX - stageRect.left - menuWidth - 12);
-    }
-    if (top + menuHeight + margin > stageRect.height) {
-      top = Math.max(margin, stageRect.height - menuHeight - margin);
-    }
-    top = Math.max(margin, top);
-
-    this.contextMenuEl.style.left = `${Math.round(left)}px`;
-    this.contextMenuEl.style.top = `${Math.round(top)}px`;
+    this.positionAndShowContextMenu(event.clientX, event.clientY);
   }
 
   private hideInteractionMenu(): void {
@@ -703,6 +812,7 @@ export class WorldView {
     this.viewport.setPaused(paused);
     if (paused) {
       this.hideInteractionMenu();
+      this.profileDrawer.close();
       this.joystickController.reset();
     }
     this.pauseBackdropEl.classList.toggle('hidden', !paused);

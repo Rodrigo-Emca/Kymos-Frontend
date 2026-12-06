@@ -52,3 +52,27 @@ export {
 } from './name-registry';
 
 export { CharacterProfileStore } from './profile-storage';
+
+export {
+  EQUIPMENT_EXTRA_STAT_MAX,
+  EQUIPMENT_SLOTS,
+  NATURAL_STAT_MAX,
+  PILOT_SAMPLE_BAG_ITEMS,
+  STARTER_LINEN_TUNIC,
+  STARTER_TRAVEL_BAG,
+  TOTAL_STAT_DISPLAY_MAX,
+  computeActivityBonuses,
+  computeEffectiveStats,
+  createStarterEquipmentState,
+  equipItemFromBag,
+  formatItemModifiersSummary,
+  getBagCapacity,
+  unequipSlotToBag,
+  type ActivityBonusGroup,
+  type ActivityBonusItem,
+  type EffectiveStatBreakdown,
+  type EquipmentSlotId,
+  type EquipmentSlotMeta,
+  type InventoryItemDefinition,
+  type PlayerEquipmentState,
+} from './equipment';

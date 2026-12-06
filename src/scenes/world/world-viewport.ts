@@ -19,6 +19,7 @@ import {
   stepPlayerJump,
   stepPlayerState,
   triggerPlayerJump,
+  type ActiveIdleEmoteKind,
   type ObjectInteractionMenu,
   type PlayerIdleEmoteState,
   type PlayerJumpState,
@@ -57,6 +58,7 @@ export interface WorldViewportOptions {
   cameraSettings?: Readonly<WorldCameraSettings>;
   onCameraChange?: (snapshot: WorldCameraSnapshot) => void;
   onPauseToggle?: () => void;
+  onPlayerInteract?: (event: { clientX: number; clientY: number }) => void;
   onObjectInteract?: (event: WorldObjectInteractEvent) => void;
   onDismissInteraction?: () => void;
   onNavigationBlocked?: (message: string) => void;
@@ -89,6 +91,7 @@ export class WorldViewport {
   private readonly destinationMaterials: THREE.Material[] = [];
 
   private readonly onPauseToggle?: () => void;
+  private readonly onPlayerInteract?: (event: { clientX: number; clientY: number }) => void;
   private readonly onObjectInteract?: (event: WorldObjectInteractEvent) => void;
   private readonly onDismissInteraction?: () => void;
   private readonly onNavigationBlocked?: (message: string) => void;
@@ -129,6 +132,7 @@ export class WorldViewport {
     this.container = options.container;
     this.map = options.map;
     this.onPauseToggle = options.onPauseToggle;
+    this.onPlayerInteract = options.onPlayerInteract;
     this.onObjectInteract = options.onObjectInteract;
     this.onDismissInteraction = options.onDismissInteraction;
     this.onNavigationBlocked = options.onNavigationBlocked;
@@ -300,6 +304,19 @@ export class WorldViewport {
     this.idleEmoteState = resetIdleEmoteState(this.idleEmoteState);
   }
 
+  public playIdleEmote(kind: ActiveIdleEmoteKind): void {
+    if (this.paused) return;
+    this.cancelAutoWalk();
+    this.idleEmoteState = {
+      inactivitySec: 20,
+      nextTriggerSec: 18,
+      activeEmote: kind,
+      emoteElapsedSec: 0,
+      emoteDurationSec: 7.5,
+      lastEmote: kind,
+    };
+  }
+
   /**
    * Dispara un pequeño salto cosmético (`Space`) si el personaje está en tierra y no en pausa.
    */
@@ -419,7 +436,9 @@ export class WorldViewport {
   private readonly handleCanvasPointerDown = (event: PointerEvent): void => {
     if (this.paused || event.button !== 0 || event.pointerType === 'touch') return;
     this.idleEmoteState = resetIdleEmoteState(this.idleEmoteState);
-    const startedOnObject = this.pickInteractiveObjectAt(event.clientX, event.clientY) !== null;
+    const startedOnObject =
+      this.isPointerOverPlayer(event.clientX, event.clientY) ||
+      this.pickInteractiveObjectAt(event.clientX, event.clientY) !== null;
     this.leftPointerDown = {
       startX: event.clientX,
       startY: event.clientY,
@@ -461,15 +480,15 @@ export class WorldViewport {
     // Si se está arrastrando con rueda o clic derecho, no cambiamos el cursor de hover
     if (event.buttons !== 0) return;
 
-    const picked = this.pickInteractiveObjectAt(event.clientX, event.clientY);
+    const overPlayer = this.isPointerOverPlayer(event.clientX, event.clientY);
+    const picked = overPlayer ? null : this.pickInteractiveObjectAt(event.clientX, event.clientY);
     const nextUid = picked ? picked.uid : null;
     if (nextUid !== this.hoveredInteractiveUid) {
       this.hoveredInteractiveUid = nextUid;
       this.propsLayer.setHoveredObject(nextUid, 'select');
-      this.renderer.domElement.style.cursor = nextUid ? 'pointer' : '';
     }
-
-    this.playerMesh.setHovered(this.isPointerOverPlayer(event.clientX, event.clientY));
+    this.renderer.domElement.style.cursor = overPlayer || nextUid ? 'pointer' : '';
+    this.playerMesh.setHovered(overPlayer);
   };
 
   private isPointerOverPlayer(clientX: number, clientY: number): boolean {
@@ -501,6 +520,13 @@ export class WorldViewport {
   };
 
   private handleSimpleLeftClick(clientX: number, clientY: number): void {
+    // 0. ¿El clic tocó al personaje propio? -> Menú contextual estilo Los Sims («Mi Perfil», Bolsa, Gestos)
+    if (this.isPointerOverPlayer(clientX, clientY)) {
+      this.cancelAutoWalk();
+      this.onPlayerInteract?.({ clientX, clientY });
+      return;
+    }
+
     // 1. ¿El clic tocó un objeto interactivo (árbol, cabaña, roca, huerta, muelle, etc.)?
     const interactiveObject = this.pickInteractiveObjectAt(clientX, clientY);
     if (interactiveObject) {

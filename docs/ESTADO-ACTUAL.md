@@ -32,13 +32,17 @@ Completamos los **Pasos 1, 2 y 3 de la rama `#006` (`006-feature-seleccion-y-cre
   - Salto corto cosmético con `Space` + pool de partículas cálidas de polvo al despegar, aterrizar y correr con `Shift` (`T-025`).
   - Animaciones de inactividad a los 15–20 s (`sleep` con `Zzz` + ojos cerrados `◡ ◡`, `whistle` con `♪♫` + `◠ ◠` y boquita `o`, `play` con `✦✿` + ojos `> <`) previsualizables también desde el Editor Dev de Personajes (`T-024`).
   - Etiqueta opcional de nombre sobre el personaje (`T-028`), semitransparente en reposo y legible al pasar el mouse, con toggle en Pausa.
-- **Calidad verificada:** **`12` archivos / `74` tests en verde** (`npm test`) y **`npm run build`** limpio (`dist/concepts = 0`, `dist/dev-* = 0`).
+- **Menú contextual del Personaje, Panel «Mi Perfil» y Zoom `125%–250%` (`T-031` completada y validada):**
+  - Clic sobre el personaje propio abre menú estilo *Los Sims* (**✦ Mi Perfil**, **🎒 Abrir Bolsa**, **📊 Actividades y Bonus** y gestos rápidos).
+  - Panel lateral derecho **Mi Perfil** con **Paper-Doll** estilo *Diablo / Albion*, desplegable paralelo de **Bolsa** con ítems piloto, barras simplificadas `0–10` + hasta `+5` extra de equipo (descripciones en hover) y solapa de **Actividades y Bonus** en vivo.
+  - Cámara del valle calibrada en **`125%–250%`** con **alejamiento elástico temporal hasta `100%`** usando la rueda del mouse (vuelve suavemente a `125%` al soltar).
+- **Calidad verificada:** **`12` archivos / `75` tests en verde** (`npm test`) y **`npm run build`** limpio (`dist/concepts = 0`, `dist/dev-* = 0`).
 
 ---
 
 ## Qué pasos siguen antes de cerrar la etapa `#006` (orden recomendado)
 
-1. **`T-026` — Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (3 / 45 listos):** lotes controlados de las 9 especies puras + 33 híbridos restantes con túnica inicial común y stats de 25 pts.
+1. **`T-026` — Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (3 / 45 listos):** lotes controlados de las 9 especies puras + 33 híbridos restantes con túnica inicial común, spritesheet `3×3`, retrato `256×256`, `faceRig` y stats de 25 pts.
 2. **`T-029` (Al final de `#006` · a definir) — Rediseño de "Crea tu Viajero" para 45 personajes:** evitar filtros por texto/select; evaluar dado aleatorio y/o un pequeño **Quiz inicial de personalidad** que proponga 4–5 especies según el resultado.
 3. *(Registrado para Pre-Producción · `T-030`)* **Sistema de Notas de Parche in-game** para notificar nuevas funciones y ajustes excepcionales de balanceo/stats a los jugadores al lanzar una nueva versión.
 
