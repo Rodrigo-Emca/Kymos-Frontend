@@ -794,6 +794,12 @@ export class MapEditorState {
     return this.workingMap;
   }
 
+  public renameActiveMap(nextName: string): void {
+    const clean = nextName.trim();
+    if (!clean) return;
+    this.workingMap.name = clean;
+  }
+
   public replaceMap(nextMap: MapDocument): void {
     this.carriedGroup = null;
     this.clearStagedSelection();

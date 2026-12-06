@@ -1,11 +1,13 @@
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/title-screen.css';
+import type { MapDocument } from './core/map-editor';
 import { KymosTitleScene } from './scenes/title';
 import type { DevEditorView } from './ui/dev-editor/dev-editor.view';
+import type { DevLauncherView } from './ui/dev-editor/dev-launcher';
 import { initTitleMenu } from './ui/title-menu/title-menu.controller';
 
-type AppView = 'title' | 'dev-editor';
+type AppView = 'title' | 'dev-launcher' | 'dev-editor';
 
 function bootstrap(): void {
   const titleScreen = document.getElementById('title-screen');
@@ -22,14 +24,23 @@ function bootstrap(): void {
   // El Modo Desarrollador / Editor de Mapas es EXCLUSIVO de desarrollo (import.meta.env.DEV).
   // En compilaciones de Producción, Vite elimina completamente esta rama y sus chunks del bundle.
   if (import.meta.env.DEV) {
+    let devLauncherView: DevLauncherView | null = null;
     let devEditorView: DevEditorView | null = null;
-    let isLoadingDevEditor = false;
+    let isLoadingDevModule = false;
 
-    const showTitleView = (): void => {
+    const disposeDevViews = (): void => {
+      if (devLauncherView) {
+        devLauncherView.dispose();
+        devLauncherView = null;
+      }
       if (devEditorView) {
         devEditorView.dispose();
         devEditorView = null;
       }
+    };
+
+    const showTitleView = (): void => {
+      disposeDevViews();
       devEditorRoot?.classList.add('hidden');
       titleScreen?.classList.remove('hidden');
       activeView = 'title';
@@ -40,26 +51,57 @@ function bootstrap(): void {
       }
     };
 
-    const showDevEditorView = async (): Promise<void> => {
-      if (!devEditorRoot || isLoadingDevEditor) return;
-      isLoadingDevEditor = true;
+    const showDevEditorView = async (
+      initialMap: MapDocument,
+      isNew = false
+    ): Promise<void> => {
+      if (!devEditorRoot || isLoadingDevModule) return;
+      isLoadingDevModule = true;
+      disposeDevViews();
       titleScene?.stop();
       titleScreen?.classList.add('hidden');
       devEditorRoot.classList.remove('hidden');
       activeView = 'dev-editor';
 
       try {
-        if (!devEditorView) {
-          await import('./styles/dev-editor.css');
-          const { DevEditorView: DevEditorViewClass } = await import(
-            './ui/dev-editor/dev-editor.view'
-          );
-          if (activeView !== 'dev-editor') return;
-          devEditorView = new DevEditorViewClass({
-            root: devEditorRoot,
-            onExit: showTitleView,
-          });
-        }
+        await import('./styles/dev-editor.css');
+        const { DevEditorView: DevEditorViewClass } = await import(
+          './ui/dev-editor/dev-editor.view'
+        );
+        if (activeView !== 'dev-editor') return;
+        devEditorView = new DevEditorViewClass({
+          root: devEditorRoot,
+          initialMap,
+          initialDirty: isNew,
+          onExit: showTitleView,
+        });
+      } finally {
+        isLoadingDevModule = false;
+      }
+    };
+
+    const showDevLauncherView = async (): Promise<void> => {
+      if (!devEditorRoot || isLoadingDevModule) return;
+      isLoadingDevModule = true;
+      disposeDevViews();
+      titleScene?.stop();
+      titleScreen?.classList.add('hidden');
+      devEditorRoot.classList.remove('hidden');
+      activeView = 'dev-launcher';
+
+      try {
+        await import('./styles/dev-editor.css');
+        const { DevLauncherView: DevLauncherViewClass } = await import(
+          './ui/dev-editor/dev-launcher'
+        );
+        if (activeView !== 'dev-launcher') return;
+        devLauncherView = new DevLauncherViewClass({
+          root: devEditorRoot,
+          onSelectMap: (selectedMap, opts) => {
+            void showDevEditorView(selectedMap, Boolean(opts?.isNew));
+          },
+          onExit: showTitleView,
+        });
 
         if (window.location.hash !== '#dev') {
           window.history.replaceState(
@@ -69,17 +111,17 @@ function bootstrap(): void {
           );
         }
       } finally {
-        isLoadingDevEditor = false;
+        isLoadingDevModule = false;
       }
     };
 
     devModeBtn?.classList.remove('hidden');
     devModeBtn?.addEventListener('click', () => {
-      void showDevEditorView();
+      void showDevLauncherView();
     });
 
     if (window.location.hash === '#dev') {
-      void showDevEditorView();
+      void showDevLauncherView();
     } else {
       titleScene?.start();
     }

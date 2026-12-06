@@ -39,6 +39,7 @@ src/
 │   │   ├── map-operations.ts        # Pintado cuadrado/brocha/triángulo, flood fill y objetos
 │   │   ├── history-stack.ts         # Pila genérica Undo / Redo acotada
 │   │   ├── map-serializer.ts        # Serialización y validación estricta JSON
+│   │   ├── map-storage.ts           # Servicio puro multimapa sobre StorageLike y nombres .json
 │   │   ├── demo-map.ts              # Generador de la Parcela Inicial 80×80
 │   │   └── index.ts
 │   └── (futuro: world/, farm/, inventory/, quests/, combat/, save/)
@@ -73,10 +74,13 @@ src/
 │   ├── title-menu/
 │   │   └── title-menu.controller.ts # Navegación del menú inicial, teclado y avisos
 │   ├── dev-editor/                  # Interfaz del Modo Desarrollador (SOLO DEV · excluido de Producción)
+│   │   ├── dev-launcher.ts          # Selector previo de mapa al pulsar Desarrollador desde el Menú
+│   │   ├── dev-map-repository.ts    # Repositorio dev sincronizado con public/maps/*.json (/__dev/maps)
 │   │   ├── editor-state.ts          # Estado puro: Seleccionar/Mover grupal, Pintar/Rect/Relleno, Undo/Redo
 │   │   ├── library-panel.ts         # Panel lateral colapsable de la Biblioteca por temáticas
+│   │   ├── maps-modal.ts            # Gestor multimapa (abrir, renombrar, duplicar, exportar/importar .json)
 │   │   ├── new-map-modal.ts         # Asistente modal "Nuevo Mapa"
-│   │   ├── confirm-modal.ts         # Modal compacto de confirmación al borrar objetos
+│   │   ├── confirm-modal.ts         # Modal compacto de confirmación al borrar objetos/mapas
 │   │   └── dev-editor.view.ts       # Orquestador del HUD flexible, atajos y visor Three.js
 │   └── (futuro: storage-panel.ts, hud/, quest-book/, dialog/, auth/, settings/)
 └── styles/                          # Hojas de estilo separadas por responsabilidad

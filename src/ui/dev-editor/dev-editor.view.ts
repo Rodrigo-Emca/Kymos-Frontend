@@ -16,14 +16,17 @@ import {
   type TileCornerHit,
 } from '../../scenes/editor';
 import { ConfirmModal } from './confirm-modal';
+import { DevMapRepository } from './dev-map-repository';
 import { MapEditorState, type EditorTool, type PaintMode } from './editor-state';
 import { LibraryPanel } from './library-panel';
+import { MapsModal } from './maps-modal';
 import { NewMapModal } from './new-map-modal';
 
 export interface DevEditorViewOptions {
   root: HTMLElement;
   onExit: () => void;
   initialMap?: MapDocument;
+  initialDirty?: boolean;
 }
 
 const CORNER_BADGES: Record<TileSplitCorner, string> = {
@@ -60,14 +63,18 @@ const PAINT_MODE_ICONS: Record<PaintMode, string> = {
  */
 export class DevEditorView {
   private readonly root: HTMLElement;
+  private readonly repo: DevMapRepository;
   private readonly state: MapEditorState;
   private readonly viewport: MapEditorViewport;
   private readonly libraryPanel: LibraryPanel;
   private readonly newMapModal: NewMapModal;
+  private readonly mapsModal: MapsModal;
   private readonly confirmModal: ConfirmModal;
 
   private readonly mapNameEl: HTMLElement;
   private readonly mapMetaEl: HTMLElement;
+  private readonly saveDotEl: HTMLElement;
+  private readonly toastEl: HTMLElement;
   private readonly coordXyEl: HTMLElement;
   private readonly coordDetailEl: HTMLElement;
   private readonly cameraStatEl: HTMLElement;
@@ -90,20 +97,27 @@ export class DevEditorView {
   private readonly moveToolLabelEl: HTMLElement;
 
   private paintPopoverOpen = false;
+  private isDirty = false;
+  private toastTimerId: number | null = null;
 
   constructor(options: DevEditorViewOptions) {
     this.root = options.root;
-    this.state = new MapEditorState(options.initialMap ?? createStarterValleyMap());
+    this.repo = new DevMapRepository();
+    const startingMap = options.initialMap ?? createStarterValleyMap();
+    this.state = new MapEditorState(startingMap);
 
     this.root.innerHTML = this.renderTemplate();
 
     const viewportHost = this.requireElement<HTMLElement>('[data-dev-viewport]');
     const libraryHost = this.requireElement<HTMLElement>('[data-dev-library-host]');
     const modalHost = this.requireElement<HTMLElement>('[data-dev-modal-host]');
+    const mapsHost = this.requireElement<HTMLElement>('[data-dev-maps-host]');
     const confirmHost = this.requireElement<HTMLElement>('[data-dev-confirm-host]');
 
     this.mapNameEl = this.requireElement<HTMLElement>('[data-dev-map-name]');
     this.mapMetaEl = this.requireElement<HTMLElement>('[data-dev-map-meta]');
+    this.saveDotEl = this.requireElement<HTMLElement>('[data-dev-save-dot]');
+    this.toastEl = this.requireElement<HTMLElement>('[data-dev-toast]');
     this.coordXyEl = this.requireElement<HTMLElement>('[data-dev-coord-xy]');
     this.coordDetailEl = this.requireElement<HTMLElement>('[data-dev-coord-detail]');
     this.cameraStatEl = this.requireElement<HTMLElement>('[data-dev-camera-stat]');
@@ -150,6 +164,7 @@ export class DevEditorView {
         }
         if (this.state.commitStroke()) {
           this.viewport.syncMap(this.state.getMap());
+          this.setDirty(true);
           this.syncHistoryButtons();
           this.syncMapBadge();
         }
@@ -193,21 +208,67 @@ export class DevEditorView {
     this.newMapModal = new NewMapModal({
       host: modalHost,
       onCreateMap: (newMap) => {
-        this.state.replaceMap(newMap);
-        this.viewport.setMap(this.state.getMap(), true);
-        this.syncMapBadge();
-        this.syncHistoryButtons();
-        this.syncCursorPreview(null);
+        void this.createAndPersistNewMap(newMap);
       },
     });
 
     this.confirmModal = new ConfirmModal({ host: confirmHost });
+
+    this.mapsModal = new MapsModal({
+      host: mapsHost,
+      repo: this.repo,
+      getActiveMap: () => this.state.getMap(),
+      onOpenMap: (loaded) => {
+        const applyOpen = (): void => {
+          this.repo.setLastActiveMapId(loaded.id);
+          this.loadMapIntoEditor(loaded, false);
+          this.showToast(`Mapa abierto: ${loaded.name}`);
+        };
+        if (this.isDirty) {
+          this.confirmModal.open({
+            title: 'Cambios sin guardar',
+            message: `Tienes cambios sin guardar en "${this.state.getMap().name}". ¿Deseas abrir "${loaded.name}" igualmente?`,
+            confirmLabel: 'Abrir mapa',
+            cancelLabel: 'Seguir editando',
+            onConfirm: applyOpen,
+          });
+        } else {
+          applyOpen();
+        }
+      },
+      onImportMap: (imported, filename) => {
+        this.loadMapIntoEditor(imported, false);
+        this.showToast(`Importado en public/maps/: ${imported.name} (${filename})`);
+      },
+      onExportSuccess: (filename) => {
+        this.showToast(`Exportado ${filename}`);
+      },
+      onRenameActiveMap: (nextName) => {
+        this.state.renameActiveMap(nextName);
+        this.syncMapBadge();
+        this.showToast(`Renombrado a "${nextName}"`);
+      },
+      onRequestDelete: (summary, onConfirmDelete) => {
+        this.confirmModal.open({
+          title: '¿Eliminar mapa del proyecto?',
+          message: `Se eliminará "${summary.name}" (${summary.filename ?? summary.id}) de public/maps/. Esta acción no se puede deshacer.`,
+          confirmLabel: 'Eliminar',
+          cancelLabel: 'Cancelar',
+          onConfirm: () => {
+            void onConfirmDelete().then(() => {
+              this.showToast(`Eliminado: ${summary.name}`);
+            });
+          },
+        });
+      },
+    });
 
     this.syncGridButton(this.viewport.isGridVisible());
     this.syncTriangleButton(this.viewport.isTriangleMode());
     this.syncToolUI();
     this.syncHistoryButtons();
     this.syncMapBadge();
+    this.setDirty(Boolean(options.initialDirty));
     this.bindToolbarActions(options.onExit);
     window.addEventListener('keydown', this.handleEditorHotkeys);
     window.addEventListener('keyup', this.handleEditorKeyUp);
@@ -215,10 +276,15 @@ export class DevEditorView {
   }
 
   public dispose(): void {
+    if (this.toastTimerId !== null) {
+      window.clearTimeout(this.toastTimerId);
+      this.toastTimerId = null;
+    }
     window.removeEventListener('keydown', this.handleEditorHotkeys);
     window.removeEventListener('keyup', this.handleEditorKeyUp);
     window.removeEventListener('pointerdown', this.handleOutsidePointerDown);
     this.confirmModal.dispose();
+    this.mapsModal.dispose();
     this.newMapModal.dispose();
     this.libraryPanel.dispose();
     this.viewport.dispose();
@@ -229,7 +295,9 @@ export class DevEditorView {
     return `
       <div class="dev-viewport-host" data-dev-viewport></div>
       <div class="dev-modal-host" data-dev-modal-host></div>
+      <div class="dev-modal-host" data-dev-maps-host></div>
       <div class="dev-modal-host" data-dev-confirm-host></div>
+      <div class="dev-editor-toast" data-dev-toast role="status" aria-live="polite"></div>
 
       <div class="dev-hud-shell">
         <header class="dev-topbar" aria-label="Barra del Modo Desarrollador">
@@ -251,7 +319,28 @@ export class DevEditorView {
               title="Crear un nuevo mapa limpio o elegir dimensiones"
             >
               <span aria-hidden="true">+</span>
-              <span>Nuevo</span>
+              <span class="dev-btn-text">Nuevo</span>
+            </button>
+
+            <button
+              type="button"
+              class="dev-hud-btn"
+              data-dev-action="save-map"
+              title="Guardar mapa directamente en public/maps/ (Ctrl+S)"
+            >
+              <span aria-hidden="true">💾</span>
+              <span class="dev-btn-text">Guardar</span>
+              <span class="dev-save-dot hidden" data-dev-save-dot aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="dev-hud-btn"
+              data-dev-action="open-maps"
+              title="Abrir, renombrar, duplicar, exportar e importar mapas de public/maps/"
+            >
+              <span aria-hidden="true">📂</span>
+              <span class="dev-btn-text">Mapas</span>
             </button>
 
             <div class="dev-hud-pill dev-map-badge">
@@ -442,6 +531,10 @@ export class DevEditorView {
           onExit();
         } else if (action === 'new-map') {
           this.newMapModal.open();
+        } else if (action === 'save-map') {
+          void this.saveCurrentMap();
+        } else if (action === 'open-maps') {
+          this.mapsModal.open();
         } else if (action === 'rotate-prop') {
           this.state.rotatePlacement(1);
           this.syncToolUI();
@@ -500,6 +593,7 @@ export class DevEditorView {
           if (this.state.confirmEraseObjectByUid(targetObj.uid)) {
             this.viewport.refreshObjects(this.state.getMap());
             this.viewport.syncMap(this.state.getMap());
+            this.setDirty(true);
             this.syncHistoryButtons();
             this.syncMapBadge();
             this.updateHoverReadout(this.viewport.getLastHoveredHit());
@@ -613,29 +707,90 @@ export class DevEditorView {
   }
 
   private performUndo(): void {
-    if (this.state.isCarryingObject()) {
+    if (this.state.isCarryingObject() || this.state.hasStagedSelection()) {
       this.cancelCarriedObject();
       return;
     }
     const prev = this.state.undo();
     if (!prev) return;
     this.viewport.setMap(prev, false);
+    this.setDirty(true);
     this.syncHistoryButtons();
     this.syncMapBadge();
     this.syncCursorPreview(this.viewport.getLastHoveredHit());
   }
 
   private performRedo(): void {
-    if (this.state.isCarryingObject()) {
+    if (this.state.isCarryingObject() || this.state.hasStagedSelection()) {
       this.cancelCarriedObject();
       return;
     }
     const next = this.state.redo();
     if (!next) return;
     this.viewport.setMap(next, false);
+    this.setDirty(true);
     this.syncHistoryButtons();
     this.syncMapBadge();
     this.syncCursorPreview(this.viewport.getLastHoveredHit());
+  }
+
+  private loadMapIntoEditor(nextMap: MapDocument, markDirty: boolean): void {
+    this.state.replaceMap(nextMap);
+    this.viewport.setMap(this.state.getMap(), true);
+    this.setDirty(markDirty);
+    this.syncSelectionHighlights();
+    this.syncMapBadge();
+    this.syncHistoryButtons();
+    this.syncToolUI();
+    this.syncCursorPreview(null);
+  }
+
+  private async createAndPersistNewMap(newMap: MapDocument): Promise<void> {
+    const saved = await this.repo.saveMap(newMap);
+    if (saved.ok) {
+      this.loadMapIntoEditor(saved.map, false);
+      const target = saved.filename ? `public/maps/${saved.filename}` : saved.summary.name;
+      this.showToast(`Creado y guardado en ${target}`);
+    } else {
+      this.loadMapIntoEditor(newMap, true);
+      this.showToast(saved.error, true);
+    }
+  }
+
+  private async saveCurrentMap(): Promise<void> {
+    if (this.state.isCarryingObject()) {
+      this.showToast('Suelta el objeto levantado antes de guardar.', true);
+      return;
+    }
+    const result = await this.repo.saveMap(this.state.getMap());
+    if (!result.ok) {
+      this.showToast(result.error, true);
+      return;
+    }
+    this.setDirty(false);
+    const label = result.persistedToDisk && result.filename
+      ? `Guardado en public/maps/${result.filename}`
+      : `Guardado localmente: ${result.summary.name}`;
+    this.showToast(label);
+    this.mapsModal.refresh();
+  }
+
+  private setDirty(dirty: boolean): void {
+    this.isDirty = dirty;
+    this.saveDotEl.classList.toggle('hidden', !dirty);
+  }
+
+  private showToast(message: string, isError = false): void {
+    if (this.toastTimerId !== null) {
+      window.clearTimeout(this.toastTimerId);
+    }
+    this.toastEl.textContent = message;
+    this.toastEl.classList.toggle('is-error', isError);
+    this.toastEl.classList.add('is-visible');
+    this.toastTimerId = window.setTimeout(() => {
+      this.toastEl.classList.remove('is-visible');
+      this.toastTimerId = null;
+    }, 2400);
   }
 
   private syncToolUI(): void {
@@ -935,6 +1090,11 @@ export class DevEditorView {
     }
 
     const mod = event.ctrlKey || event.metaKey;
+    if (mod && event.code === 'KeyS') {
+      event.preventDefault();
+      void this.saveCurrentMap();
+      return;
+    }
     if (mod && event.code === 'KeyZ') {
       event.preventDefault();
       if (event.shiftKey) {
@@ -957,6 +1117,10 @@ export class DevEditorView {
         this.confirmModal.close();
         return;
       }
+      if (this.mapsModal.isOpened()) {
+        this.mapsModal.close();
+        return;
+      }
       if (this.newMapModal.isOpened()) {
         this.newMapModal.close();
         return;
@@ -965,7 +1129,7 @@ export class DevEditorView {
       return;
     }
 
-    if (this.confirmModal.isOpened()) {
+    if (this.confirmModal.isOpened() || this.mapsModal.isOpened() || this.newMapModal.isOpened()) {
       return;
     }
 

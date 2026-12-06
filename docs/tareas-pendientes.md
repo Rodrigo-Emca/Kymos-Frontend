@@ -17,7 +17,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-009 | Fase 2 Editor · Biblioteca de Recursos Soft Pixel Art organizada por temáticas | Alta | `#004` | Completada (03/12/2026) |
 | T-010 | Fase 3 Editor · Botón "Desarrollador" y visor HD-2D Three.js con WASD, zoom y giro `Q`/`E` | Alta | `#004` | Completada (03/12/2026) |
 | T-011 | Fase 4 Editor · Herramientas de pintado, selección múltiple/mover, contorno y Biblioteca | Alta | `#004` | Completada (05/12/2026) |
-| T-012 | Fase 5 Editor · Guardado local, carga, exportación e importación de mapas `.json` | Alta | `#004` | Pendiente |
+| T-012 | Fase 5 Editor · Guardado multimapa en `public/maps/`, selector previo y exportar/importar `.json` | Alta | `#004` | Completada (05/12/2026) |
 | T-013 | Fase 6 Editor · Puente `MapLoader` para abrir mapas creados en el Editor desde la aventura | Media | Pendiente | Pendiente |
 | T-014 | Excluir el Modo Desarrollador / Editor de Mapas de compilaciones de Producción (`import.meta.env.DEV`) | Alta | `#004` | Completada (05/12/2026) |
 
@@ -122,12 +122,12 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 
 ---
 
-### T-012 - Fase 5 Editor · Guardado local, carga, exportación e importación `.json`
+### T-012 - Fase 5 Editor · Guardado multimapa en `public/maps/`, selector previo y exportar/importar `.json`
 - **Prioridad:** Alta
 - **Rama:** `004-feature-biblioteca-recursos-y-editor-mapas`
-- **Estado:** Pendiente
-- **Descripción:** Implementar gestor de mapas guardados en `localStorage` junto con exportación e importación validada de archivos `.json` (`kymos-map-v1`) para versionar mapas oficiales en `public/maps/`.
-- **Criterio de cierre:** Exportar un mapa `80×80`, recargar la app e importarlo intacto; tests de validación en verde.
+- **Estado:** Completada el 05/12/2026 (validada en navegador tras reinicio completo de servidores + 37/37 tests)
+- **Descripción:** Implementar persistencia multimapa directa en disco (`Kymos-Frontend/public/maps/*.json` + `index.json` vía plugin solo-dev de Vite `/__dev/maps`, con respaldo en `localStorage`), pantalla previa de selección de mapa al pulsar `🛠 Desarrollador` (`dev-launcher.ts`), gestor `📂 Mapas` (`maps-modal.ts`), botón `💾 Guardar` (`Ctrl+S`), renombrado, duplicación, eliminación confirmada y exportación/importación validada `.json` (`kymos-map-v1`).
+- **Criterio de cierre:** Guardar un mapa en `public/maps/`, detener y volver a levantar los servidores con `npm run dev` confirmando que reaparece intacto; `npm test` (37/37) y `npm run build` (17 módulos sin código del editor) en verde.
 
 ---
 

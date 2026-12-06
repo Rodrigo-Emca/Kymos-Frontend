@@ -45,4 +45,12 @@ export {
 export { HistoryStack } from './history-stack';
 export { parseMapDocument, serializeMapDocument } from './map-serializer';
 export type { MapParseResult } from './map-serializer';
+export {
+  buildMapExportFilename,
+  MAP_STORAGE_INDEX_KEY,
+  MAP_STORAGE_ITEM_PREFIX,
+  MAP_STORAGE_LAST_ID_KEY,
+  MapStorageService,
+} from './map-storage';
+export type { MapSaveOutcome, SavedMapSummary, SaveMapError, SaveMapResult } from './map-storage';
 export { createStarterValleyMap } from './demo-map';

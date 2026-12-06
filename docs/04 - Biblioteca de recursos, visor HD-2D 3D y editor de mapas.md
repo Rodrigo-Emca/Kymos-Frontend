@@ -2,7 +2,7 @@
 
 > **Fecha:** 03/12/2026 – 05/12/2026  
 > **Rama:** `004-feature-biblioteca-recursos-y-editor-mapas` (espejo en `Kymos-Frontend` y `Kymos-Backend`)  
-> **Tareas asociadas:** `T-008` (Completada), `T-009` (Completada), `T-010` (Completada), `T-011` (Completada y validada en navegador el 05/12/2026), `T-014` (Completada el 05/12/2026)
+> **Tareas asociadas:** `T-008` (Completada), `T-009` (Completada), `T-010` (Completada), `T-011` (Completada el 05/12/2026), `T-012` (Completada el 05/12/2026), `T-014` (Completada el 05/12/2026)
 
 > **⚠️ Alcance y regla de Producción (NO pasa a Producción):**  
 > El **Modo Desarrollador / Editor de Mapas** (`src/ui/dev-editor/`, ruta `/#dev` y botón `🛠 Desarrollador`) es una **herramienta interna exclusiva del desarrollador** para diseñar escenarios y **NO debe incluirse ni quedar accesible en compilaciones de Producción** (Web pública, Mobile ni ejecutables PC distribuibles — ver tarea `T-014` y mejora `#12`). Cuando el juego incorpore su propia modalidad de edición/decoración de granja para el jugador, se reutilizarán únicamente piezas controladas del motor (`kymos-map-v1`, Biblioteca, visor HD-2D y mecánicas puntuales como mover/colocar objetos permitidos), nunca este editor libre.
@@ -48,13 +48,22 @@ Siguiendo la regla de módulos pequeños y desacoplados (`docs/arquitectura-modu
 - [new-map-modal.ts](../src/ui/dev-editor/new-map-modal.ts) y [confirm-modal.ts](../src/ui/dev-editor/confirm-modal.ts): asistente **+ Nuevo Mapa** y modal compacto de confirmación al eliminar objetos (evita borrados accidentales).
 - [dev-editor.view.ts](../src/ui/dev-editor/dev-editor.view.ts), [props-layer.ts](../src/scenes/editor/props-layer.ts) y [dev-editor.css](../src/styles/dev-editor.css): HUD flexible de 3 filas sin solapamientos, botón desplegable de **Pintar** en segunda fila, dock agrupado de cámara y grillas (`# Grilla` activa y `◢ Triángulos` inactivo por defecto), **contorno real del objeto en hover** (aristas 3D `EdgesGeometry` + shader pixel-perfect de silueta en árboles 2D + borde en parcelas planas) y vista previa de grupos suspendidos con caché a 60 FPS.
 
+### Aislamiento automático de Producción (`T-014`)
+- [src/main.ts](../src/main.ts), [src/vite-env.d.ts](../src/vite-env.d.ts) e [index.html](../index.html): el botón `#btn-dev-mode` nace oculto (`hidden`) y toda la inicialización del editor (`dev-editor.css`, importación diferida de `DevLauncherView` / `DevEditorView` y manejo de `/#dev`) queda protegida dentro de `if (import.meta.env.DEV)`. En compilaciones de Producción (`npm run build`, Web y ejecutables PC), Vite elimina el editor del bundle (tree-shaking: **17 módulos, `23.35 kB` JS + `6.77 kB` CSS**, sin `dev-editor.view`), elimina `#btn-dev-mode`/`#dev-editor-root` del DOM y limpia `#dev` si alguien intenta acceder manualmente.
+
+### Fase 5 (`T-012`) — Persistencia multimapa directa en `public/maps/`, Selector previo y Exportar/Importar `.json`
+- [scripts/vite-dev-maps-plugin.mjs](../scripts/vite-dev-maps-plugin.mjs) y [vite.tunnel.config.mjs](../vite.tunnel.config.mjs): plugin exclusivo de desarrollo (`apply: 'serve'`, API local `/__dev/maps`) que persiste, lista, lee, renombra (sin dejar archivos huérfanos) y elimina archivos `.json` reales directamente en `Kymos-Frontend/public/maps/`, manteniendo actualizado el manifiesto `public/maps/index.json` para el futuro `MapLoader` del juego.
+- [map-storage.ts](../src/core/map-editor/map-storage.ts) y [dev-map-repository.ts](../src/ui/dev-editor/dev-map-repository.ts): servicio puro multimapa sobre `StorageLike` + repositorio híbrido que usa `public/maps/*.json` como fuente primaria y `localStorage` como respaldo y memoria del último mapa activo.
+- [dev-launcher.ts](../src/ui/dev-editor/dev-launcher.ts): pantalla previa **«Selecciona un mapa para editar»** al pulsar `🛠 Desarrollador` desde el Menú principal (listado con buscador, crear **+ Nuevo Mapa**, **↑ Importar `.json`**, **🌿 Abrir Demo 80×80**, renombrar, duplicar, descargar `.json` y eliminar).
+- [maps-modal.ts](../src/ui/dev-editor/maps-modal.ts) y [dev-editor.view.ts](../src/ui/dev-editor/dev-editor.view.ts): botón **`💾 Guardar` (`Ctrl+S`)** con punto indicador de cambios sin guardar, gestor **`📂 Mapas`** con aviso ante cambios pendientes, exportación manual `.json` y avisos flotantes (*toast*).
+
 ---
 
 ## 3. Test
 
-Comandos ejecutados y verificados al validar la Fase 4 (`05/12/2026`):
+Comandos ejecutados y verificados al cerrar la rama `#004` (`05/12/2026`):
 
-- **`npm --prefix Kymos-Frontend test`** → **8 archivos / 32 pruebas aprobadas** (`1.64 s`):
+- **`npm --prefix Kymos-Frontend test`** → **9 archivos / 37 pruebas aprobadas** (`1.59 s`):
   - `tests/audio-settings.test.ts` (3)
   - `tests/fullscreen.test.ts` (3)
   - `tests/touch-joystick.test.ts` (4)
@@ -63,11 +72,9 @@ Comandos ejecutados y verificados al validar la Fase 4 (`05/12/2026`):
   - `tests/map-editor.test.ts` (6 — incluye triángulos, fusión opuesta y giros 45°)
   - `tests/editor-camera.test.ts` (5 — incluye pitch fijo, vectores WASD, `worldToTileHit` y cobertura 100 % de modelos 3D)
   - `tests/editor-state.test.ts` (6 — incluye cambios consecutivos tras `commitStroke`, garra mecánica individual y grupal `Shift+Clic`/`Ctrl+Shift+Clic`, `Rectángulo`/`Rellenar`, borrado de terreno a base, confirmación de objetos y cancelación con `ESC`)
-- **`npm --prefix Kymos-Frontend run build`** (`tsc --noEmit && vite build --base=./`) → **0 errores** (`1.99 s`).
-- **QA manual en navegador (`http://localhost:5173/#dev`)** validado junto al usuario: edición consecutiva, garra mecánica individual y grupal, contorno real de objetos, HUD estable al redimensionar y confirmación al borrar.
+  - `tests/map-storage.test.ts` (5 — incluye multimapa `localStorage`, renombrado, duplicado, importación/exportación `80×80`, rechazo de JSON corrupto y test real del plugin solo-dev de disco en directorio temporal con `index.json`)
+- **`npm --prefix Kymos-Frontend run build`** (`tsc --noEmit && vite build --base=./`) → **0 errores** (`433 ms`), generando un bundle de Producción limpio de **17 módulos (`23.35 kB` JS + `6.77 kB` CSS)** sin ningún código ni estilo del editor.
+- **QA manual en navegador (`http://localhost:5173/` → `🛠 Desarrollador`)** validado junto al usuario: edición, garra mecánica individual/grupal, contorno real, guardado directo en `public/maps/`, **detención completa y reinicio de servidores** verificando persistencia intacta del mapa al volver a entrar.
 
-### Aislamiento automático de Producción (`T-014`)
-- [src/main.ts](../src/main.ts), [src/vite-env.d.ts](../src/vite-env.d.ts) e [index.html](../index.html): el botón `#btn-dev-mode` nace oculto (`hidden`) y toda la inicialización del editor (`dev-editor.css`, importación diferida de `DevEditorView` y manejo de `/#dev`) queda protegida dentro de `if (import.meta.env.DEV)`. En compilaciones de Producción (`npm run build`, Web y ejecutables PC), Vite elimina el editor del bundle (tree-shaking: **17 módulos, `23.35 kB` JS + `6.77 kB` CSS**, sin `dev-editor.view`), elimina `#btn-dev-mode`/`#dev-editor-root` del DOM y limpia `#dev` si alguien intenta acceder manualmente.
-
-### Próximo paso natural del editor
-- **Fase 5 (`T-012`):** guardado múltiple en `localStorage` + exportar e importar archivos `.json` (`kymos-map-v1`) para conservar mapas diseñados en `public/maps/`.
+### Próximo paso natural del proyecto
+- Integrar la rama `#004` en `develop` cuando el usuario lo autorice, y abrir el siguiente hito (`#005`) hacia el **Vertical Slice jugable** (`T-013` `MapLoader` + `T-003`/`T-004` escena jugable HD-2D y movimiento del personaje, o bien `T-002` en Backend/Frontend para Supabase Auth + BD `dev`).
