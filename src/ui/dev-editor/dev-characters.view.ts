@@ -25,8 +25,10 @@ import {
   MATRIX_BASE_SPECIES_ORDER,
   buildSpeciesMatrix,
   createDraftSpeciesEntryFromPair,
+  filterDevCharacterCatalog,
   getProposedCommonName,
   getProposedLatinName,
+  type DevCatalogKindFilter,
 } from './dev-species-matrix';
 
 export interface DevCharactersViewOptions {
@@ -63,6 +65,8 @@ export class DevCharactersView {
   private draftCatalog: CharacterSpeciesDefinition[] = [];
   private selectedId = '';
   private searchQuery = '';
+  private kindFilter: DevCatalogKindFilter = 'all';
+  private speciesFilter: BaseSpeciesLatin | 'all' = 'all';
   private matrixExpanded = false;
   private pendingMatrixPair: { a: BaseSpeciesLatin; b: BaseSpeciesLatin } | null = null;
   private previewDirection: PreviewDirection = 'front';
@@ -140,60 +144,90 @@ export class DevCharactersView {
     const selected = this.getSelectedDraft();
     const allErrors = this.getAllValidationErrors();
     const dirtyAny = this.hasAnyUnsavedChanges();
-    const query = this.searchQuery.trim().toLowerCase();
+    const hasActiveFilters =
+      this.searchQuery.trim().length > 0 ||
+      this.kindFilter !== 'all' ||
+      this.speciesFilter !== 'all';
 
-    const filteredList = query
-      ? this.draftCatalog.filter(
-          (entry) =>
-            entry.latinName.toLowerCase().includes(query) ||
-            entry.commonName.toLowerCase().includes(query) ||
-            entry.archetype.toLowerCase().includes(query)
-        )
-      : this.draftCatalog;
+    const filteredList = filterDevCharacterCatalog(this.draftCatalog, {
+      searchQuery: this.searchQuery,
+      kind: this.kindFilter,
+      parentSpecies: this.speciesFilter,
+    });
 
-    const listItemsHtml = filteredList
-      .map((entry) => {
-        const isSelected = selected?.id === entry.id;
-        const isDirty = this.isEntryDirty(entry.id);
-        const total = sumCharacterStats(entry.baseStats);
-        const isBalanced = total === CHARACTER_STAT_BUDGET;
-        const thumbHtml = entry.portraitUrl
-          ? `<img
-              class="dev-char-list-thumb"
-              src="${escapeHtml(entry.portraitUrl)}"
-              alt="${escapeHtml(entry.latinName)}"
-              width="48"
-              height="48"
-              draggable="false"
-            />`
-          : `<div class="dev-char-list-thumb dev-char-thumb-empty" aria-hidden="true">🐾</div>`;
-
-        return `
+    const kindOptions: ReadonlyArray<{ id: DevCatalogKindFilter; label: string }> = [
+      { id: 'all', label: 'Todos' },
+      { id: 'playable', label: 'Jugables' },
+      { id: 'hidden', label: 'Ocultos' },
+      { id: 'hybrids', label: 'Híbridos' },
+      { id: 'pure', label: 'Puros' },
+    ];
+    const kindPillsHtml = kindOptions
+      .map(
+        (opt) => `
           <button
             type="button"
-            class="dev-char-list-item ${isSelected ? 'is-selected' : ''}"
-            data-dev-char-select="${escapeHtml(entry.id)}"
+            class="dev-filter-pill ${this.kindFilter === opt.id ? 'is-active' : ''}"
+            data-dev-chars-kind="${opt.id}"
           >
-            ${thumbHtml}
-            <div class="dev-char-list-info">
-              <div class="dev-char-list-top">
-                <span class="dev-char-list-latin">${escapeHtml(entry.latinName)}</span>
-                ${isDirty ? '<span class="dev-char-dirty-dot" title="Cambios sin guardar">●</span>' : ''}
-              </div>
-              <span class="dev-char-list-common">${escapeHtml(entry.commonName)}</span>
-              <div class="dev-char-list-tags">
-                <span class="dev-char-mini-tag ${entry.playable ? 'is-ok' : ''}">
-                  ${entry.playable ? 'Jugable' : 'Oculto'}
-                </span>
-                <span class="dev-char-mini-tag ${isBalanced ? 'is-ok' : 'is-warn'}">
-                  ${total}/${CHARACTER_STAT_BUDGET} pts
-                </span>
-              </div>
-            </div>
+            ${opt.label}
           </button>
-        `;
-      })
+        `
+      )
       .join('');
+
+    const speciesOptionsHtml = MATRIX_BASE_SPECIES_ORDER.map((latin) => {
+      const info = BASE_SPECIES_LATIN_INFO[latin];
+      const isSelected = this.speciesFilter === latin;
+      return `<option value="${latin}" ${isSelected ? 'selected' : ''}>${escapeHtml(info.commonName)} (${escapeHtml(latin)})</option>`;
+    }).join('');
+
+    const listItemsHtml =
+      filteredList.length > 0
+        ? filteredList
+            .map((entry) => {
+              const isSelected = selected?.id === entry.id;
+              const isDirty = this.isEntryDirty(entry.id);
+              const total = sumCharacterStats(entry.baseStats);
+              const isBalanced = total === CHARACTER_STAT_BUDGET;
+              const thumbHtml = entry.portraitUrl
+                ? `<img
+                    class="dev-char-list-thumb"
+                    src="${escapeHtml(entry.portraitUrl)}"
+                    alt="${escapeHtml(entry.latinName)}"
+                    width="48"
+                    height="48"
+                    draggable="false"
+                  />`
+                : `<div class="dev-char-list-thumb dev-char-thumb-empty" aria-hidden="true">🐾</div>`;
+
+              return `
+                <button
+                  type="button"
+                  class="dev-char-list-item ${isSelected ? 'is-selected' : ''}"
+                  data-dev-char-select="${escapeHtml(entry.id)}"
+                >
+                  ${thumbHtml}
+                  <div class="dev-char-list-info">
+                    <div class="dev-char-list-top">
+                      <span class="dev-char-list-latin">${escapeHtml(entry.latinName)}</span>
+                      ${isDirty ? '<span class="dev-char-dirty-dot" title="Cambios sin guardar">●</span>' : ''}
+                    </div>
+                    <span class="dev-char-list-common">${escapeHtml(entry.commonName)}</span>
+                    <div class="dev-char-list-tags">
+                      <span class="dev-char-mini-tag ${entry.playable ? 'is-ok' : ''}">
+                        ${entry.playable ? 'Jugable' : 'Oculto'}
+                      </span>
+                      <span class="dev-char-mini-tag ${isBalanced ? 'is-ok' : 'is-warn'}">
+                        ${total}/${CHARACTER_STAT_BUDGET} pts
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              `;
+            })
+            .join('')
+        : `<div class="dev-chars-empty">Ningún personaje coincide con el filtro actual.</div>`;
 
     const editorBodyHtml = selected ? this.renderSelectedEditor(selected) : '';
     const statusHtml = this.statusMessage
@@ -269,15 +303,33 @@ export class DevCharactersView {
         <div class="dev-chars-layout" data-dev-chars-editor-anchor>
           <aside class="dev-chars-sidebar" aria-label="Catálogo de personajes">
             <div class="dev-chars-sidebar-head">
-              <span>Catálogo (${this.draftCatalog.length})</span>
+              <div class="dev-chars-sidebar-title-row">
+                <span>Catálogo (${filteredList.length}${hasActiveFilters ? ` / ${this.draftCatalog.length}` : ''})</span>
+                ${
+                  hasActiveFilters
+                    ? '<button type="button" class="dev-filter-clear-btn" data-dev-chars-clear-filters title="Limpiar filtros">✕ Limpiar</button>'
+                    : ''
+                }
+              </div>
               <input
                 type="search"
                 class="dev-library-search"
                 data-dev-chars-search
                 value="${escapeHtml(this.searchQuery)}"
-                placeholder="Buscar especie..."
+                placeholder="Buscar especie o arquetipo..."
                 aria-label="Buscar personaje"
               />
+              <div class="dev-filter-pills" role="group" aria-label="Filtrar por tipo o visibilidad">
+                ${kindPillsHtml}
+              </div>
+              <select
+                class="dev-filter-select"
+                data-dev-chars-species-filter
+                aria-label="Filtrar por especie base"
+              >
+                <option value="all" ${this.speciesFilter === 'all' ? 'selected' : ''}>Todas las especies base</option>
+                ${speciesOptionsHtml}
+              </select>
             </div>
             <div class="dev-chars-list">${listItemsHtml}</div>
           </aside>
@@ -698,6 +750,32 @@ export class DevCharactersView {
       refreshed?.focus();
       refreshed?.setSelectionRange(pos, pos);
     });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-dev-chars-kind]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextKind = btn.dataset.devCharsKind as DevCatalogKindFilter | undefined;
+        if (!nextKind || nextKind === this.kindFilter) return;
+        this.kindFilter = nextKind;
+        this.render();
+      });
+    });
+
+    this.root
+      .querySelector<HTMLSelectElement>('[data-dev-chars-species-filter]')
+      ?.addEventListener('change', (event) => {
+        const select = event.currentTarget as HTMLSelectElement;
+        this.speciesFilter = (select.value as BaseSpeciesLatin | 'all') || 'all';
+        this.render();
+      });
+
+    this.root
+      .querySelector<HTMLButtonElement>('[data-dev-chars-clear-filters]')
+      ?.addEventListener('click', () => {
+        this.searchQuery = '';
+        this.kindFilter = 'all';
+        this.speciesFilter = 'all';
+        this.render();
+      });
 
     this.root.querySelectorAll<HTMLButtonElement>('[data-dev-char-select]').forEach((btn) => {
       btn.addEventListener('click', () => {

@@ -113,16 +113,16 @@ Nombres propuestos siguiendo la **regla de orden flexible / eufonía** (pueden a
 | 14 | Gato + Castor | **`Felis-Castor`** | Artesano de Precisión / Carpintero Ágil | Ilustración bípeda (`02.37.46`) |
 | 15 | Gato + Ciervo | **`Felis-Cervus`** | Druida Ágil / Hechicero del Bosque | Ilustración bípeda (`02.37.38` y variante `02.38.12`) |
 
-### Grupo C — Cruces con Mapache (`Procyon`, sin repetir Zorro/Gato) · 6/6 con concepto (**Soft Pixel Art**)
+### Grupo C — Cruces con Mapache (`Procyon`, sin repetir Zorro/Gato) · 6/6 **HD-2D Soft Pixel Art listos**
 
 | # | Combinación | Especie en Latín (Propuesta) | Arquetipo / Rol Sugerido | Estado de Arte Actual |
 | :-: | :--- | :--- | :--- | :--- |
-| 16 | Mapache + Búho | **`Procyon-Bubo`** *(alt. `Procyon-Strix`)* | Cartógrafo Nocturno / Erudito Viajero | **Piloto HD-2D listo** (`public/assets/characters/procyon-bubo/`) |
-| 17 | Mapache + Carpincho | **`Procyon-Hydrochoerus`** | Granja & Comercio / Horticultor Amigable | **Piloto HD-2D listo** (`public/assets/characters/procyon-hydrochoerus/`) |
-| 18 | Mapache + Oso | **`Ursus-Procyon`** | Caravanero Guardián / Mercader Robusto | **Soft Pixel Art** (`02.53.04`) |
-| 19 | Mapache + Tejón | **`Meles-Procyon`** | Prospector / Buscador de Tesoros y Minerales | **Soft Pixel Art** (`02.53.11`) |
-| 20 | Mapache + Castor | **`Castor-Procyon`** | Maestro Inventor / Constructor Comerciante | **Soft Pixel Art** (`02.53.19`) |
-| 21 | Mapache + Ciervo | **`Cervus-Procyon`** | Herbolario / Botánico Arcano | **Soft Pixel Art** (`02.53.26`) |
+| 16 | Mapache + Búho | **`Procyon-Bubo`** *(alt. `Procyon-Strix`)* | Cartógrafo Nocturno / Erudito Viajero | **HD-2D listo** (`public/assets/characters/procyon-bubo/`) |
+| 17 | Mapache + Carpincho | **`Procyon-Hydrochoerus`** | Granja & Comercio / Horticultor Amigable | **HD-2D listo** (`public/assets/characters/procyon-hydrochoerus/`) |
+| 18 | Mapache + Oso | **`Ursus-Procyon`** | Caravanero Guardián / Mercader Robusto | **HD-2D listo** (`public/assets/characters/ursus-procyon/`) |
+| 19 | Mapache + Tejón | **`Meles-Procyon`** | Prospector / Buscador de Tesoros y Minerales | **HD-2D listo** (`public/assets/characters/meles-procyon/`) |
+| 20 | Mapache + Castor | **`Castor-Procyon`** | Maestro Inventor / Constructor Comerciante | **HD-2D listo** (`public/assets/characters/castor-procyon/`) |
+| 21 | Mapache + Ciervo | **`Cervus-Procyon`** | Herbolario / Botánico Arcano | **HD-2D listo** (`public/assets/characters/cervus-procyon/`) |
 
 ### Grupo D — Cruces Restantes (Búho, Carpincho, Oso, Tejón, Castor, Ciervo) · 0/15 (Pendientes de arte)
 
@@ -144,7 +144,7 @@ Nombres propuestos siguiendo la **regla de orden flexible / eufonía** (pueden a
 | 35 | Tejón + Ciervo | **`Meles-Cervus`** | Explorador Rúnico de Ruinas | Pendiente |
 | 36 | Castor + Ciervo | **`Castor-Cervus`** | Artífice Silvestre / Maquinaria Mágica | Pendiente |
 
-> **También pendientes de arte:** las **9 especies puras** (`Vulpes`, `Felis`, `Procyon`, `Bubo`, `Hydrochoerus`, `Ursus`, `Meles`, `Castor`, `Cervus`) en formato bípedo **Soft Pixel Art**.
+> **Especies puras de referencia (`9/9` HD-2D Soft Pixel Art listos, ocultas `playable: false` por defecto):** `Vulpes`, `Felis`, `Procyon`, `Bubo`, `Hydrochoerus`, `Ursus`, `Meles`, `Castor`, `Cervus` (`public/assets/characters/<especie>/`). Sirven como ancla visual y anatómica para el resto de la matriz.
 
 ---
 

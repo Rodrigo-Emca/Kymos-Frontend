@@ -182,3 +182,42 @@ export function createDraftSpeciesEntryFromPair(
     },
   };
 }
+
+export type DevCatalogKindFilter = 'all' | 'playable' | 'hidden' | 'hybrids' | 'pure';
+
+export interface DevCatalogFilterState {
+  readonly searchQuery: string;
+  readonly kind: DevCatalogKindFilter;
+  readonly parentSpecies: BaseSpeciesLatin | 'all';
+}
+
+/**
+ * Filtra el catálogo del Editor Dev por búsqueda libre, tipo/visibilidad y especie base.
+ */
+export function filterDevCharacterCatalog(
+  catalog: readonly CharacterSpeciesDefinition[],
+  filter: DevCatalogFilterState
+): CharacterSpeciesDefinition[] {
+  const query = filter.searchQuery.trim().toLowerCase();
+
+  return catalog.filter((entry) => {
+    if (filter.kind === 'playable' && !entry.playable) return false;
+    if (filter.kind === 'hidden' && entry.playable) return false;
+    if (filter.kind === 'hybrids' && entry.parentSpecies.length !== 2) return false;
+    if (filter.kind === 'pure' && entry.parentSpecies.length !== 1) return false;
+
+    if (
+      filter.parentSpecies !== 'all' &&
+      !entry.parentSpecies.includes(filter.parentSpecies)
+    ) {
+      return false;
+    }
+
+    if (query) {
+      const haystack = `${entry.latinName} ${entry.commonName} ${entry.archetype}`.toLowerCase();
+      if (!haystack.includes(query)) return false;
+    }
+
+    return true;
+  });
+}

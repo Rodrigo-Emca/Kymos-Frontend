@@ -6,6 +6,7 @@ import {
   MATRIX_BASE_SPECIES_ORDER,
   buildSpeciesMatrix,
   createDraftSpeciesEntryFromPair,
+  filterDevCharacterCatalog,
   findCatalogEntryForPair,
 } from '../src/ui/dev-editor/dev-species-matrix';
 import {
@@ -84,12 +85,16 @@ describe('characters core — catálogo latino y 8 stats base', () => {
     }
   });
 
-  it('expone los 3 personajes piloto jugables con assets PNG reales en public/', () => {
+  it('expone los personajes híbridos jugables (pilotos + Grupo C Procyon) con assets PNG reales en public/', () => {
     const playable = getPlayableCharacters();
     expect(playable.map((c) => c.id)).toEqual([
       'vulpes-cervus',
       'procyon-bubo',
       'procyon-hydrochoerus',
+      'ursus-procyon',
+      'meles-procyon',
+      'castor-procyon',
+      'cervus-procyon',
     ]);
 
     for (const character of playable) {
@@ -336,6 +341,37 @@ describe('characters core — generador aleatorio y almacenamiento de perfil', (
     expect(draft.latinName).toBe('Felis-Ursus');
     expect(draft.playable).toBe(false);
     expect(validateCharacterSpeciesEntry(draft).valid).toBe(true);
+
+    // Filtros del catálogo del Editor Dev (visibilidad, puros/híbridos, especie padre y búsqueda)
+    const catalog = getCharacterCatalog();
+    expect(
+      filterDevCharacterCatalog(catalog, {
+        searchQuery: '',
+        kind: 'pure',
+        parentSpecies: 'all',
+      })
+    ).toHaveLength(9);
+    expect(
+      filterDevCharacterCatalog(catalog, {
+        searchQuery: '',
+        kind: 'playable',
+        parentSpecies: 'all',
+      })
+    ).toHaveLength(7);
+    expect(
+      filterDevCharacterCatalog(catalog, {
+        searchQuery: '',
+        kind: 'hybrids',
+        parentSpecies: 'Procyon',
+      })
+    ).toHaveLength(6);
+    expect(
+      filterDevCharacterCatalog(catalog, {
+        searchQuery: 'prospector',
+        kind: 'all',
+        parentSpecies: 'all',
+      }).map((c) => c.id)
+    ).toEqual(['meles-procyon']);
   });
 
   it('equipa/desequipa ítems desde la Bolsa, respeta el tope +5 extra y actualiza bonus de actividades (T-031)', () => {

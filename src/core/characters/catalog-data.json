@@ -125,6 +125,170 @@
     }
   },
   {
+    "id": "ursus-procyon",
+    "latinName": "Ursus-Procyon",
+    "commonName": "Oso-Mapache",
+    "parentSpecies": ["Ursus", "Procyon"],
+    "archetype": "Caravanero Guardián · Mercader Robusto",
+    "description": "De complexión ancha, temple protector y manos incansables. Carga suministros con facilidad, defiende la caravana y cierra tratos con serenidad.",
+    "playable": true,
+    "spriteSheetUrl": "./assets/characters/ursus-procyon/spritesheet.png",
+    "portraitUrl": "./assets/characters/ursus-procyon/portrait.png",
+    "accentColor": "#8c7563",
+    "baseStats": {
+      "fuerza": 5,
+      "agilidad": 2,
+      "inteligencia": 2,
+      "resistencia": 5,
+      "destreza": 3,
+      "carisma": 3,
+      "suerte": 2,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 81,
+        "eyeRightX": 108,
+        "eyeY": 69,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 94,
+        "mouthY": 88
+      },
+      "side": {
+        "eyeX": 116,
+        "eyeY": 65,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 132,
+        "mouthY": 83
+      }
+    }
+  },
+  {
+    "id": "meles-procyon",
+    "latinName": "Meles-Procyon",
+    "commonName": "Tejón-Mapache",
+    "parentSpecies": ["Meles", "Procyon"],
+    "archetype": "Prospector · Buscador de Tesoros y Minerales",
+    "description": "Tenaz, minucioso y amante de las galerías profundas. Combina el aguante del tejón con el ingenio manual del mapache para extraer vetas y reliquias.",
+    "playable": true,
+    "spriteSheetUrl": "./assets/characters/meles-procyon/spritesheet.png",
+    "portraitUrl": "./assets/characters/meles-procyon/portrait.png",
+    "accentColor": "#5c5452",
+    "baseStats": {
+      "fuerza": 4,
+      "agilidad": 2,
+      "inteligencia": 2,
+      "resistencia": 4,
+      "destreza": 5,
+      "carisma": 2,
+      "suerte": 3,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 78,
+        "eyeRightX": 109,
+        "eyeY": 69,
+        "eyeWidth": 10,
+        "eyeHeight": 11,
+        "mouthX": 93,
+        "mouthY": 87
+      },
+      "side": {
+        "eyeX": 124,
+        "eyeY": 65,
+        "eyeWidth": 10,
+        "eyeHeight": 10,
+        "mouthX": 133,
+        "mouthY": 81
+      }
+    }
+  },
+  {
+    "id": "castor-procyon",
+    "latinName": "Castor-Procyon",
+    "commonName": "Castor-Mapache",
+    "parentSpecies": ["Castor", "Procyon"],
+    "archetype": "Maestro Inventor · Constructor Comerciante",
+    "description": "Ingenioso, práctico y siempre listo para construir o reparar. Reúne la destreza carpintera del castor con el talento comercial del mapache.",
+    "playable": true,
+    "spriteSheetUrl": "./assets/characters/castor-procyon/spritesheet.png",
+    "portraitUrl": "./assets/characters/castor-procyon/portrait.png",
+    "accentColor": "#8e6e58",
+    "baseStats": {
+      "fuerza": 3,
+      "agilidad": 2,
+      "inteligencia": 3,
+      "resistencia": 3,
+      "destreza": 5,
+      "carisma": 4,
+      "suerte": 2,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 82,
+        "eyeRightX": 109,
+        "eyeY": 73,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 95,
+        "mouthY": 92
+      },
+      "side": {
+        "eyeX": 116,
+        "eyeY": 68,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 132,
+        "mouthY": 87
+      }
+    }
+  },
+  {
+    "id": "cervus-procyon",
+    "latinName": "Cervus-Procyon",
+    "commonName": "Ciervo-Mapache",
+    "parentSpecies": ["Cervus", "Procyon"],
+    "archetype": "Herbolario · Botánico Arcano",
+    "description": "Ligero, curioso y en armonía con el bosque. Sus astas perciben brotes raros mientras sus manos hábiles preparan infusiones y remedios.",
+    "playable": true,
+    "spriteSheetUrl": "./assets/characters/cervus-procyon/spritesheet.png",
+    "portraitUrl": "./assets/characters/cervus-procyon/portrait.png",
+    "accentColor": "#997c65",
+    "baseStats": {
+      "fuerza": 2,
+      "agilidad": 4,
+      "inteligencia": 4,
+      "resistencia": 2,
+      "destreza": 4,
+      "carisma": 3,
+      "suerte": 3,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 83,
+        "eyeRightX": 108,
+        "eyeY": 74,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 95,
+        "mouthY": 91
+      },
+      "side": {
+        "eyeX": 123,
+        "eyeY": 66,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 133,
+        "mouthY": 82
+      }
+    }
+  },
+  {
     "id": "vulpes",
     "latinName": "Vulpes",
     "commonName": "Zorro",
