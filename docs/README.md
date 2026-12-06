@@ -1,0 +1,23 @@
+# Documentación — Kymos Frontend
+
+Índice maestro de guías técnicas, tableros de seguimiento e historial de hitos de **Kymos-Frontend**.
+
+## Punto de Reanudación
+* [ESTADO-ACTUAL.md](./ESTADO-ACTUAL.md) — **¿Dónde nos quedamos?** Estado exacto de la rama activa, commits recientes y próximos pasos al retomar.
+
+## Arquitectura y Guías Técnicas
+* [arquitectura-modular.md](./arquitectura-modular.md) — Mapa de carpetas, reglas de modularidad, límites de tamaño y dependencias permitidas.
+* [direccion-de-arte-y-escenarios.md](./direccion-de-arte-y-escenarios.md) — Estilo visual oficial (**Soft Pixel Art / HD-2D**), cámara isométrica 3/4, diseño de la parcela inicial y galería de conceptos.
+* [guia-plataformas-web-mobile-pc.md](./guia-plataformas-web-mobile-pc.md) — Compilación y distribución para **Navegador Web**, **Mobile** y **PC (Portable + Instalador NSIS)**.
+
+## Tableros Vivos de Seguimiento
+* [tareas-pendientes.md](./tareas-pendientes.md) — Tareas planificadas, en progreso y completadas (`T-001`, `T-002`...).
+* [bugs-y-errores.md](./bugs-y-errores.md) — Registro de errores/bugs detectados, causa raíz y corrección (`B-001`, `B-002`...).
+* [mejoras-e-issues.md](./mejoras-e-issues.md) — Recomendaciones de mejoras futuras y deuda técnica (`01`, `02`...).
+
+## Historial Incremental de Hitos
+* [00 - Inicio del proyecto Frontend y migración de base multiplataforma.md](./00%20-%20Inicio%20del%20proyecto%20Frontend%20y%20migraci%C3%B3n%20de%20base%20multiplataforma.md)
+* [01 - Limpieza del prototipo base y pantalla inicial de Kymos.md](./01%20-%20Limpieza%20del%20prototipo%20base%20y%20pantalla%20inicial%20de%20Kymos.md)
+* [02 - Arquitectura modular y sistema de seguimiento de Frontend.md](./02%20-%20Arquitectura%20modular%20y%20sistema%20de%20seguimiento%20de%20Frontend.md)
+* [03 - Exploración visual, galería de conceptos y dirección de arte HD-2D.md](./03%20-%20Exploraci%C3%B3n%20visual%2C%20galer%C3%ADa%20de%20conceptos%20y%20direcci%C3%B3n%20de%20arte%20HD-2D.md)
+* [04 - Biblioteca de recursos, visor HD-2D 3D y editor de mapas.md](./04%20-%20Biblioteca%20de%20recursos%2C%20visor%20HD-2D%203D%20y%20editor%20de%20mapas.md)

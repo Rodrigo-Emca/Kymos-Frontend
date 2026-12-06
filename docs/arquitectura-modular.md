@@ -1,0 +1,103 @@
+# Arquitectura Modular — Kymos Frontend
+
+Esta guía define cómo organizamos el código de **Kymos-Frontend** para que el proyecto pueda crecer sin convertirse en archivos gigantes difíciles de mantener.
+
+## Principios Fundamentales
+
+1. **Una sola responsabilidad por archivo:** cada archivo resuelve un único problema concreto (ej. solo cielo, solo cabaña, solo menú, solo estado de granja).
+2. **Archivos pequeños y quirúrgicos:** apuntar a **~50–220 líneas por módulo**. Si un archivo supera **~250–300 líneas** o mezcla lógica pura con dibujo/DOM, se divide en submódulos dentro de su carpeta.
+3. **Lógica de juego desacoplada del navegador (`core/`):** las reglas de negocio (granja, inventario, combate, misiones, economía) **no importan `window`, `document`, Canvas ni Three.js**. Así se prueban rápido con Vitest y se sincronizan limpio con `Kymos-Backend`.
+4. **Flujo de dependencias unidireccional (sin ciclos):**
+   ```text
+   main.ts ─▶ ui/ & scenes/ ─▶ platform/ & core/ ─▶ config/
+   ```
+   * `config/` y `core/` nunca importan de `scenes/` ni `ui/`.
+
+---
+
+## Mapa de Carpetas (`src/`)
+
+```text
+src/
+├── main.ts                          # Enrutador liviano de vistas (Title Screen <-> Modo Desarrollador lazy)
+├── config/
+│   └── theme.ts                     # Paleta oficial ("Valle al Atardecer") y constantes globales
+├── assets/
+│   └── library/                     # Catálogo tipado de la Biblioteca de Recursos (31 assets en 6 temáticas)
+│       ├── types.ts                 # AssetDefinition, RenderStyle3D, TileFootprint, modelUrl
+│       ├── categories.ts            # Las 6 temáticas oficiales de recursos
+│       ├── catalog.ts               # Inventario completo y utilidades de búsqueda/filtro
+│       ├── sprite-loader.ts         # Precarga y caché de imágenes PNG
+│       └── index.ts
+├── core/                            # Lógica pura del juego (100 % testeable sin navegador)
+│   ├── types.ts                     # Tipos compartidos (Vector2, StorageLike, AudioSettings...)
+│   ├── services/
+│   │   └── audio-settings.ts        # Preferencias de audio persistentes
+│   ├── map-editor/                  # Motor puro de mapas por tiles (kymos-map-v1)
+│   │   ├── types.ts                 # MapDocument, DiagonalTileOverlay, ObjectRotation (0°..315°)
+│   │   ├── map-factory.ts           # Creación, validación de límites y clonado profundo
+│   │   ├── map-operations.ts        # Pintado cuadrado/brocha/triángulo, flood fill y objetos
+│   │   ├── history-stack.ts         # Pila genérica Undo / Redo acotada
+│   │   ├── map-serializer.ts        # Serialización y validación estricta JSON
+│   │   ├── map-storage.ts           # Servicio puro multimapa sobre StorageLike y nombres .json
+│   │   ├── demo-map.ts              # Generador de la Parcela Inicial 80×80
+│   │   └── index.ts
+│   └── (futuro: world/, farm/, inventory/, quests/, combat/, save/)
+├── platform/                        # Adaptadores de navegador, móvil y Electron (PC)
+│   ├── fullscreen.ts                # Fullscreen API y detección de orientación móvil
+│   └── touch-joystick.ts            # Joystick virtual analógico 360°
+├── scenes/                          # Escenas visuales (divididas por capas independientes)
+│   ├── title/                       # Escena animada 2D de la pantalla inicial
+│   │   ├── index.ts                 # Orquestador del loop requestAnimationFrame
+│   │   ├── constants.ts             # Dimensiones y helpers geométricos
+│   │   ├── particles.ts             # Generadores de nubes, estrellas, aves, humo y luciérnagas
+│   │   ├── sky-layer.ts             # Cielo, sol, estrellas, nubes y aves
+│   │   ├── landscape-layer.ts       # Montañas, bruma, colinas, arroyo, sendero y árboles
+│   │   ├── props-layer.ts           # Arco de piedra rúnico y parcela de huerta
+│   │   ├── cottage-layer.ts         # Cabaña 3/4, ventanas iluminadas y farol
+│   │   └── foreground-layer.ts      # Humo, pasto, flores, luciérnagas y grano sutil
+│   ├── editor/                      # Visor HD-2D Isométrico en Three.js (Modo Desarrollador)
+│   │   ├── camera-math.ts           # Matemática pura de cámara fija + Q/E + hit de triángulos
+│   │   ├── camera.ts                # Controlador OrthographicCamera (WASD, Q/E, arrastre, zoom)
+│   │   ├── texture-cache.ts         # Caché de sprites y síntesis seamless 256×256 para terrenos
+│   │   ├── pixel-textures.ts        # Materiales Soft Pixel Art para modelos 3D
+│   │   ├── triangle-geometry.ts     # Geometría de medios tiles triangulares (nw/ne/sw/se)
+│   │   ├── terrain-mesh.ts          # Malla continua de terrenos, desnivel de agua y grillas G/T
+│   │   ├── cabin-model.ts           # Cabañas rurales 3D (Modelos A y B)
+│   │   ├── plant-models.ts          # Arbustos, juncos, flores, brotes y nenúfares 3D
+│   │   ├── structure-models.ts      # Muelles, puente, cercas, cajones, rocas, troncos y estacas 3D
+│   │   ├── props-layer.ts           # Render híbrido (3D + árboles 2D) y vista previa fantasma
+│   │   ├── editor-viewport.ts       # Orquestador WebGLRenderer, sombras suaves e interacción
+│   │   └── index.ts
+│   └── (futuro: world/ reutilizando MapDocument y capas HD-2D)
+├── ui/                              # Controladores de interfaz HTML/CSS superpuesta
+│   ├── title-menu/
+│   │   └── title-menu.controller.ts # Navegación del menú inicial, teclado y avisos
+│   ├── dev-editor/                  # Interfaz del Modo Desarrollador (SOLO DEV · excluido de Producción)
+│   │   ├── dev-launcher.ts          # Selector previo de mapa al pulsar Desarrollador desde el Menú
+│   │   ├── dev-map-repository.ts    # Repositorio dev sincronizado con public/maps/*.json (/__dev/maps)
+│   │   ├── editor-state.ts          # Estado puro: Seleccionar/Mover grupal, Pintar/Rect/Relleno, Undo/Redo
+│   │   ├── library-panel.ts         # Panel lateral colapsable de la Biblioteca por temáticas
+│   │   ├── maps-modal.ts            # Gestor multimapa (abrir, renombrar, duplicar, exportar/importar .json)
+│   │   ├── new-map-modal.ts         # Asistente modal "Nuevo Mapa"
+│   │   ├── confirm-modal.ts         # Modal compacto de confirmación al borrar objetos/mapas
+│   │   └── dev-editor.view.ts       # Orquestador del HUD flexible, atajos y visor Three.js
+│   └── (futuro: storage-panel.ts, hud/, quest-book/, dialog/, auth/, settings/)
+└── styles/                          # Hojas de estilo separadas por responsabilidad
+    ├── tokens.css                   # Variables CSS de paleta y tipografías
+    ├── base.css                     # Reset global y utilidades comunes
+    ├── title-screen.css             # Estilos exclusivos de la pantalla de título
+    └── dev-editor.css               # Estilos del Modo Desarrollador, Biblioteca y modales
+```
+
+---
+
+## Receta rápida: ¿Dónde pongo cada archivo nuevo?
+
+| Si necesito agregar... | Va en... | Regla clave |
+| :--- | :--- | :--- |
+| Reglas de cultivo, inventario, misiones o combate | `src/core/<sistema>/` | Código TS puro + test en `tests/` sin DOM. |
+| Cliente HTTP / Auth hacia `Kymos-Backend` o Supabase | `src/core/services/` o `src/services/` | Sin lógica visual; fácil de mockear en tests. |
+| Nueva capa visual 2D o 3D (Three.js) | `src/scenes/<escena>/<capa>.ts` | Solo renderizado; lee estado desde `core/`. |
+| Nueva pantalla o modal (Libro de Tareas, Ajustes, Login) | `src/ui/<componente>/` + `src/styles/<componente>.css` | Controlador pequeño separado del CSS. |
+| Ajuste de móvil, controles táctiles o Electron | `src/platform/` | Encapsula APIs del navegador/SO. |

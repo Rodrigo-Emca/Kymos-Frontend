@@ -15,6 +15,10 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 07 | Guardado de partida y opción "Volver al menú" desde pausa | Mejora | No realizada |
 | 08 | Evolucionar el cliente hacia el corte vertical (*Vertical Slice*) de Kymos | Mejora | No realizada |
 | 09 | Pulir arte del fondo de la pantalla inicial (ilustración dedicada o parallax con capas) | Mejora | No realizada |
+| 10 | Pantallas de carga y transiciones de zona en vista diorama 2.5D con horizonte | Mejora | No realizada |
+| 11 | Reemplazar los 7 sprites pequeños "Base v1" restantes por láminas HD-2D dedicadas | Mejora | No realizada |
+| 12 | Aislar el Editor de Desarrollador fuera de Producción y reutilizar piezas en el Modo Granja del jugador | Arquitectura / Mejora | Parcial (Aislamiento en Producción completado el 05/12/2026 · Modo Granja pendiente) |
+| 13 | Capas de diagnóstico en el Editor de Desarrollador (caminabilidad `walkable` y puntos de aparición) | Mejora | No realizada |
 
 ---
 
@@ -168,3 +172,72 @@ Mantener los efectos dinámicos en Canvas (luciérnagas, humo de chimenea, nubes
 
 #### 3. Test / Criterio de verificación
 Comprobar carga sin errores en Web, Mobile y PC (Electron) manteniendo 60 FPS fluidos y nitidez en pantallas HiDPI.
+
+---
+
+### 10 - Pantallas de carga y transiciones de zona en vista diorama 2.5D con horizonte
+
+- **Tipo:** Mejora
+- **Prioridad:** Baja
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Durante la exploración visual de la rama `#003`, se eligió la vista isométrica 3/4 en Soft Pixel Art / HD-2D para la jugabilidad principal, mientras que las vistas diorama 2.5D con horizonte abierto (`public/concepts/escenarios/05-soft-pixel-hd2d-diorama-25d.jpg`) destacaron por su valor atmosférico y narrativo.
+
+#### 2. Solución / Desarrollo propuesto
+Reutilizar ilustraciones en estilo **Soft Pixel Art / HD-2D con perspectiva diorama 2.5D y horizonte** como fondos para **pantallas de carga**, transiciones entre regiones/biomas o aperturas de capítulos/estaciones, acompañadas de textos breves o consejos literarios.
+
+#### 3. Test / Criterio de verificación
+Mostrar la transición 2.5D al cargar una partida o cambiar de escenario sin saltos visuales ni demoras perceptibles en Web, Mobile y PC.
+
+---
+
+### 11 - Reemplazar los 7 sprites pequeños "Base v1" restantes por láminas HD-2D dedicadas
+
+- **Tipo:** Mejora
+- **Prioridad:** Media
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+En la Fase 2 (`T-009`), 24 de los 31 recursos iniciales ya cuentan con arte Soft Pixel Art HD-2D definitivo (los 8 terrenos, 4 árboles, 3 arbustos, 4 props de piedras/madera, 2 muelles, puente de madera y 2 modelos de cabaña en mal estado). Quedan 7 piezas menores con sprites limpios **Base v1** (`plant-reeds`, `plant-lilypad`, `plant-wildflowers`, `struct-fence-wood`, `struct-fence-broken`, `struct-plot-stake` y `farm-sprouts`).
+
+#### 2. Solución / Desarrollo propuesto
+Al renovarse la cuota de generación de imágenes, generar las 3 láminas restantes sobre fondo `#FF00FF`, recortarlas con `SpriteSlicer` y reemplazar los archivos `.png` en las mismas rutas de `public/assets/library/` sin modificar ningún código del editor ni del catálogo.
+
+#### 3. Test / Criterio de verificación
+Ejecutar `npm test` (`tests/asset-library.test.ts`) e inspeccionar visualmente los 30 recursos en `http://localhost:5173/concepts/library.html`.
+
+---
+
+### 12 - Aislar el Editor de Desarrollador fuera de Producción y reutilizar piezas en el Modo Granja del jugador
+
+- **Tipo:** Arquitectura / Mejora
+- **Prioridad:** Alta *(exclusión en Producción completada; reutilización en Modo Granja para etapa jugable)*
+- **Estado:** Parcial — Parte 1 (**Aislamiento en Producción**, `T-014`) realizada el 05/12/2026 en `04 - Biblioteca de recursos, visor HD-2D 3D y editor de mapas.md`; Parte 2 (reutilización controlada en el Modo Edición de Granja del jugador) pendiente para cuando exista el mundo jugable.
+
+#### 1. Problema / Mejora que dispara este desarrollo
+El **Editor de Mapas de Desarrollador** (`src/ui/dev-editor/`, ruta `/#dev` y botón `🛠 Desarrollador`) es una herramienta interna de creación de mundos y **no debe pasar a Producción** ni quedar expuesta al jugador final. El jugador sí contará en el futuro con una modalidad de juego para editar/decorar su granja, pero bajo reglas y límites propios de partida (sin pintado libre de biomas, sin creación arbitraria de mapas ni herramientas de desarrollador).
+
+#### 2. Solución / Desarrollo propuesto
+1. **Exclusión en Producción (`T-014`):** proteger la ruta `/#dev`, la importación diferida de `DevEditorView` y el botón `🛠 Desarrollador` con `import.meta.env.DEV` (o variable `VITE_ENABLE_DEV_EDITOR=true` solo en entornos locales), de modo que el build de Producción (`dist/`, `PC-PORTABLE` y `PC-INSTALADOR`) excluya completamente el editor mediante *tree-shaking*.
+2. **Reutilización selectiva futura (Modo Edición de Granja del jugador):** cuando se desarrolle la modalidad jugable de edición de parcela, reutilizar únicamente los módulos compartibles (`src/core/map-editor/` formato `kymos-map-v1`, `src/assets/library/`, visor HD-2D y UX puntuales como colocación controlada, traslado estilo garra mecánica de cercas/parcelas y contorno real en hover) dentro de una UI propia de juego con inventario, costos y restricciones de zona.
+
+#### 3. Test / Criterio de verificación
+Confirmar en `npm run build` (producción) que no aparece el botón `🛠 Desarrollador`, que abrir `/#dev` redirige al menú principal y que `dist/assets/` no contiene el chunk `dev-editor.view`.
+
+---
+
+### 13 - Capas de diagnóstico en el Editor de Desarrollador (caminabilidad `walkable` y puntos de aparición)
+
+- **Tipo:** Mejora
+- **Prioridad:** Baja *(solo herramienta interna de desarrollo)*
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Al diseñar mapas definitivos jugables para el *Vertical Slice*, resulta muy útil comprobar de un vistazo qué celdas bloquean el paso del personaje (agua, árboles, cercas, rocas) y dónde aparecerán el jugador o los NPCs.
+
+#### 2. Solución / Desarrollo propuesto
+Añadir un botón opcional en el dock de vista del Editor de Desarrollador (solo dev) que superponga un mapa de calor verde/rojo basado en la propiedad `walkable` del catálogo y permita marcar puntos nombrados (`spawn`, NPCs, portales de zona) en el JSON `kymos-map-v1`.
+
+#### 3. Test / Criterio de verificación
+Activar la capa en un mapa `80×80` y verificar que coincide con las colisiones de movimiento del personaje al cargar el escenario en el juego.

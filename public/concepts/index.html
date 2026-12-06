@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kymos · Galería de Conceptos de Escenarios</title>
+    <link rel="stylesheet" href="./gallery.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="brand-eyebrow">Kymos · Rama #003 · Exploración Visual</p>
+        <h1>Galería de Conceptos · Parcela Inicial</h1>
+        <p class="subtitle">
+          Comparativa de estilos y perspectivas para el punto de partida: cabaña en mal estado por
+          reconstruir, huerta inicial, espacio libre para talleres/almacenes, acceso para carreta o
+          muelle fluvial y estanque de pesca.
+        </p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <a class="back-link" href="./library.html">Abrir Biblioteca de Recursos (31)</a>
+        <a class="back-link" href="/">← Volver al Menú de Kymos</a>
+      </div>
+    </header>
+
+    <nav class="toolbar" aria-label="Filtrar por perspectiva">
+      <button type="button" class="filter-btn is-active" data-filter="all">
+        Todos los conceptos (6)
+      </button>
+      <button type="button" class="filter-btn" data-filter="isometrica">
+        Vista Isométrica 3/4 (4 estilos)
+      </button>
+      <button type="button" class="filter-btn" data-filter="diorama25d">
+        Vista Diorama 2.5D con horizonte (2)
+      </button>
+    </nav>
+
+    <main id="gallery-grid" class="gallery-grid"></main>
+
+    <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true">
+      <div class="lightbox-inner">
+        <div class="lightbox-top">
+          <h2 id="lightbox-title" class="lightbox-title"></h2>
+          <div class="lightbox-actions">
+            <button type="button" id="lightbox-prev" class="lightbox-btn">← Anterior</button>
+            <button type="button" id="lightbox-next" class="lightbox-btn">Siguiente →</button>
+            <button type="button" id="lightbox-close" class="lightbox-btn">Cerrar (Esc)</button>
+          </div>
+        </div>
+        <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+      </div>
+    </div>
+
+    <script type="module" src="./gallery.js"></script>
+  </body>
+</html>

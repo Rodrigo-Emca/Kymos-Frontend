@@ -17,7 +17,7 @@
     />
   </head>
   <body>
-    <main class="title-screen" aria-label="Pantalla inicial de Kymos">
+    <main id="title-screen" class="title-screen" aria-label="Pantalla inicial de Kymos">
       <!-- Escena viva en estilo soft-pixel artesanal (atardecer en el valle) -->
       <canvas
         id="title-scene-canvas"
@@ -31,16 +31,28 @@
       <!-- Barra superior discreta -->
       <header class="top-bar">
         <span class="version-pill">Kymos · v0.1.0</span>
-        <button
-          id="btn-fullscreen"
-          type="button"
-          class="top-pill-btn"
-          title="Alternar pantalla completa (F)"
-          aria-label="Alternar pantalla completa"
-        >
-          <span aria-hidden="true">⛶</span>
-          <span class="top-pill-label">Pantalla completa</span>
-        </button>
+        <div class="top-bar-actions">
+          <button
+            id="btn-dev-mode"
+            type="button"
+            class="top-pill-btn top-pill-dev hidden"
+            title="Abrir Modo Desarrollador · Editor de Mapas HD-2D"
+            aria-label="Abrir Modo Desarrollador"
+          >
+            <span aria-hidden="true">🛠</span>
+            <span class="top-pill-label">Desarrollador</span>
+          </button>
+          <button
+            id="btn-fullscreen"
+            type="button"
+            class="top-pill-btn"
+            title="Alternar pantalla completa (F)"
+            aria-label="Alternar pantalla completa"
+          >
+            <span aria-hidden="true">⛶</span>
+            <span class="top-pill-label">Pantalla completa</span>
+          </button>
+        </div>
       </header>
 
       <!-- Centro: título y menú de acceso -->
@@ -127,6 +139,12 @@
         <span>Usa el mouse, toque o <kbd>↑</kbd><kbd>↓</kbd> para recorrer el menú · <kbd>F</kbd> pantalla completa</span>
       </footer>
     </main>
+
+    <section
+      id="dev-editor-root"
+      class="dev-editor-root hidden"
+      aria-label="Modo Desarrollador · Editor de Mapas de Kymos"
+    ></section>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,12 +1,6 @@
-export interface StorageLike {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
+import type { AudioSettings, StorageLike } from '../types';
 
-export interface AudioSettings {
-  sfxVolume: number;
-  musicVolume: number;
-}
+export type { AudioSettings, StorageLike };
 
 const AUDIO_SETTINGS_STORAGE_KEY = 'kymos_audio_settings';
 
@@ -40,19 +34,13 @@ export class AudioSettingsStore {
   }
 
   public setSfxVolume(volume: number): Readonly<AudioSettings> {
-    this.settings = {
-      ...this.settings,
-      sfxVolume: clampVolume(volume),
-    };
+    this.settings = { ...this.settings, sfxVolume: clampVolume(volume) };
     this.save();
     return this.getSettings();
   }
 
   public setMusicVolume(volume: number): Readonly<AudioSettings> {
-    this.settings = {
-      ...this.settings,
-      musicVolume: clampVolume(volume),
-    };
+    this.settings = { ...this.settings, musicVolume: clampVolume(volume) };
     this.save();
     return this.getSettings();
   }
@@ -70,9 +58,7 @@ export class AudioSettingsStore {
 
     try {
       const raw = this.storage.getItem(AUDIO_SETTINGS_STORAGE_KEY);
-      if (!raw) {
-        return { ...DEFAULT_AUDIO_SETTINGS };
-      }
+      if (!raw) return { ...DEFAULT_AUDIO_SETTINGS };
 
       const parsed: unknown = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') {
@@ -97,9 +83,7 @@ export class AudioSettingsStore {
   }
 
   private save(): void {
-    if (!this.storage) {
-      return;
-    }
+    if (!this.storage) return;
     try {
       this.storage.setItem(AUDIO_SETTINGS_STORAGE_KEY, JSON.stringify(this.settings));
     } catch {

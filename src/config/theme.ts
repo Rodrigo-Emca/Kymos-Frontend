@@ -1,7 +1,6 @@
 /**
  * Paleta inicial de Kymos: "Valle al Atardecer" (Sunlit Twilight Valley).
- * Pensada para transmitir calma, calidez artesanal y narrativa literaria,
- * con estética soft-pixel (menos rígida/cuadrada que el pixel art clásico 8-bit).
+ * Pensada para transmitir calma, calidez artesanal y narrativa literaria.
  */
 export const KYMOS_PALETTE = {
   // Cielo y atmósfera (golden hour cálido)

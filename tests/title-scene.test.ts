@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { KYMOS_PALETTE } from '../src/theme';
-import { createFireflies, SCENE_HEIGHT, SCENE_WIDTH } from '../src/title-scene';
+import { KYMOS_PALETTE } from '../src/config/theme';
+import { createFireflies, SCENE_HEIGHT, SCENE_WIDTH } from '../src/scenes/title';
 
 describe('Pantalla inicial de Kymos (paleta y escena)', () => {
   it('define la paleta cálida completa en formato hexadecimal válido', () => {

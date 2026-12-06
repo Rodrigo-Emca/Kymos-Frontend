@@ -22,9 +22,10 @@ Cliente oficial de **Kymos** desarrollado con **Vite + TypeScript + HTML5 Canvas
 | `npm run build:pc:installer` | Genera el instalador clásico NSIS en `PC-INSTALADOR/Kymos Setup <version>.exe`. |
 | `npm run build:pc` | Compila y genera **ambas** distribuciones de PC (Portable + Instalador). |
 
-## Documentación y Versionado
+## Documentación y Seguimiento
 
+* **Índice general de documentación:** [docs/README.md](./docs/README.md)
+* **Arquitectura modular:** [docs/arquitectura-modular.md](./docs/arquitectura-modular.md)
 * **Guía multiplataforma (Web, Mobile y PC):** [docs/guia-plataformas-web-mobile-pc.md](./docs/guia-plataformas-web-mobile-pc.md)
-* **Historial incremental de desarrollos:** carpeta [docs/](./docs/)
-* **Backlog de mejoras e issues:** [docs/mejoras-e-issues.md](./docs/mejoras-e-issues.md)
+* **Tableros vivos:** [tareas-pendientes.md](./docs/tareas-pendientes.md) · [bugs-y-errores.md](./docs/bugs-y-errores.md) · [mejoras-e-issues.md](./docs/mejoras-e-issues.md)
 * **Control de versiones:** [CHANGELOG.md](./CHANGELOG.md) (fuente única de verdad: `"version"` en [package.json](./package.json))

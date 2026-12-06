@@ -1,7 +1,6 @@
-export interface Vector2 {
-  x: number;
-  y: number;
-}
+import type { Vector2 } from '../core/types';
+
+export type { Vector2 };
 
 export interface JoystickSample {
   vector: Vector2;
