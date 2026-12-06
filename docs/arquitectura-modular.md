@@ -43,6 +43,13 @@ src/
 │   │   ├── map-storage.ts           # Servicio puro multimapa sobre StorageLike y nombres .json
 │   │   ├── demo-map.ts              # Generador de la Parcela Inicial 80×80
 │   │   └── index.ts
+│   ├── characters/                  # Núcleo puro de personajes, especies latinas, stats y nombres (0 DOM)
+│   │   ├── types.ts                 # CharacterStats (8), CharacterGender, CharacterSpeciesDefinition, Profile
+│   │   ├── catalog.ts               # 9 especies base latinas, catálogo jugable con 25 pts fijos y factory
+│   │   ├── name-registry.ts         # Normalización, validación y unicidad case-insensitive (API-ready T-007)
+│   │   ├── name-generator.ts        # Generador aleatorio acogedor sin duplicados y respaldo silábico
+│   │   ├── profile-storage.ts       # Persistencia desacoplada del perfil activo sobre StorageLike
+│   │   └── index.ts
 │   ├── world/                       # Núcleo puro del mundo jugable (0 DOM / 0 Three.js)
 │   │   ├── map-loader.ts            # Cargador de mapas reales desde public/maps/ con fallback
 │   │   ├── collision.ts             # Transitabilidad, puentes sobre agua, costas diagonales y deslizamiento

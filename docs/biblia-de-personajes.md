@@ -231,6 +231,8 @@ El jugador puede pulsar **Iniciar nueva aventura**, elegir un **nombre único** 
    - Intercalar la pantalla `src/ui/character-creator/` al pulsar **Iniciar nueva aventura**: campo de nombre + botón **🎲 Aleatorio** + indicador de disponibilidad, selector de **género**, grilla de personajes disponibles con retrato + especie en latín + barras de los **8 stats base**, y botón **Comenzar aventura**.
 5. **Paso 5 — Integración Final en el Mundo, Pruebas y Cierre (`T-022`):**
    - Conectar el personaje creado con `WorldView` (mostrando su sprite direccional en el mapa y su identidad en HUD/menú de pausa), correr `npm test` + `npm run build` (verificando que `dist/` no incluya `concepts/`) y documentar el hito `#006`.
+6. **Paso Extra (Solo DEV) — Herramienta de Desarrollador: Inspector y Editor de Personajes y Stats (`T-023`):**
+   - Sumar dentro del menú `🛠 Desarrollador` (aislado estrictamente con `import.meta.env.DEV` para no pasar a Producción, igual que el Editor de Mapas) un acceso web dedicado para listar cada personaje, previsualizar sus sprites/retratos y **editar sus 8 stats base** y datos de balanceo con control de presupuesto y guardado en desarrollo.
 
 ---
 

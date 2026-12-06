@@ -24,10 +24,11 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-016 | Arte + Biblioteca · Investigar y expandir variedad de árboles, plantas y objetos varios en Soft Pixel Art | Media | Pendiente | Pendiente |
 | T-017 | Reglas de colocación de objetos por superficie (solo tierra, solo agua, orilla/puentes y semillas solo sobre Tierra Arada) | Alta | Pendiente | Pendiente |
 | T-018 | Animaciones ambientales en juego (viento en árboles/plantas, movimiento en agua/ríos y posibles zonas de efecto pintables) | Media *(debatible)* | Pendiente | Pendiente |
-| T-019 | Personajes · Catálogo tipado de especies latinas, 8 stats base, generador aleatorio y servicio de unicidad de nombre | Alta | `#006` | En curso (Paso 3) |
+| T-019 | Personajes · Catálogo tipado de especies latinas, 8 stats base, generador aleatorio y servicio de unicidad de nombre | Alta | `#006` | Completada (06/12/2026) |
 | T-020 | Arte Personajes · Pipeline Soft Pixel Art con túnica inicial básica común y spritesheet direccional HD-2D (frente/costado/espalda, caminar/correr) | Alta | `#006` | Completada (06/12/2026) |
-| T-021 | UI Creación de Personaje · Menú al iniciar nueva aventura (nombre único + aleatorio, género, selector de especie y panel de stats) | Alta | `#006` | Pendiente |
+| T-021 | UI Creación de Personaje · Menú al iniciar nueva aventura (nombre único + aleatorio, género, selector de especie y panel de stats) | Alta | `#006` | En curso (Paso 4) |
 | T-022 | Mundo HD-2D · Integrar personaje elegido en `WorldView` con render direccional sincronizado a la rotación `Q`/`E` | Alta | `#006` | Pendiente |
+| T-023 | Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes y sus 8 stats base | Media | `#006` | Pendiente (Paso extra) |
 
 ---
 
@@ -203,7 +204,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 ### T-019 - Personajes · Catálogo tipado de especies latinas, 8 stats base, generador aleatorio y unicidad de nombre
 - **Prioridad:** Alta
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** En curso (Paso 3)
+- **Estado:** Completada el 06/12/2026 — `src/core/characters/` implementado (catálogo latino con presupuesto fijo de 25 pts en 8 stats, generador aleatorio por género, `CharacterNameRegistry` case-insensitive API-ready y `CharacterProfileStore`) con 9 pruebas unitarias en `tests/characters-core.test.ts` (68/68 tests en verde).
 - **Descripción:** Crear `src/core/characters/` (lógica pura sin DOM) con: catálogo de especies puras e híbridas (`biblia-de-personajes.md`) usando nomenclatura latina y los 8 atributos definitivos (presupuesto fijo inmutable), generador de nombres aleatorios de fantasía acogedora y servicio de validación de unicidad de nombre (formato + consulta a API/Backend con respaldo local para modo offline/dev).
 - **Criterio de cierre:** Tests unitarios en Vitest validando presupuesto de stats, unicidad case-insensitive, normalización de nombres y generador aleatorio sin duplicados inmediatos.
 
@@ -221,7 +222,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 ### T-021 - UI Creación de Personaje · Menú en "Iniciar nueva aventura"
 - **Prioridad:** Alta
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** Pendiente
+- **Estado:** En curso (Paso 4)
 - **Descripción:** Intercalar una vista dedicada (`src/ui/character-creator/`) al pulsar **Iniciar nueva aventura** donde el jugador ingresa su **nombre único** (con validación en vivo y botón **🎲 Aleatorio**), elige su **género**, selecciona su **especie/híbrido** de entre las opciones disponibles visualizando su retrato, nombre en latín y los **8 stats base**, y confirma para entrar al mundo.
 - **Criterio de cierre:** Flujo completo navegable con ratón, teclado y táctil; impide avanzar si el nombre está vacío, inválido o repetido; suite de tests y `npm run build` en verde.
 
@@ -233,3 +234,12 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 - **Estado:** Pendiente
 - **Descripción:** Conectar el perfil del personaje creado (`nombre`, `género`, `especie`, `stats`) con `WorldView` y actualizar el render del personaje en `src/scenes/world/` para mostrar el spritesheet direccional Soft Pixel Art del personaje elegido, seleccionando dinámicamente frente/costado/espalda según el ángulo relativo entre `facingRad` y `cameraYawRad` (`Q`/`E`) y animando reposo, caminata y carrera (`Shift`).
 - **Criterio de cierre:** El jugador entra al mapa jugable con el personaje seleccionado, lo ve girar correctamente respecto a la cámara en 360°, caminar/correr con fluidez y mantiene colisiones, A\* y menú contextual intactos.
+
+---
+
+### T-023 - Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes y stats
+- **Prioridad:** Media *(Paso extra de la etapa `#006`)*
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Pendiente (Paso extra tras Paso 5)
+- **Descripción:** Ampliar el **Modo Desarrollador (`🛠 Desarrollador`)** — estrictamente aislado bajo `import.meta.env.DEV` para que nunca pase a Producción — con un módulo de **Personajes y Stats** paralelo al Editor de Mapas. Permitirá inspeccionar desde la web cada especie/personaje del catálogo (retrato, spritesheet direccional animado, especie en latín, arquetipo y descripción) y **editar sus 8 stats base** controlando el presupuesto de puntos (25 pts) y guardando/exportando los ajustes para iterar el balanceo rápidamente.
+- **Criterio de cierre:** Acceso directo desde el lanzador de `🛠 Desarrollador` para visualizar y editar los stats base de cada personaje con validación de presupuesto y persistencia en modo dev, manteniéndose 100 % excluido del bundle de Producción (`npm run build`).

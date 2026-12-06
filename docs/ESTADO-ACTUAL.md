@@ -11,23 +11,25 @@
 
 ## ¿Dónde nos quedamos?
 
-Completamos y aprobamos visualmente los **Pasos 1 y 2 de la rama `#006` (`006-feature-seleccion-y-creacion-de-personajes`)** en `Kymos-Frontend`:
+Completamos los **Pasos 1, 2 y 3 de la rama `#006` (`006-feature-seleccion-y-creacion-de-personajes`)** en `Kymos-Frontend`:
 
 - **Biblia de Personajes y limpieza de `public/`:**
   - Creada [`docs/biblia-de-personajes.md`](./biblia-de-personajes.md) con todas las reglas inamovibles (anatomía 100 % bípeda, catálogo cerrado Soft Pixel Art, túnica inicial común de lino con cinturón de cuerda, nomenclatura latina con orden flexible/eufónico para las 9 especies base y 36 híbridos, 8 stats definitivos y plan `#006`).
   - Movido `public/concepts/` (~12.8 MB de borradores de `escenarios/` y `personajes/`) a `Kymos/referencias/concepts/` fuera de Git y fuera de `dist/`.
 - **Set piloto de 3 personajes jugables Soft Pixel Art + Billboard HD-2D direccional (`T-020` completada):**
-  - Generados, limpiados y normalizados en escala (`576×576` spritesheet `3×3` + `256×256` portrait) los 3 personajes piloto con la misma túnica inicial de lino y eje vertical sin contoneo: **`Vulpes-Cervus`** (Zorro + Ciervo), **`Procyon-Bubo`** (Mapache + Búho) y **`Procyon-Hydrochoerus`** (Mapache + Carpincho) en `public/assets/characters/`.
-  - Implementado `src/core/world/player-sprite-direction.ts` (ángulo relativo con histéresis de `±6°` y ciclo de 4 fases) y actualizado `src/scenes/world/player-mesh.ts` + `world-viewport.ts`.
-- **Calidad verificada:** **`11` archivos / `59` tests en verde** (`npm test`), **`npm run build`** limpio sin `dist/concepts/` y aprobación visual de los 3 diseños por parte del usuario.
+  - Generados, limpiados y normalizados en escala (`576×576` spritesheet `3×3` + `256×256` portrait) los 3 personajes piloto con la misma túnica inicial de lino y eje vertical sin contoneo: **`Vulpes-Cervus`**, **`Procyon-Bubo`** y **`Procyon-Hydrochoerus`** en `public/assets/characters/`.
+  - Implementado `src/core/world/player-sprite-direction.ts` y actualizado `src/scenes/world/player-mesh.ts` + `world-viewport.ts`.
+- **Núcleo de Datos, Stats y Nombres (`T-019` completada):**
+  - Implementado `src/core/characters/` (`catalog.ts` con presupuesto fijo de 25 pts en 8 stats, `name-registry.ts` con unicidad case-insensitive API-ready para `Kymos-Backend` `T-007`, `name-generator.ts` y `profile-storage.ts`) + 9 tests unitarios en `tests/characters-core.test.ts`.
+- **Calidad verificada:** **`12` archivos / `68` tests en verde** (`npm test`) y **`npm run build`** limpio.
 
 ---
 
 ## Qué pasos siguen (Plan `#006`)
 
-1. **Paso 3 (`T-019` · En curso):** Crear `src/core/characters/` (catálogo tipado con nombres en latín y 8 stats base, generador de nombres aleatorios y servicio `CharacterNameRegistry` API-ready para la futura BBDD `Kymos-Backend` `T-007`).
-2. **Paso 4 (`T-021`):** Construir la pantalla de **Creación / Selección de Personaje** al pulsar **✦ Iniciar aventura** (nombre único + aleatorio, género, selector de especie y barras de los 8 stats).
-3. **Paso 5 (`T-022`):** Conectar el personaje creado con `WorldView` y cerrar la rama `#006`.
+1. **Paso 4 (`T-021` · En curso):** Construir la pantalla de **Creación / Selección de Personaje** al pulsar **✦ Iniciar aventura** (nombre único + aleatorio, género, selector de especie y barras de los 8 stats).
+2. **Paso 5 (`T-022`):** Conectar el personaje creado con `WorldView` (spritesheet elegido + nombre/especie en HUD y menú de pausa).
+3. **Paso Extra (Solo DEV · `T-023`):** Agregar en el **Modo Desarrollador (`🛠 Desarrollador`)** una herramienta web exclusiva de desarrollo (`import.meta.env.DEV`) para ver cada personaje, previsualizar sus sprites y **editar sus 8 stats base**.
 
 ---
 
