@@ -93,6 +93,9 @@ src/
 ├── ui/                              # Controladores de interfaz HTML/CSS superpuesta
 │   ├── title-menu/
 │   │   └── title-menu.controller.ts # Navegación del menú inicial, teclado y avisos
+│   ├── character-creator/           # Pantalla de Creación / Selección de Personaje (lazy)
+│   │   ├── character-creator.view.ts # Nombre único + Aleatorio, género, especies piloto y 8 stats
+│   │   └── sprite-preview.ts        # Visor Canvas 2D animado (Frente/Perfil/Espalda · Quieto/Caminar)
 │   ├── world/                       # HUD jugable, menú de pausa/cámara y menú contextual de objetos
 │   │   └── world.view.ts            # Orquestador HUD limpio (⛶ + ☰), pausa, cámara, mapas y joystick táctil
 │   ├── dev-editor/                  # Interfaz del Modo Desarrollador (SOLO DEV · excluido de Producción)
@@ -109,6 +112,7 @@ src/
     ├── tokens.css                   # Variables CSS de paleta y tipografías
     ├── base.css                     # Reset global y utilidades comunes
     ├── title-screen.css             # Estilos exclusivos de la pantalla de título
+    ├── character-creator.css        # Estilos de la pantalla de creación y selección de personaje
     ├── world-hud.css                # Estilos del HUD jugable, pausa, cámara y menú contextual
     └── dev-editor.css               # Estilos del Modo Desarrollador, Biblioteca y modales
 ```

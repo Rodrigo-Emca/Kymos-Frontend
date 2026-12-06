@@ -1,17 +1,20 @@
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/title-screen.css';
+import { CharacterProfileStore, type PlayerCharacterProfile } from './core/characters';
 import type { MapDocument } from './core/map-editor';
 import { KymosTitleScene } from './scenes/title';
+import type { CharacterCreatorView } from './ui/character-creator/character-creator.view';
 import type { DevEditorView } from './ui/dev-editor/dev-editor.view';
 import type { DevLauncherView } from './ui/dev-editor/dev-launcher';
 import { initTitleMenu } from './ui/title-menu/title-menu.controller';
 import type { WorldView } from './ui/world/world.view';
 
-type AppView = 'title' | 'world' | 'dev-launcher' | 'dev-editor';
+type AppView = 'title' | 'character-creator' | 'world' | 'dev-launcher' | 'dev-editor';
 
 function bootstrap(): void {
   const titleScreen = document.getElementById('title-screen');
+  const characterCreatorRoot = document.getElementById('character-creator-root');
   const worldRoot = document.getElementById('world-root');
   const devEditorRoot = document.getElementById('dev-editor-root');
   const devModeBtn = document.getElementById('btn-dev-mode');
@@ -19,11 +22,25 @@ function bootstrap(): void {
 
   const titleScene =
     titleCanvas instanceof HTMLCanvasElement ? new KymosTitleScene(titleCanvas) : null;
+  const profileStore = new CharacterProfileStore();
   let activeView: AppView = 'title';
 
+  let characterCreatorView: CharacterCreatorView | null = null;
   let worldView: WorldView | null = null;
+  let isLoadingCreator = false;
   let isLoadingWorld = false;
   let disposeDevViewsRef: () => void = () => {};
+
+  const disposeCharacterCreatorView = (): void => {
+    if (characterCreatorView) {
+      characterCreatorView.dispose();
+      characterCreatorView = null;
+    }
+    if (characterCreatorRoot) {
+      characterCreatorRoot.innerHTML = '';
+      characterCreatorRoot.classList.add('hidden');
+    }
+  };
 
   const disposeWorldView = (): void => {
     if (worldView) {
@@ -37,6 +54,7 @@ function bootstrap(): void {
   };
 
   const showTitleView = (): void => {
+    disposeCharacterCreatorView();
     disposeWorldView();
     disposeDevViewsRef();
     devEditorRoot?.classList.add('hidden');
@@ -49,21 +67,27 @@ function bootstrap(): void {
     }
   };
 
-  const showWorldView = async (): Promise<void> => {
+  const showWorldView = async (characterProfile?: PlayerCharacterProfile): Promise<void> => {
     if (!worldRoot || isLoadingWorld) return;
     isLoadingWorld = true;
+    disposeCharacterCreatorView();
     disposeDevViewsRef();
     disposeWorldView();
     titleScene?.stop();
     titleScreen?.classList.add('hidden');
     devEditorRoot?.classList.add('hidden');
     worldRoot.classList.remove('hidden');
-    worldRoot.innerHTML = `
-      <div class="world-loading-overlay">
-        <span>✦ Abriendo el Valle de Kymos...</span>
-        <span class="world-loading-sub">Preparando terreno, cabaña y caminos</span>
-      </div>
-    `;
+    const loadingOverlay = document.createElement('div');
+    loadingOverlay.className = 'world-loading-overlay';
+    const titleSpan = document.createElement('span');
+    titleSpan.textContent = '✦ Abriendo el Valle de Kymos...';
+    const subSpan = document.createElement('span');
+    subSpan.className = 'world-loading-sub';
+    subSpan.textContent = characterProfile
+      ? `${characterProfile.name} (${characterProfile.latinSpeciesName}) llega al valle`
+      : 'Preparando terreno, cabaña y caminos';
+    loadingOverlay.append(titleSpan, subSpan);
+    worldRoot.replaceChildren(loadingOverlay);
     activeView = 'world';
 
     try {
@@ -88,12 +112,53 @@ function bootstrap(): void {
     }
   };
 
+  const showCharacterCreatorView = async (): Promise<void> => {
+    if (!characterCreatorRoot || isLoadingCreator) return;
+    isLoadingCreator = true;
+    disposeDevViewsRef();
+    disposeWorldView();
+    disposeCharacterCreatorView();
+    titleScene?.stop();
+    titleScreen?.classList.add('hidden');
+    devEditorRoot?.classList.add('hidden');
+    characterCreatorRoot.classList.remove('hidden');
+    activeView = 'character-creator';
+
+    try {
+      await import('./styles/character-creator.css');
+      const { CharacterCreatorView: CharacterCreatorViewClass } = await import(
+        './ui/character-creator/character-creator.view'
+      );
+      if (activeView !== 'character-creator') return;
+
+      characterCreatorView = new CharacterCreatorViewClass({
+        root: characterCreatorRoot,
+        profileStore,
+        onBack: showTitleView,
+        onConfirm: (profile) => {
+          void showWorldView(profile);
+        },
+      });
+    } catch {
+      showTitleView();
+    } finally {
+      isLoadingCreator = false;
+    }
+  };
+
   initTitleMenu({
     isActive: () => activeView === 'title',
     onAction: (action) => {
       if (action === 'nueva-partida') {
-        void showWorldView();
+        void showCharacterCreatorView();
         return true;
+      }
+      if (action === 'continuar') {
+        const saved = profileStore.loadActiveProfile();
+        if (saved) {
+          void showWorldView(saved);
+          return true;
+        }
       }
       return false;
     },
@@ -124,6 +189,7 @@ function bootstrap(): void {
     ): Promise<void> => {
       if (!devEditorRoot || isLoadingDevModule) return;
       isLoadingDevModule = true;
+      disposeCharacterCreatorView();
       disposeWorldView();
       disposeDevViews();
       titleScene?.stop();
@@ -151,6 +217,7 @@ function bootstrap(): void {
     const showDevLauncherView = async (): Promise<void> => {
       if (!devEditorRoot || isLoadingDevModule) return;
       isLoadingDevModule = true;
+      disposeCharacterCreatorView();
       disposeWorldView();
       disposeDevViews();
       titleScene?.stop();

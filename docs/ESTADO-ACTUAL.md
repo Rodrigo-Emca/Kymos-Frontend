@@ -21,15 +21,16 @@ Completamos los **Pasos 1, 2 y 3 de la rama `#006` (`006-feature-seleccion-y-cre
   - Implementado `src/core/world/player-sprite-direction.ts` y actualizado `src/scenes/world/player-mesh.ts` + `world-viewport.ts`.
 - **Núcleo de Datos, Stats y Nombres (`T-019` completada):**
   - Implementado `src/core/characters/` (`catalog.ts` con presupuesto fijo de 25 pts en 8 stats, `name-registry.ts` con unicidad case-insensitive API-ready para `Kymos-Backend` `T-007`, `name-generator.ts` y `profile-storage.ts`) + 9 tests unitarios en `tests/characters-core.test.ts`.
-- **Calidad verificada:** **`12` archivos / `68` tests en verde** (`npm test`) y **`npm run build`** limpio.
+- **Pantalla de Creación / Selección de Personaje (`T-021` completada y validada en navegador):**
+  - Implementada `src/ui/character-creator/` (`character-creator.view.ts`, `sprite-preview.ts`) + `src/styles/character-creator.css` conectada en `src/main.ts` al pulsar **✦ Iniciar aventura** (y acceso rápido desde **Continuar viaje** con perfil guardado).
+- **Calidad verificada:** **`12` archivos / `68` tests en verde** (`npm test`) y **`npm run build`** limpio (chunk lazy `character-creator.view`, sin `dev-editor` ni `concepts/`).
 
 ---
 
 ## Qué pasos siguen (Plan `#006`)
 
-1. **Paso 4 (`T-021` · En curso):** Construir la pantalla de **Creación / Selección de Personaje** al pulsar **✦ Iniciar aventura** (nombre único + aleatorio, género, selector de especie y barras de los 8 stats).
-2. **Paso 5 (`T-022`):** Conectar el personaje creado con `WorldView` (spritesheet elegido + nombre/especie en HUD y menú de pausa).
-3. **Paso Extra (Solo DEV · `T-023`):** Agregar en el **Modo Desarrollador (`🛠 Desarrollador`)** una herramienta web exclusiva de desarrollo (`import.meta.env.DEV`) para ver cada personaje, previsualizar sus sprites y **editar sus 8 stats base**.
+1. **Paso 5 (`T-022` · En curso):** Conectar el personaje creado con `WorldView` y `WorldViewport` (spritesheet dinámico de la especie elegida + identidad del viajero en el menú de pausa/HUD).
+2. **Paso Extra (Solo DEV · `T-023`):** Agregar en el **Modo Desarrollador (`🛠 Desarrollador`)** una herramienta web exclusiva de desarrollo (`import.meta.env.DEV`) para ver cada personaje, previsualizar sus sprites y **editar sus 8 stats base**.
 
 ---
 
