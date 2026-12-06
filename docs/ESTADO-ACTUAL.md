@@ -27,15 +27,20 @@ Completamos los **Pasos 1, 2 y 3 de la rama `#006` (`006-feature-seleccion-y-cre
   - Conectado `PlayerCharacterProfile` de punta a punta (`CharacterCreatorView` → `main.ts` → `WorldView` → `WorldViewport` → `PlayerCharacterMesh`) cargando el spritesheet direccional real de la especie elegida, mostrando la insignia compacta del viajero en el HUD y su ficha completa con los 8 stats en el menú de pausa (`Esc` / `☰`).
 - **Herramienta Dev de Personajes, Stats y Matriz 9×9 (`T-023` completada y validada en navegador):**
   - Agregado acceso **🐾 Personajes y Stats** en **🛠 Desarrollador** (solo `import.meta.env.DEV`, 100 % excluido de Producción), con guardado directo en disco sobre `src/core/characters/catalog-data.json` (`/__dev/characters`), editor de los 8 stats (presupuesto fijo de 25 pts) y **Matriz 9×9 de especies** minimizada por defecto que se auto-minimiza al seleccionar un personaje.
-- **Calidad verificada:** **`12` archivos / `70` tests en verde** (`npm test`) y **`npm run build`** limpio (`dist/concepts = 0`, `dist/dev-* = 0`).
+- **Vida del personaje en el mapa (`T-025`, `T-024`, `T-028` y `T-027` completadas):**
+  - Botón `▶ Probar en el mapa` directo desde el Editor Dev de Personajes (`T-027`).
+  - Salto corto cosmético con `Space` + pool de partículas cálidas de polvo al despegar, aterrizar y correr con `Shift` (`T-025`).
+  - Animaciones de inactividad a los 15–20 s (`sleep` con `Zzz` + ojos cerrados `◡ ◡`, `whistle` con `♪♫` + `◠ ◠` y boquita `o`, `play` con `✦✿` + ojos `> <`) previsualizables también desde el Editor Dev de Personajes (`T-024`).
+  - Etiqueta opcional de nombre sobre el personaje (`T-028`), semitransparente en reposo y legible al pasar el mouse, con toggle en Pausa.
+- **Calidad verificada:** **`12` archivos / `74` tests en verde** (`npm test`) y **`npm run build`** limpio (`dist/concepts = 0`, `dist/dev-* = 0`).
 
 ---
 
 ## Qué pasos siguen antes de cerrar la etapa `#006` (orden recomendado)
 
-1. **`T-024` + `T-028` (En curso · Paso 9) — Animaciones de inactividad (*Idle* expresivo a los 15–20 s) + etiqueta opcional de nombre:** dormirse (`Zzz`), silbar melodía (notas flotantes) o distraerse/jugar al estar quieto sin acciones, más cartel sutil flotante alternable en el menú de Pausa.
-2. **`T-026` — Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (3 / 45 listos):** lotes controlados de las 9 especies puras + 33 híbridos restantes con túnica inicial común y stats de 25 pts.
-3. **`T-029` (Al final de `#006` · a definir) — Rediseño de "Crea tu Viajero" para 45 personajes:** evitar filtros por texto/select; evaluar dado aleatorio y/o un pequeño **Quiz inicial de personalidad** que proponga 4–5 especies según el resultado.
+1. **`T-026` — Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (3 / 45 listos):** lotes controlados de las 9 especies puras + 33 híbridos restantes con túnica inicial común y stats de 25 pts.
+2. **`T-029` (Al final de `#006` · a definir) — Rediseño de "Crea tu Viajero" para 45 personajes:** evitar filtros por texto/select; evaluar dado aleatorio y/o un pequeño **Quiz inicial de personalidad** que proponga 4–5 especies según el resultado.
+3. *(Registrado para Pre-Producción · `T-030`)* **Sistema de Notas de Parche in-game** para notificar nuevas funciones y ajustes excepcionales de balanceo/stats a los jugadores al lanzar una nueva versión.
 
 ---
 

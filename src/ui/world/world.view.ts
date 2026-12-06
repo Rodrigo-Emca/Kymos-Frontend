@@ -9,6 +9,7 @@ import {
   MAX_CAMERA_SPEED,
   MIN_CAMERA_SPEED,
 } from '../../core/services/camera-settings';
+import { WorldUiSettingsStore } from '../../core/services/world-ui-settings';
 import {
   loadWorldMap,
   type ObjectInteractionMenu,
@@ -54,6 +55,7 @@ export class WorldView {
   private readonly viewport: WorldViewport;
   private readonly joystickController: TouchJoystickController;
   private readonly cameraSettingsStore: CameraSettingsStore;
+  private readonly worldUiSettingsStore: WorldUiSettingsStore;
 
   private readonly mapNameEl: HTMLElement;
   private readonly mapSubEl: HTMLElement;
@@ -70,6 +72,7 @@ export class WorldView {
   private readonly pauseBackdropEl: HTMLElement;
   private readonly pauseSubtitleEl: HTMLElement;
   private readonly mapSelectEl: HTMLSelectElement;
+  private readonly nameplateToggleEl: HTMLInputElement | null;
   private readonly toastEl: HTMLElement;
   private readonly contextMenuEl: HTMLElement;
   private readonly fullscreenBtnEl: HTMLButtonElement | null;
@@ -90,6 +93,7 @@ export class WorldView {
     this.availableMaps = options.initialLoad.availableMaps;
     this.activeFilename = options.initialLoad.filename ?? '__starter__';
     this.cameraSettingsStore = new CameraSettingsStore();
+    this.worldUiSettingsStore = new WorldUiSettingsStore();
 
     this.root.innerHTML = this.renderShell(options.initialLoad);
 
@@ -117,6 +121,9 @@ export class WorldView {
     this.pauseBackdropEl = this.requireElement<HTMLElement>('[data-world-pause]');
     this.pauseSubtitleEl = this.requireElement<HTMLElement>('[data-world-pause-sub]');
     this.mapSelectEl = this.requireElement<HTMLSelectElement>('[data-world-map-select]');
+    this.nameplateToggleEl = this.root.querySelector<HTMLInputElement>(
+      '[data-world-toggle-nameplate]'
+    );
     this.toastEl = this.requireElement<HTMLElement>('[data-world-toast]');
     this.contextMenuEl = this.requireElement<HTMLElement>('[data-world-context-menu]');
     this.fullscreenBtnEl = this.root.querySelector<HTMLButtonElement>(
@@ -128,6 +135,9 @@ export class WorldView {
       container: stageEl,
       map: options.initialLoad.map,
       characterSpriteSheetUrl: this.characterProfile?.spriteSheetUrl,
+      characterFaceRig: this.characterProfile?.faceRig,
+      playerName: this.characterProfile?.name ?? null,
+      showNameplate: this.worldUiSettingsStore.getSettings().showPlayerNameplate,
       cameraSettings: this.cameraSettingsStore.getSettings(),
       onCameraChange: (snapshot) => {
         this.cameraReadoutEl.textContent = `${snapshot.angleDeg}°`;
@@ -320,6 +330,21 @@ export class WorldView {
               <select id="world-map-select" class="world-pause-map-select" data-world-map-select></select>
             </div>
 
+            ${
+              profile
+                ? `
+                  <label class="world-pause-toggle-row">
+                    <input
+                      type="checkbox"
+                      data-world-toggle-nameplate
+                      ${this.worldUiSettingsStore.getSettings().showPlayerNameplate ? 'checked' : ''}
+                    />
+                    <span>Mostrar nombre sobre el personaje</span>
+                  </label>
+                `
+                : ''
+            }
+
             <div class="world-pause-camera-box">
               <button
                 type="button"
@@ -483,6 +508,12 @@ export class WorldView {
 
     this.mapSelectEl.addEventListener('change', () => {
       void this.handleMapSwitch(this.mapSelectEl.value);
+    });
+
+    this.nameplateToggleEl?.addEventListener('change', () => {
+      const show = Boolean(this.nameplateToggleEl?.checked);
+      this.worldUiSettingsStore.setShowPlayerNameplate(show);
+      this.viewport.setNameplateVisible(show);
     });
 
     const handleSliderInput = (): void => {

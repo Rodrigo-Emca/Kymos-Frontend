@@ -33,7 +33,8 @@ src/
 │   ├── types.ts                     # Tipos compartidos (Vector2, StorageLike, AudioSettings...)
 │   ├── services/
 │   │   ├── audio-settings.ts        # Preferencias de audio persistentes
-│   │   └── camera-settings.ts       # Preferencias persistentes de velocidad de cámara y zoom
+│   │   ├── camera-settings.ts       # Preferencias persistentes de velocidad de cámara y zoom
+│   │   └── world-ui-settings.ts     # Preferencias HUD del valle (ej. visibilidad de etiqueta de nombre)
 │   ├── map-editor/                  # Motor puro de mapas por tiles (kymos-map-v1)
 │   │   ├── types.ts                 # MapDocument, DiagonalTileOverlay, ObjectRotation (0°..315°)
 │   │   ├── map-factory.ts           # Creación, validación de límites y clonado profundo
@@ -55,6 +56,8 @@ src/
 │   │   ├── map-loader.ts            # Cargador de mapas reales desde public/maps/ con fallback
 │   │   ├── collision.ts             # Transitabilidad, puentes sobre agua, costas diagonales y deslizamiento
 │   │   ├── player-controller.ts     # Spawn seguro, movimiento 360° relativo a cámara y sprint
+│   │   ├── player-jump.ts           # Física vertical cosmética de salto corto (Space) sin alterar colisiones
+│   │   ├── player-idle-emote.ts     # Máquina de estados de inactividad 15–20 s (sleep, whistle, play)
 │   │   ├── player-sprite-direction.ts # Ángulo relativo cámara–jugador, histéresis y ciclo de frames HD-2D
 │   │   ├── pathfinding.ts           # A* 8 direcciones, suavizado y diagnóstico de obstáculos
 │   │   ├── interactions.ts          # Catálogo de menú contextual estilo Los Sims por objeto
@@ -87,6 +90,11 @@ src/
 │   │   ├── editor-viewport.ts       # Orquestador WebGLRenderer, sombras suaves e interacción
 │   │   └── index.ts
 │   ├── world/                       # Escena HD-2D jugable en Three.js (sin herramientas del editor)
+│   │   ├── face-expression-canvas.ts # Generador Canvas 2D (sin Three.js) de gestos faciales pixel art
+│   │   ├── player-face-expressions.ts # Atlas Texture Three.js de gestos faciales (sleep/whistle/play)
+│   │   ├── player-emotes.ts         # Símbolos flotantes de inactividad (Zzz, ♪♫, ✦✿)
+│   │   ├── player-nameplate.ts      # Etiqueta flotante semitransparente + resalte en hover sobre personaje
+│   │   ├── dust-particles.ts        # Pool de partículas cálidas de polvo (salto y carrera)
 │   │   ├── player-mesh.ts           # Billboard HD-2D direccional Soft Pixel Art (3×3 frente/costado/espalda)
 │   │   ├── follow-camera.ts         # Cámara de seguimiento (Q/E, clic rueda, clic der., zoom 75%–250%)
 │   │   ├── world-viewport.ts        # Orquestador jugable (WASD, click-to-move A*, hold-follow, picking 3D)

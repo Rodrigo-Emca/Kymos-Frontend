@@ -123,6 +123,14 @@ export function cloneCharacterSpecies(
     ...entry,
     parentSpecies: parents,
     baseStats: { ...entry.baseStats },
+    ...(entry.faceRig
+      ? {
+          faceRig: {
+            front: { ...entry.faceRig.front },
+            side: { ...entry.faceRig.side },
+          },
+        }
+      : {}),
   };
 }
 
@@ -251,6 +259,14 @@ export function createPlayerCharacterProfile(input: {
     spriteSheetUrl: species.spriteSheetUrl,
     portraitUrl: species.portraitUrl,
     baseStats: { ...species.baseStats },
+    ...(species.faceRig
+      ? {
+          faceRig: {
+            front: { ...species.faceRig.front },
+            side: { ...species.faceRig.side },
+          },
+        }
+      : {}),
     createdAt,
   };
 }

@@ -41,6 +41,19 @@ export {
   type PlayerState,
 } from './player-controller';
 export {
+  IDLE_EMOTE_BETWEEN_MAX_SEC,
+  IDLE_EMOTE_BETWEEN_MIN_SEC,
+  IDLE_EMOTE_DURATION_SEC,
+  IDLE_EMOTE_MAX_DELAY_SEC,
+  IDLE_EMOTE_MIN_DELAY_SEC,
+  createInitialIdleEmoteState,
+  resetIdleEmoteState,
+  stepIdleEmoteState,
+  type ActiveIdleEmoteKind,
+  type IdleEmoteKind,
+  type PlayerIdleEmoteState,
+} from './player-idle-emote';
+export {
   JUMP_COOLDOWN_SEC,
   JUMP_GRAVITY,
   JUMP_INITIAL_VELOCITY,

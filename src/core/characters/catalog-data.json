@@ -19,6 +19,25 @@
       "carisma": 2,
       "suerte": 3,
       "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 83,
+        "eyeRightX": 109,
+        "eyeY": 73,
+        "eyeWidth": 10,
+        "eyeHeight": 10,
+        "mouthX": 96,
+        "mouthY": 87
+      },
+      "side": {
+        "eyeX": 114,
+        "eyeY": 72,
+        "eyeWidth": 10,
+        "eyeHeight": 10,
+        "mouthX": 124,
+        "mouthY": 86
+      }
     }
   },
   {
@@ -41,6 +60,27 @@
       "carisma": 3,
       "suerte": 4,
       "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 81,
+        "eyeRightX": 111,
+        "eyeY": 74,
+        "eyeWidth": 16,
+        "eyeHeight": 14,
+        "mouthX": 96,
+        "mouthY": 85,
+        "isBeak": true
+      },
+      "side": {
+        "eyeX": 116,
+        "eyeY": 73,
+        "eyeWidth": 16,
+        "eyeHeight": 14,
+        "mouthX": 131,
+        "mouthY": 81,
+        "isBeak": true
+      }
     }
   },
   {
@@ -63,6 +103,25 @@
       "carisma": 5,
       "suerte": 2,
       "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 80,
+        "eyeRightX": 112,
+        "eyeY": 69,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 96,
+        "mouthY": 85
+      },
+      "side": {
+        "eyeX": 112,
+        "eyeY": 69,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 127,
+        "mouthY": 82
+      }
     }
   }
 ]

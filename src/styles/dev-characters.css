@@ -515,7 +515,7 @@
 
 .dev-char-visual-card {
   display: grid;
-  grid-template-columns: 184px minmax(0, 1fr);
+  grid-template-columns: 244px minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
@@ -525,11 +525,12 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  width: 100%;
 }
 
 .dev-char-preview-canvas {
-  width: 172px;
-  height: 172px;
+  width: 188px;
+  height: 188px;
   border-radius: 12px;
   image-rendering: pixelated;
   background:
@@ -538,11 +539,33 @@
   border: 1.5px solid rgba(243, 199, 132, 0.38);
 }
 
-.dev-char-stage-btns {
+.dev-char-stage-rows {
+  width: 100%;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dev-char-stage-row {
+  width: 100%;
+  display: grid;
+  gap: 5px;
+}
+
+.dev-char-dir-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dev-char-anim-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.dev-char-stage-row .dev-mini-btn {
+  width: 100%;
+  padding: 5px 4px;
+  font-size: 0.72rem;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .dev-char-fields-grid {

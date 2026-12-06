@@ -1,11 +1,21 @@
 import * as THREE from 'three';
+import type { CharacterFaceRig } from '../../core/characters';
 import {
   computeDirectionalSpritePose,
+  type IdleEmoteKind,
+  type PlayerIdleEmoteState,
   type PlayerJumpState,
   type SpriteFacingState,
   type PlayerState,
 } from '../../core/world';
 import { DEFAULT_YAW_RAD, ISO_PITCH_RAD } from '../editor/camera-math';
+import { PlayerEmoteVisuals } from './player-emotes';
+import {
+  DEFAULT_CHARACTER_FACE_RIG,
+  EXPRESSION_COL_INDEX,
+  buildCharacterExpressionTexture,
+} from './player-face-expressions';
+import { PlayerNameplate } from './player-nameplate';
 
 const FORESHORTEN_COMPENSATION = 1 / Math.cos(ISO_PITCH_RAD);
 const SHEET_COLS = 3;
@@ -25,7 +35,10 @@ export const DEFAULT_CHARACTER_SPRITESHEET_URL =
 
 export interface PlayerCharacterMeshOptions {
   spriteSheetUrl?: string;
+  faceRig?: CharacterFaceRig;
   sizeTiles?: number;
+  playerName?: string | null;
+  showNameplate?: boolean;
 }
 
 /**
@@ -42,11 +55,20 @@ export class PlayerCharacterMesh {
   private readonly spriteMaterial: THREE.MeshBasicMaterial;
   private readonly shadowMesh: THREE.Mesh;
   private readonly shadowMaterial: THREE.MeshBasicMaterial;
+  private readonly emoteVisuals: PlayerEmoteVisuals;
+  private readonly nameplate: PlayerNameplate;
   private readonly textureLoader = new THREE.TextureLoader();
 
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
   private readonly ownedMaterials: THREE.Material[] = [];
   private spriteTexture: THREE.Texture | null = null;
+  private expressionTexture: THREE.CanvasTexture | null = null;
+  private faceRig: CharacterFaceRig = DEFAULT_CHARACTER_FACE_RIG;
+  private usingExpressionMap = false;
+  private lastExpressionCol = -1;
+  private lastExpressionRow = -1;
+  private currentIdleEmote: IdleEmoteKind = 'none';
+  private disposed = false;
 
   private readonly baseWidth: number;
   private readonly baseHeight: number;
@@ -97,20 +119,58 @@ export class PlayerCharacterMesh {
     this.spriteMesh.position.y = this.groundOffsetY;
     this.spriteMesh.renderOrder = 2;
 
+    this.emoteVisuals = new PlayerEmoteVisuals(this.baseHeight * 0.9);
+    this.nameplate = new PlayerNameplate(this.baseHeight * 1.04);
+    this.nameplate.setVisible(options.showNameplate ?? true);
+    this.nameplate.setName(options.playerName ?? null);
+
     this.billboardPivot.add(this.spriteMesh);
+    this.billboardPivot.add(this.emoteVisuals.group);
+    this.billboardPivot.add(this.nameplate.mesh);
     this.group.add(this.billboardPivot);
 
-    this.setSpriteSheet(options.spriteSheetUrl ?? DEFAULT_CHARACTER_SPRITESHEET_URL);
+    this.setSpriteSheet(
+      options.spriteSheetUrl ?? DEFAULT_CHARACTER_SPRITESHEET_URL,
+      options.faceRig
+    );
+  }
+
+  public setPlayerName(name: string | null): void {
+    this.nameplate.setName(name);
+  }
+
+  public setNameplateVisible(visible: boolean): void {
+    this.nameplate.setVisible(visible);
+  }
+
+  public setHovered(hovered: boolean): void {
+    this.nameplate.setHovered(hovered);
+  }
+
+  public getHoverTargetMeshes(): THREE.Object3D[] {
+    return [this.spriteMesh, this.nameplate.mesh];
   }
 
   /**
    * Carga un spritesheet 3×3 (Fila 0: Frente, Fila 1: Costado derecho, Fila 2: Espalda;
    * Col 0: Reposo, Col 1: Paso A, Col 2: Paso B) con filtrado nítido Soft Pixel Art.
    */
-  public setSpriteSheet(url: string): void {
+  public setSpriteSheet(url: string, faceRig?: CharacterFaceRig): void {
     const prevTex = this.spriteTexture;
+    const prevExpr = this.expressionTexture;
+    this.faceRig = faceRig ?? DEFAULT_CHARACTER_FACE_RIG;
+    this.expressionTexture = null;
+    this.usingExpressionMap = false;
+    this.lastExpressionCol = -1;
+    this.lastExpressionRow = -1;
+
     const texture = this.textureLoader.load(url, (loaded) => {
+      if (this.disposed || this.spriteTexture !== loaded) return;
       loaded.needsUpdate = true;
+      const img = loaded.image as HTMLImageElement | undefined;
+      if (img && img.naturalWidth > 0) {
+        this.expressionTexture = buildCharacterExpressionTexture(img, this.faceRig);
+      }
     });
 
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -131,6 +191,9 @@ export class PlayerCharacterMesh {
     if (prevTex) {
       prevTex.dispose();
     }
+    if (prevExpr) {
+      prevExpr.dispose();
+    }
   }
 
   /**
@@ -140,14 +203,15 @@ export class PlayerCharacterMesh {
   public updateCameraYaw(cameraYawRad: number, state: PlayerState): void {
     this.currentCameraYaw = cameraYawRad;
     this.billboardPivot.rotation.y = cameraYawRad;
-    this.applyDirectionalPose(state);
+    this.applyDirectionalPose(state, this.currentIdleEmote);
   }
 
   public syncFromState(
     state: PlayerState,
     dtSec: number,
     cameraYawRad = this.currentCameraYaw,
-    jumpState?: PlayerJumpState
+    jumpState?: PlayerJumpState,
+    idleEmote?: PlayerIdleEmoteState
   ): void {
     this.idleTime += dtSec;
     this.currentCameraYaw = cameraYawRad;
@@ -155,12 +219,16 @@ export class PlayerCharacterMesh {
     this.group.position.set(state.x, state.y, state.z);
     this.billboardPivot.rotation.y = cameraYawRad;
 
-    const pose = this.applyDirectionalPose(state);
-    const signX = pose.flipX ? -1 : 1;
-
     const jumpHeight = jumpState?.height ?? 0;
     const isJumping = Boolean(jumpState?.isJumping);
     const landingSquash = jumpState?.landingSquash ?? 0;
+    const activeEmote: IdleEmoteKind =
+      !state.isMoving && !isJumping ? (idleEmote?.activeEmote ?? 'none') : 'none';
+    this.currentIdleEmote = activeEmote;
+    const emoteT = idleEmote?.emoteElapsedSec ?? 0;
+
+    const pose = this.applyDirectionalPose(state, activeEmote);
+    const signX = pose.flipX ? -1 : 1;
 
     let offsetY = 0;
     let scaleXFactor = 1;
@@ -197,6 +265,32 @@ export class PlayerCharacterMesh {
       scaleYFactor = 1 + squash;
       shadowScale = 1 - bounce * 1.15;
       this.spriteMesh.rotation.z += (sideLean - this.spriteMesh.rotation.z) * tiltSettle;
+    } else if (activeEmote === 'sleep') {
+      // Dormitando suavemente: respiración lenta y cabeceo relajado
+      const slowBreath = Math.sin(emoteT * 1.6);
+      const nod = Math.sin(emoteT * 1.15) * 0.042;
+      scaleXFactor = 1.03 - slowBreath * 0.016;
+      scaleYFactor = 0.94 + slowBreath * 0.024;
+      this.spriteMesh.rotation.z += (nod - this.spriteMesh.rotation.z) * Math.min(1, dtSec * 8);
+    } else if (activeEmote === 'whistle') {
+      // Silbando una melodía: vaivén rítmico alegre y ligero rebote
+      const beat = Math.abs(Math.sin(emoteT * 4.0));
+      const sway = Math.sin(emoteT * 2.0) * 0.036;
+      offsetY = beat * 0.038;
+      scaleXFactor = 1 - beat * 0.014;
+      scaleYFactor = 1 + beat * 0.022;
+      shadowScale = 1 - beat * 0.04;
+      this.spriteMesh.rotation.z += (sway - this.spriteMesh.rotation.z) * Math.min(1, dtSec * 12);
+    } else if (activeEmote === 'play') {
+      // Distraído jugando consigo mismo: saltitos cortos alegres y balanceo juguetón
+      const wave = Math.sin(emoteT * 5.0);
+      const miniHop = wave > 0 ? wave * wave * 0.14 : 0;
+      const tilt = Math.sin(emoteT * 2.5) * 0.05;
+      offsetY = miniHop;
+      scaleXFactor = 1 - miniHop * 0.2;
+      scaleYFactor = 1 + miniHop * 0.3;
+      shadowScale = 1 - miniHop * 0.45;
+      this.spriteMesh.rotation.z += (tilt - this.spriteMesh.rotation.z) * Math.min(1, dtSec * 14);
     } else {
       const breathe = Math.sin(this.idleTime * 2.6);
       const settle = Math.min(1, dtSec * 14);
@@ -220,12 +314,22 @@ export class PlayerCharacterMesh {
     );
     this.shadowMesh.scale.setScalar(shadowScale);
     this.shadowMaterial.opacity = shadowOpacity;
+    this.nameplate.setOffsetY(offsetY);
+    this.nameplate.update(dtSec);
+    this.emoteVisuals.update(dtSec, activeEmote, offsetY);
   }
 
   public dispose(): void {
+    this.disposed = true;
+    this.emoteVisuals.dispose();
+    this.nameplate.dispose();
     if (this.spriteTexture) {
       this.spriteTexture.dispose();
       this.spriteTexture = null;
+    }
+    if (this.expressionTexture) {
+      this.expressionTexture.dispose();
+      this.expressionTexture = null;
     }
     for (const geo of this.ownedGeometries) {
       geo.dispose();
@@ -237,7 +341,10 @@ export class PlayerCharacterMesh {
     this.ownedMaterials.length = 0;
   }
 
-  private applyDirectionalPose(state: PlayerState): { row: string; flipX: boolean } {
+  private applyDirectionalPose(
+    state: PlayerState,
+    activeEmote: IdleEmoteKind
+  ): { row: string; flipX: boolean } {
     const pose = computeDirectionalSpritePose(
       state.facingRad,
       this.currentCameraYaw,
@@ -247,16 +354,47 @@ export class PlayerCharacterMesh {
     );
     this.lastFacing = { row: pose.row, flipX: pose.flipX };
 
-    if (
-      this.spriteTexture &&
-      (pose.rowIndex !== this.lastAppliedRow || pose.colIndex !== this.lastAppliedCol)
-    ) {
-      this.spriteTexture.offset.set(
-        pose.colIndex / SHEET_COLS,
-        (SHEET_ROWS - 1 - pose.rowIndex) / SHEET_ROWS
-      );
-      this.lastAppliedRow = pose.rowIndex;
-      this.lastAppliedCol = pose.colIndex;
+    const canShowExpression =
+      activeEmote !== 'none' &&
+      !state.isMoving &&
+      this.expressionTexture !== null &&
+      (pose.row === 'front' || pose.row === 'side');
+
+    if (canShowExpression && this.expressionTexture) {
+      const exprCol = EXPRESSION_COL_INDEX[activeEmote];
+      const exprRow = pose.row === 'front' ? 0 : 1;
+      if (!this.usingExpressionMap) {
+        this.spriteMaterial.map = this.expressionTexture;
+        this.spriteMaterial.needsUpdate = true;
+        this.usingExpressionMap = true;
+        this.lastExpressionCol = -1;
+        this.lastExpressionRow = -1;
+      }
+      if (exprCol !== this.lastExpressionCol || exprRow !== this.lastExpressionRow) {
+        this.expressionTexture.offset.set(exprCol / 3, (1 - exprRow) / 2);
+        this.lastExpressionCol = exprCol;
+        this.lastExpressionRow = exprRow;
+      }
+    } else {
+      if (this.usingExpressionMap && this.spriteTexture) {
+        this.spriteMaterial.map = this.spriteTexture;
+        this.spriteMaterial.needsUpdate = true;
+        this.usingExpressionMap = false;
+        this.lastAppliedRow = -1;
+        this.lastAppliedCol = -1;
+      }
+
+      if (
+        this.spriteTexture &&
+        (pose.rowIndex !== this.lastAppliedRow || pose.colIndex !== this.lastAppliedCol)
+      ) {
+        this.spriteTexture.offset.set(
+          pose.colIndex / SHEET_COLS,
+          (SHEET_ROWS - 1 - pose.rowIndex) / SHEET_ROWS
+        );
+        this.lastAppliedRow = pose.rowIndex;
+        this.lastAppliedCol = pose.colIndex;
+      }
     }
 
     const signX = pose.flipX ? -1 : 1;

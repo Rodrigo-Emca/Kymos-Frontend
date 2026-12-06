@@ -17,8 +17,16 @@ import {
   MIN_CAMERA_SPEED,
 } from '../src/core/services/camera-settings';
 import {
+  DEFAULT_WORLD_UI_SETTINGS,
+  WorldUiSettingsStore,
+} from '../src/core/services/world-ui-settings';
+import {
+  IDLE_EMOTE_DURATION_SEC,
+  IDLE_EMOTE_MAX_DELAY_SEC,
+  IDLE_EMOTE_MIN_DELAY_SEC,
   buildObjectInteractionMenu,
   buildWorldCollisionMap,
+  createInitialIdleEmoteState,
   createInitialJumpState,
   createInitialPlayerState,
   findApproachTileForObject,
@@ -29,6 +37,8 @@ import {
   isTileWalkable,
   loadWorldMap,
   PLAYER_COLLISION_RADIUS,
+  resetIdleEmoteState,
+  stepIdleEmoteState,
   stepPlayerJump,
   triggerPlayerJump,
   resolveCircleMovement,
@@ -441,5 +451,67 @@ describe('Salto corto cosmético con Space (T-025)', () => {
     const secondJump = triggerPlayerJump(jump);
     expect(secondJump.isJumping).toBe(true);
     expect(secondJump.justJumped).toBe(true);
+  });
+});
+
+describe('Animaciones de inactividad a los 15-20 s (T-024) y etiqueta de nombre (T-028)', () => {
+  it('activa un emote tras 15-20 s quieto, alterna sin repetir inmediatamente y cancela al moverse', () => {
+    const fixedRng = () => 0.4; // delay = 17s
+    let idle = createInitialIdleEmoteState(fixedRng);
+    expect(idle.activeEmote).toBe('none');
+    expect(idle.nextTriggerSec).toBeGreaterThanOrEqual(IDLE_EMOTE_MIN_DELAY_SEC);
+    expect(idle.nextTriggerSec).toBeLessThanOrEqual(IDLE_EMOTE_MAX_DELAY_SEC);
+
+    // 14 segundos quieto -> todavía en reposo normal
+    for (let i = 0; i < 70; i += 1) {
+      idle = stepIdleEmoteState(idle, 0.2, false, fixedRng);
+    }
+    expect(idle.activeEmote).toBe('none');
+
+    // 4 segundos más (total 18s > 17s) -> activa un emote
+    for (let i = 0; i < 20; i += 1) {
+      idle = stepIdleEmoteState(idle, 0.2, false, fixedRng);
+    }
+    const firstEmote = idle.activeEmote;
+    expect(['sleep', 'whistle', 'play']).toContain(firstEmote);
+
+    // Al moverse o hacer clic se cancela instantáneamente
+    idle = stepIdleEmoteState(idle, 0.1, true, fixedRng);
+    expect(idle.activeEmote).toBe('none');
+    expect(idle.inactivitySec).toBe(0);
+
+    // Si vuelve a quedarse quieto, elige un emote distinto al anterior
+    idle = resetIdleEmoteState(idle, () => 0); // 15s exactos
+    for (let i = 0; i < 80; i += 1) {
+      idle = stepIdleEmoteState(idle, 0.2, false, () => 0);
+    }
+    expect(idle.activeEmote).not.toBe('none');
+    expect(idle.activeEmote).not.toBe(firstEmote);
+
+    // Al agotar la duración del emote regresa a reposo breve antes del siguiente
+    const stepsToEnd = Math.ceil(IDLE_EMOTE_DURATION_SEC / 0.2) + 2;
+    for (let i = 0; i < stepsToEnd; i += 1) {
+      idle = stepIdleEmoteState(idle, 0.2, false, () => 0.5);
+    }
+    expect(idle.activeEmote).toBe('none');
+  });
+
+  it('persiste la preferencia de mostrar/ocultar nombre sobre el personaje', () => {
+    const memory = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => memory.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        memory.set(k, v);
+      },
+    };
+
+    const store = new WorldUiSettingsStore(storage);
+    expect(store.getSettings()).toEqual(DEFAULT_WORLD_UI_SETTINGS);
+
+    store.setShowPlayerNameplate(false);
+    expect(store.getSettings().showPlayerNameplate).toBe(false);
+
+    const reloaded = new WorldUiSettingsStore(storage);
+    expect(reloaded.getSettings().showPlayerNameplate).toBe(false);
   });
 });

@@ -29,12 +29,13 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-021 | UI Creación de Personaje · Menú al iniciar nueva aventura (nombre único + aleatorio, género, selector de especie y panel de stats) | Alta | `#006` | Completada (06/12/2026) |
 | T-022 | Mundo HD-2D · Integrar personaje elegido en `WorldView` con render direccional sincronizado a la rotación `Q`/`E` | Alta | `#006` | Completada (06/12/2026) |
 | T-023 | Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes, sus 8 stats base y Matriz 9×9 | Media | `#006` | Completada (06/12/2026) |
-| T-024 | Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s: dormirse, silbar o distraerse) | Media | `#006` | En curso (Paso 9) |
+| T-024 | Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s: dormirse, silbar o distraerse + gestos faciales) | Media | `#006` | Completada (06/12/2026) |
 | T-025 | Personaje In-Game · Salto corto cosmético con `Space` + partículas de polvo al correr (`Shift`) y aterrizar | Media | `#006` | Completada (06/12/2026) |
 | T-026 | Arte + Catálogo · Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (9 puros + 33 híbridos) | Alta | `#006` | Pendiente (antes de cerrar `#006`) |
 | T-027 | Modo Desarrollador (Solo DEV) · Botón `▶ Probar en el mapa` directo desde el Editor de Personajes | Media | `#006` | Completada (06/12/2026) |
-| T-028 | Personaje In-Game · Etiqueta opcional de nombre flotante sobre el personaje (alternable en Pausa) | Baja | `#006` | En curso (Paso 9) |
+| T-028 | Personaje In-Game · Etiqueta opcional de nombre flotante sobre el personaje (semitransparente + resalte en hover, alternable en Pausa) | Baja | `#006` | Completada (06/12/2026) |
 | T-029 | Diseño + UI · Rediseño del selector de especies en "Crea tu Viajero" para 45 personajes (dado aleatorio / Quiz de personalidad) | Media | `#006` | Pendiente (al final de `#006` · a definir) |
+| T-030 | Versionado + UI · Sistema de Notas de Parche / Novedades de versión in-game para notificar nuevas funciones y ajustes excepcionales de balanceo/stats | Media | Pre-Producción | Pendiente |
 
 ---
 
@@ -250,10 +251,10 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 
 ---
 
-### T-024 - Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s)
+### T-024 - Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s + gestos faciales)
 - **Prioridad:** Media *(antes de cerrar `#006`)*
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** En curso (Paso 9)
+- **Estado:** Completada el 06/12/2026 — Validado en navegador: máquina de estados pura (`player-idle-emote.ts`), símbolos flotantes (`player-emotes.ts`), gestos faciales pixel art automáticos (`face-expression-canvas.ts` + `player-face-expressions.ts`: ojos cerrados `◡ ◡` al dormir, `◠ ◠` + `o` al silbar, `> <` al jugar) y previsualización interactiva de todos los estados en el Editor Dev de Personajes (74/74 tests).
 - **Descripción:** Dar vida al personaje cuando el jugador permanece **15 a 20 segundos sin moverse ni hacer clic en ninguna acción**, alternando micro-animaciones acogedoras (por ejemplo: quedarse dormido cabeceando con `Zzz` flotantes, silbar una melodía con notas musicales suaves, o distraerse/jugar mirando alrededor). Cualquier entrada de movimiento, salto o interacción cancela inmediatamente la animación de ocio y regresa al estado activo.
 - **Criterio de cierre:** Temporizador puro testeado con Vitest (reinicio ante movimiento/clics/salto) + al menos 2–3 micro-animaciones visibles en `PlayerCharacterMesh` que se interrumpan sin cortes al moverse.
 
@@ -289,7 +290,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 ### T-028 - Personaje In-Game · Etiqueta opcional de nombre sobre el personaje
 - **Prioridad:** Baja *(antes de cerrar `#006`)*
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** En curso (Paso 9)
+- **Estado:** Completada el 06/12/2026 — Validado en navegador: cartel proporcionado con compensación isométrica (`player-nameplate.ts`), semitransparente en reposo (`0.36`) que resalta suavemente al pasar el mouse sobre el personaje (`0.98`) y toggle persistente en el menú de Pausa (`world-ui-settings.ts`).
 - **Descripción:** Mostrar opcionalmente el **nombre del personaje** flotando sutilmente sobre su cabeza en el valle HD-2D (con estética cálida acorde a la UI y un interruptor *Mostrar nombre sobre el personaje* dentro del menú de Pausa persistido en `localStorage`), sentando la base visual para futuras sesiones cooperativas/multijugador.
 - **Criterio de cierre:** Etiqueta legible que sigue al personaje en 360°/zoom/salto sin interferir con clics y toggle funcional persistente en Pausa.
 
@@ -301,3 +302,15 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 - **Estado:** Pendiente *(definición abierta)*
 - **Descripción:** Evitar filtros por texto o `<select>` aburridos cuando el catálogo escale a 45 especies/híbridos. Rediseñar la experiencia de elección en **Crea tu Viajero** explorando alternativas acogedoras y lúdicas: por ejemplo, un **dado de personaje aleatorio** entre los disponibles y/o un **pequeño Quiz inicial de personalidad** que, a partir de unas breves preguntas narrativas, proponga entre **4 y 5 especies** acordes a la personalidad del jugador.
 - **Criterio de cierre:** Definir con el usuario la dinámica elegida (Quiz de personalidad, dado aleatorio y/o explorador visual) e implementarla en `src/ui/character-creator/` sin perder claridad ni fluidez en escritorio y móvil.
+
+---
+
+### T-030 - Versionado + UI · Sistema de Notas de Parche y Novedades de Versión para Jugadores
+- **Prioridad:** Media *(indispensable antes de pasajes a Producción con jugadores reales)*
+- **Rama:** Por asignar *(Pre-Producción / Release)*
+- **Estado:** Pendiente
+- **Descripción:** Complementar el versionado SemVer (`skills/gestionar-versiones/SKILL.md` y `CHANGELOG.md`) con un mecanismo **in-game de Notas de Parche** orientado a jugadores:
+  - Definir un manifiesto versionado de novedades (`patch-notes.json` o similar, sincronizado con `package.json`) que diferencie **Nuevas funciones**, **Correcciones** y una sección especial **Balanceo de Personajes / Stats** (detallando *antes → después* y motivo).
+  - Persistir la última versión vista por el jugador (`lastSeenVersion` en almacenamiento local y futuro perfil en nube) para mostrar automáticamente un modal cálido de **"Novedades de Kymos vX.Y.Z"** la primera vez que entra tras una actualización (y permitir releerlo desde el indicador de versión / *Acerca de Kymos*).
+  - **Regla de diseño:** los ajustes en stats de personajes ya lanzados deben ser **poco frecuentes / excepcionales** para no resultar injustos con quien eligió una especie por sus atributos; cuando sean necesarios, destacar visiblemente si afectan al personaje actual del jugador.
+- **Criterio de cierre:** Modal de novedades funcional al detectar cambio de versión (`lastSeenVersion !== appVersion`), reabrible manualmente desde el menú, con soporte para destacar cambios de balanceo de especies y pruebas unitarias del comparador de versiones.

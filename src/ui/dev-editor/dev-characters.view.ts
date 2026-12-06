@@ -12,7 +12,11 @@ import {
   type CharacterStatKey,
   type PlayerCharacterProfile,
 } from '../../core/characters';
-import { CharacterSpritePreview, type PreviewDirection } from '../character-creator/sprite-preview';
+import {
+  CharacterSpritePreview,
+  type PreviewAnimMode,
+  type PreviewDirection,
+} from '../character-creator/sprite-preview';
 import {
   DevCharactersRepository,
   downloadCharactersCatalogJson,
@@ -62,7 +66,8 @@ export class DevCharactersView {
   private matrixExpanded = false;
   private pendingMatrixPair: { a: BaseSpeciesLatin; b: BaseSpeciesLatin } | null = null;
   private previewDirection: PreviewDirection = 'front';
-  private previewWalking = true;
+  private previewMode: PreviewAnimMode = 'walk';
+  private lastLocomotionMode: 'idle' | 'walk' | 'run' = 'walk';
   private statusMessage: { text: string; kind: 'ok' | 'error' | 'info' } | null = null;
   private isSaving = false;
   private disposed = false;
@@ -287,8 +292,8 @@ export class DevCharactersView {
       if (canvas) {
         this.spritePreview = new CharacterSpritePreview(canvas);
         this.spritePreview.setDirection(this.previewDirection);
-        this.spritePreview.setWalking(this.previewWalking);
-        this.spritePreview.setSpriteSheet(selected.spriteSheetUrl);
+        this.spritePreview.setMode(this.previewMode);
+        this.spritePreview.setSpriteSheet(selected.spriteSheetUrl, selected.faceRig);
       }
     }
 
@@ -498,6 +503,15 @@ export class DevCharactersView {
       `;
     }).join('');
 
+    const locoLabel =
+      this.lastLocomotionMode === 'idle'
+        ? 'Quieto'
+        : this.lastLocomotionMode === 'walk'
+          ? 'Caminar'
+          : 'Correr';
+    const isLocoActive =
+      this.previewMode === 'idle' || this.previewMode === 'walk' || this.previewMode === 'run';
+
     const stageVisualHtml = entry.spriteSheetUrl
       ? `
           <canvas
@@ -506,13 +520,23 @@ export class DevCharactersView {
             width="192"
             height="192"
           ></canvas>
-          <div class="dev-char-stage-btns">
-            <button type="button" class="dev-mini-btn ${this.previewDirection === 'front' ? 'dev-btn-primary' : ''}" data-dev-dir="front">Frente</button>
-            <button type="button" class="dev-mini-btn ${this.previewDirection === 'side' ? 'dev-btn-primary' : ''}" data-dev-dir="side">Perfil</button>
-            <button type="button" class="dev-mini-btn ${this.previewDirection === 'back' ? 'dev-btn-primary' : ''}" data-dev-dir="back">Espalda</button>
-            <button type="button" class="dev-mini-btn ${this.previewWalking ? 'dev-btn-primary' : ''}" data-dev-toggle-walk>
-              ${this.previewWalking ? '❚❚ Quieto' : '▶ Caminar'}
-            </button>
+          <div class="dev-char-stage-rows">
+            <div class="dev-char-stage-row dev-char-dir-row">
+              <button type="button" class="dev-mini-btn ${this.previewDirection === 'front' ? 'dev-btn-primary' : ''}" data-dev-dir="front">Frente</button>
+              <button type="button" class="dev-mini-btn ${this.previewDirection === 'side' ? 'dev-btn-primary' : ''}" data-dev-dir="side">Perfil</button>
+              <button type="button" class="dev-mini-btn ${this.previewDirection === 'back' ? 'dev-btn-primary' : ''}" data-dev-dir="back">Espalda</button>
+            </div>
+            <div class="dev-char-stage-row dev-char-anim-row">
+              <button
+                type="button"
+                class="dev-mini-btn ${isLocoActive ? 'dev-btn-primary' : ''}"
+                data-dev-cycle-loco
+                title="Alternar entre Quieto, Caminar y Correr"
+              >${locoLabel}</button>
+              <button type="button" class="dev-mini-btn ${this.previewMode === 'sleep' ? 'dev-btn-primary' : ''}" data-dev-emote="sleep" title="Vista previa: quedarse dormido">Dormir</button>
+              <button type="button" class="dev-mini-btn ${this.previewMode === 'whistle' ? 'dev-btn-primary' : ''}" data-dev-emote="whistle" title="Vista previa: silbar melodía">Silbar</button>
+              <button type="button" class="dev-mini-btn ${this.previewMode === 'play' ? 'dev-btn-primary' : ''}" data-dev-emote="play" title="Vista previa: distraerse / jugar">Jugar</button>
+            </div>
           </div>
         `
       : `
@@ -697,12 +721,48 @@ export class DevCharactersView {
       });
     });
 
-    const walkBtn = this.root.querySelector<HTMLButtonElement>('[data-dev-toggle-walk]');
-    walkBtn?.addEventListener('click', () => {
-      this.previewWalking = !this.previewWalking;
-      this.spritePreview?.setWalking(this.previewWalking);
-      walkBtn.textContent = this.previewWalking ? '❚❚ Quieto' : '▶ Caminar';
-      walkBtn.classList.toggle('dev-btn-primary', this.previewWalking);
+    const syncAnimButtons = (): void => {
+      const locoBtn = this.root.querySelector<HTMLButtonElement>('[data-dev-cycle-loco]');
+      const isLoco =
+        this.previewMode === 'idle' || this.previewMode === 'walk' || this.previewMode === 'run';
+      if (locoBtn) {
+        locoBtn.textContent =
+          this.lastLocomotionMode === 'idle'
+            ? 'Quieto'
+            : this.lastLocomotionMode === 'walk'
+              ? 'Caminar'
+              : 'Correr';
+        locoBtn.classList.toggle('dev-btn-primary', isLoco);
+      }
+      this.root.querySelectorAll<HTMLButtonElement>('[data-dev-emote]').forEach((btn) => {
+        btn.classList.toggle('dev-btn-primary', btn.dataset.devEmote === this.previewMode);
+      });
+    };
+
+    const cycleBtn = this.root.querySelector<HTMLButtonElement>('[data-dev-cycle-loco]');
+    cycleBtn?.addEventListener('click', () => {
+      const isLoco =
+        this.previewMode === 'idle' || this.previewMode === 'walk' || this.previewMode === 'run';
+      if (!isLoco) {
+        this.previewMode = this.lastLocomotionMode;
+      } else {
+        const order: readonly ('idle' | 'walk' | 'run')[] = ['idle', 'walk', 'run'];
+        const nextIdx = (order.indexOf(this.lastLocomotionMode) + 1) % order.length;
+        this.lastLocomotionMode = order[nextIdx];
+        this.previewMode = this.lastLocomotionMode;
+      }
+      this.spritePreview?.setMode(this.previewMode);
+      syncAnimButtons();
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-dev-emote]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const emote = btn.dataset.devEmote as 'sleep' | 'whistle' | 'play' | undefined;
+        if (!emote) return;
+        this.previewMode = this.previewMode === emote ? this.lastLocomotionMode : emote;
+        this.spritePreview?.setMode(this.previewMode);
+        syncAnimButtons();
+      });
     });
 
     this.root
@@ -807,6 +867,7 @@ export class DevCharactersView {
       spriteSheetUrl: selected.spriteSheetUrl,
       portraitUrl: selected.portraitUrl ?? selected.spriteSheetUrl,
       baseStats: { ...selected.baseStats },
+      faceRig: selected.faceRig,
       createdAt: new Date().toISOString(),
     };
 

@@ -1,21 +1,26 @@
 import * as THREE from 'three';
 import { getAssetById } from '../../assets/library';
+import type { CharacterFaceRig } from '../../core/characters';
 import { findObjectsAt, type MapDocument, type PlacedObject } from '../../core/map-editor';
 import type { WorldCameraSettings } from '../../core/services/camera-settings';
 import type { Vector2 } from '../../core/types';
 import {
   buildObjectInteractionMenu,
   buildWorldCollisionMap,
+  createInitialIdleEmoteState,
   createInitialJumpState,
   createInitialPlayerState,
   findApproachTileForObject,
   findWorldPath,
   getSurfaceElevationAt,
   isInteractiveWorldAsset,
+  resetIdleEmoteState,
+  stepIdleEmoteState,
   stepPlayerJump,
   stepPlayerState,
   triggerPlayerJump,
   type ObjectInteractionMenu,
+  type PlayerIdleEmoteState,
   type PlayerJumpState,
   type PlayerState,
   type Waypoint,
@@ -46,6 +51,9 @@ export interface WorldViewportOptions {
   container: HTMLElement;
   map: MapDocument;
   characterSpriteSheetUrl?: string;
+  characterFaceRig?: CharacterFaceRig;
+  playerName?: string | null;
+  showNameplate?: boolean;
   cameraSettings?: Readonly<WorldCameraSettings>;
   onCameraChange?: (snapshot: WorldCameraSnapshot) => void;
   onPauseToggle?: () => void;
@@ -90,6 +98,7 @@ export class WorldViewport {
   private collisionMap: WorldCollisionMap;
   private playerState: PlayerState;
   private jumpState: PlayerJumpState = createInitialJumpState();
+  private idleEmoteState: PlayerIdleEmoteState = createInitialIdleEmoteState();
   private sprintDustTimer = 0;
 
   private readonly keysPressed = new Set<string>();
@@ -165,6 +174,9 @@ export class WorldViewport {
     this.propsLayer = new PropsRenderLayer(this.textureCache, this.pixelPalette);
     this.playerMesh = new PlayerCharacterMesh({
       spriteSheetUrl: options.characterSpriteSheetUrl,
+      faceRig: options.characterFaceRig,
+      playerName: options.playerName,
+      showNameplate: options.showNameplate,
     });
     this.dustParticles = new WorldDustParticles();
 
@@ -231,6 +243,7 @@ export class WorldViewport {
     this.collisionMap = buildWorldCollisionMap(map);
     this.playerState = createInitialPlayerState(map, this.collisionMap);
     this.jumpState = createInitialJumpState();
+    this.idleEmoteState = createInitialIdleEmoteState();
     this.followCamera.setMapBounds(map.width, map.height);
     this.rebuildSceneForCurrentMap();
   }
@@ -242,6 +255,7 @@ export class WorldViewport {
       this.joystickVector = { x: 0, y: 0 };
       this.leftPointerDown = null;
       this.clearHoverHighlight();
+      this.playerMesh.setHovered(false);
       this.followCamera.cancelInteractions();
     }
   }
@@ -274,8 +288,16 @@ export class WorldViewport {
     this.followCamera.resetView();
   }
 
-  public setCharacterSpriteSheet(url: string): void {
-    this.playerMesh.setSpriteSheet(url);
+  public setCharacterSpriteSheet(url: string, faceRig?: CharacterFaceRig): void {
+    this.playerMesh.setSpriteSheet(url, faceRig);
+  }
+
+  public setNameplateVisible(visible: boolean): void {
+    this.playerMesh.setNameplateVisible(visible);
+  }
+
+  public notifyPlayerAction(): void {
+    this.idleEmoteState = resetIdleEmoteState(this.idleEmoteState);
   }
 
   /**
@@ -283,6 +305,7 @@ export class WorldViewport {
    */
   public triggerJump(): void {
     if (this.paused) return;
+    this.idleEmoteState = resetIdleEmoteState(this.idleEmoteState);
     const next = triggerPlayerJump(this.jumpState);
     if (next.justJumped) {
       this.jumpState = next;
@@ -389,11 +412,13 @@ export class WorldViewport {
     this.joystickVector = { x: 0, y: 0 };
     this.leftPointerDown = null;
     this.clearHoverHighlight();
+    this.playerMesh.setHovered(false);
     this.followCamera.cancelInteractions();
   };
 
   private readonly handleCanvasPointerDown = (event: PointerEvent): void => {
     if (this.paused || event.button !== 0 || event.pointerType === 'touch') return;
+    this.idleEmoteState = resetIdleEmoteState(this.idleEmoteState);
     const startedOnObject = this.pickInteractiveObjectAt(event.clientX, event.clientY) !== null;
     this.leftPointerDown = {
       startX: event.clientX,
@@ -443,10 +468,19 @@ export class WorldViewport {
       this.propsLayer.setHoveredObject(nextUid, 'select');
       this.renderer.domElement.style.cursor = nextUid ? 'pointer' : '';
     }
+
+    this.playerMesh.setHovered(this.isPointerOverPlayer(event.clientX, event.clientY));
   };
+
+  private isPointerOverPlayer(clientX: number, clientY: number): boolean {
+    const raycaster = this.followCamera.createRaycasterFromScreen(clientX, clientY);
+    if (!raycaster) return false;
+    return raycaster.intersectObjects(this.playerMesh.getHoverTargetMeshes(), false).length > 0;
+  }
 
   private readonly handleCanvasPointerLeave = (): void => {
     this.clearHoverHighlight();
+    this.playerMesh.setHovered(false);
   };
 
   private readonly handleWindowPointerUp = (event: PointerEvent): void => {
@@ -818,8 +852,22 @@ export class WorldViewport {
           this.sprintDustTimer = 0.1;
         }
 
+        const isPlayerActive =
+          this.playerState.isMoving ||
+          this.jumpState.isJumping ||
+          hasManualMove ||
+          this.autoPath.length > 0 ||
+          Boolean(this.leftPointerDown);
+        this.idleEmoteState = stepIdleEmoteState(this.idleEmoteState, dtSec, isPlayerActive);
+
         const activeYaw = this.followCamera.getYawRad();
-        this.playerMesh.syncFromState(this.playerState, dtSec, activeYaw, this.jumpState);
+        this.playerMesh.syncFromState(
+          this.playerState,
+          dtSec,
+          activeYaw,
+          this.jumpState,
+          this.idleEmoteState
+        );
         this.dustParticles.update(dtSec, activeYaw);
         if (this.playerState.isMoving) {
           this.followCamera.clearPeekOffset();

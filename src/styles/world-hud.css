@@ -777,6 +777,28 @@
   cursor: pointer;
 }
 
+.world-pause-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(20, 14, 18, 0.38);
+  border: 1px solid rgba(243, 199, 132, 0.22);
+  color: var(--linen);
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.world-pause-toggle-row input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--honey-gold);
+  cursor: pointer;
+}
+
 .world-pause-actions {
   display: flex;
   flex-direction: column;
