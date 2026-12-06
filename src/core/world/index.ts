@@ -40,3 +40,14 @@ export {
   type MovementInput,
   type PlayerState,
 } from './player-controller';
+export {
+  computeDirectionalSpritePose,
+  normalizeSignedAngleRad,
+  resolveSpriteFacing,
+  resolveWalkFrameColumn,
+  SPRITE_ROW_INDEX,
+  type DirectionalSpritePose,
+  type SpriteFacingRow,
+  type SpriteFacingState,
+  type SpriteFrameCol,
+} from './player-sprite-direction';

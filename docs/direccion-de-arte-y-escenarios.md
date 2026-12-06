@@ -1,7 +1,7 @@
 # Dirección de Arte, Cámara y Escenarios — Kymos
 
 > **Estado:** Definición base aprobada en la rama `#003` (`003-feature-conceptos-escenarios-y-estilo`).
-> **Galería interactiva local:** `http://localhost:5173/concepts/index.html` (`public/concepts/escenarios/`).
+> **Galería de referencia local (fuera de `public/` y del build):** `Kymos/referencias/concepts/index.html` (`referencias/concepts/escenarios/`).
 
 ---
 

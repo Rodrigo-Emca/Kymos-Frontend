@@ -1,42 +1,69 @@
 import * as THREE from 'three';
-import type { PlayerState } from '../../core/world';
+import {
+  computeDirectionalSpritePose,
+  type SpriteFacingState,
+  type PlayerState,
+} from '../../core/world';
+import { DEFAULT_YAW_RAD, ISO_PITCH_RAD } from '../editor/camera-math';
+
+const FORESHORTEN_COMPENSATION = 1 / Math.cos(ISO_PITCH_RAD);
+const SHEET_COLS = 3;
+const SHEET_ROWS = 3;
 
 /**
- * Modelo 3D estilizado Soft Pixel Art / HD-2D del personaje viajero de Kymos.
- * Proporciones acogedoras (~1.18 tiles de altura) diseñadas para armonizar con
- * la cabaña (3.2 tiles), cercas (0.8 tiles) y árboles de la Biblioteca de Recursos.
+ * Altura base del billboard del personaje (en tiles).
+ * Con la compensación isométrica (1 / cos(35.26°)), el cuerpo ocupa ~1.18 tiles
+ * y las astas alcanzan ~1.48 tiles, armonizando con cercas (0.8), cabaña (3.2) y árboles (2.4+).
+ */
+const DEFAULT_CHARACTER_SIZE_TILES = 1.56;
+/** Compensa el margen inferior transparente de 10px/192px del spritesheet para apoyar los pies en la sombra. */
+const GROUND_BASELINE_OFFSET_RATIO = 0.05;
+
+export const DEFAULT_CHARACTER_SPRITESHEET_URL =
+  './assets/characters/vulpes-cervus/spritesheet.png';
+
+export interface PlayerCharacterMeshOptions {
+  spriteSheetUrl?: string;
+  sizeTiles?: number;
+}
+
+/**
+ * Personaje jugable Soft Pixel Art / HD-2D en Billboard direccional (estilo Octopath Traveler /
+ * Ragnarok Online): un plano 2D orientado dinámicamente hacia la cámara horizontal (`Q`/`E`) que
+ * selecciona automáticamente Frente, Costado (espejado izquierda/derecha) o Espalda según el
+ * ángulo relativo entre la dirección del personaje y la cámara, animando reposo, caminata y carrera.
  */
 export class PlayerCharacterMesh {
   public readonly group = new THREE.Group();
 
-  private readonly bodyRig = new THREE.Group();
-  private readonly leftLegPivot = new THREE.Group();
-  private readonly rightLegPivot = new THREE.Group();
-  private readonly leftArmPivot = new THREE.Group();
-  private readonly rightArmPivot = new THREE.Group();
+  private readonly billboardPivot = new THREE.Group();
+  private readonly spriteMesh: THREE.Mesh;
+  private readonly spriteMaterial: THREE.MeshBasicMaterial;
   private readonly shadowMesh: THREE.Mesh;
+  private readonly textureLoader = new THREE.TextureLoader();
 
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
   private readonly ownedMaterials: THREE.Material[] = [];
+  private spriteTexture: THREE.Texture | null = null;
 
+  private readonly baseWidth: number;
+  private readonly baseHeight: number;
+  private readonly groundOffsetY: number;
+
+  private currentCameraYaw = DEFAULT_YAW_RAD;
+  private lastFacing: SpriteFacingState | undefined;
+  private lastAppliedRow = -1;
+  private lastAppliedCol = -1;
   private idleTime = 0;
 
-  constructor() {
-    const matSkin = this.createMat(0xf4cda8);
-    const matHair = this.createMat(0x523428);
-    const matTunic = this.createMat(0x567746);
-    const matScarf = this.createMat(0xc86d51);
-    const matBelt = this.createMat(0x4d352b);
-    const matBoots = this.createMat(0x3c2720);
-    const matPack = this.createMat(0x8a5b3c);
-    const matHat = this.createMat(0xdca963);
-    const matHatBand = this.createMat(0x7d4431);
-    const matEyes = this.createMat(0x231815);
-    const matLantern = new THREE.MeshBasicMaterial({ color: 0xffdf8e });
-    this.ownedMaterials.push(matLantern);
+  constructor(options: PlayerCharacterMeshOptions = {}) {
+    const sizeTiles = options.sizeTiles ?? DEFAULT_CHARACTER_SIZE_TILES;
+    this.baseWidth = sizeTiles * FORESHORTEN_COMPENSATION;
+    this.baseHeight = sizeTiles * FORESHORTEN_COMPENSATION;
+    this.groundOffsetY = -this.baseHeight * GROUND_BASELINE_OFFSET_RATIO;
 
     // Sombra suave de contacto pegada al suelo/puente
-    const shadowGeo = new THREE.CircleGeometry(0.36, 18);
+    const shadowGeo = new THREE.CircleGeometry(0.4, 20);
     shadowGeo.rotateX(-Math.PI / 2);
     const shadowMat = new THREE.MeshBasicMaterial({
       color: 0x1b1114,
@@ -50,81 +77,121 @@ export class PlayerCharacterMesh {
     this.shadowMesh.position.y = 0.025;
     this.group.add(this.shadowMesh);
 
-    // Piernas articuladas
-    this.leftLegPivot.position.set(-0.1, 0.32, 0);
-    this.rightLegPivot.position.set(0.1, 0.32, 0);
-    this.addBox(this.leftLegPivot, 0.13, 0.3, 0.14, matBoots, 0, -0.15, 0);
-    this.addBox(this.rightLegPivot, 0.13, 0.3, 0.14, matBoots, 0, -0.15, 0);
-    this.bodyRig.add(this.leftLegPivot, this.rightLegPivot);
+    // Plano anclado en base-centro (y = 0 en los pies)
+    const planeGeo = new THREE.PlaneGeometry(1, 1);
+    planeGeo.translate(0, 0.5, 0);
+    this.ownedGeometries.push(planeGeo);
 
-    // Torso (túnica cálida de viajero + cinturón + bufanda terracota)
-    this.addBox(this.bodyRig, 0.36, 0.38, 0.24, matTunic, 0, 0.5, 0);
-    this.addBox(this.bodyRig, 0.38, 0.08, 0.26, matBelt, 0, 0.37, 0);
-    this.addBox(this.bodyRig, 0.39, 0.09, 0.27, matScarf, 0, 0.68, 0);
-    // Punta corta de la bufanda hacia atrás
-    this.addBox(this.bodyRig, 0.1, 0.18, 0.06, matScarf, 0.11, 0.57, -0.15, 0.15, 0, 0);
+    this.spriteMaterial = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      alphaTest: 0.35,
+      side: THREE.DoubleSide,
+    });
+    this.ownedMaterials.push(this.spriteMaterial);
 
-    // Mochila artesanal con pequeño farolito cálido en la espalda (-Z)
-    this.addBox(this.bodyRig, 0.26, 0.28, 0.14, matPack, 0, 0.51, -0.17);
-    this.addBox(this.bodyRig, 0.28, 0.06, 0.16, matBelt, 0, 0.62, -0.17);
-    this.addBox(this.bodyRig, 0.08, 0.1, 0.08, matLantern, -0.13, 0.42, -0.22);
+    this.spriteMesh = new THREE.Mesh(planeGeo, this.spriteMaterial);
+    this.spriteMesh.scale.set(this.baseWidth, this.baseHeight, 1);
+    this.spriteMesh.position.y = this.groundOffsetY;
+    this.spriteMesh.renderOrder = 2;
 
-    // Brazos articulados
-    this.leftArmPivot.position.set(-0.23, 0.64, 0);
-    this.rightArmPivot.position.set(0.23, 0.64, 0);
-    this.addBox(this.leftArmPivot, 0.11, 0.28, 0.12, matTunic, 0, -0.12, 0);
-    this.addBox(this.leftArmPivot, 0.1, 0.08, 0.1, matSkin, 0, -0.27, 0);
-    this.addBox(this.rightArmPivot, 0.11, 0.28, 0.12, matTunic, 0, -0.12, 0);
-    this.addBox(this.rightArmPivot, 0.1, 0.08, 0.1, matSkin, 0, -0.27, 0);
-    this.bodyRig.add(this.leftArmPivot, this.rightArmPivot);
+    this.billboardPivot.add(this.spriteMesh);
+    this.group.add(this.billboardPivot);
 
-    // Cabeza + flequillo + ojos + sombrero cálido de ala suave
-    this.addBox(this.bodyRig, 0.32, 0.3, 0.3, matSkin, 0, 0.86, 0);
-    this.addBox(this.bodyRig, 0.34, 0.14, 0.32, matHair, 0, 0.94, -0.02);
-    this.addBox(this.bodyRig, 0.34, 0.18, 0.08, matHair, 0, 0.84, -0.14);
-    // Ojos mirando hacia +Z (frente del personaje)
-    this.addBox(this.bodyRig, 0.05, 0.06, 0.03, matEyes, -0.075, 0.85, 0.15);
-    this.addBox(this.bodyRig, 0.05, 0.06, 0.03, matEyes, 0.075, 0.85, 0.15);
-    // Sombrero de campo cálido
-    this.addBox(this.bodyRig, 0.52, 0.05, 0.5, matHat, 0, 1.01, 0);
-    this.addBox(this.bodyRig, 0.34, 0.14, 0.34, matHat, 0, 1.1, 0);
-    this.addBox(this.bodyRig, 0.355, 0.045, 0.355, matHatBand, 0, 1.05, 0);
-
-    this.group.add(this.bodyRig);
+    this.setSpriteSheet(options.spriteSheetUrl ?? DEFAULT_CHARACTER_SPRITESHEET_URL);
   }
 
-  public syncFromState(state: PlayerState, dtSec: number): void {
+  /**
+   * Carga un spritesheet 3×3 (Fila 0: Frente, Fila 1: Costado derecho, Fila 2: Espalda;
+   * Col 0: Reposo, Col 1: Paso A, Col 2: Paso B) con filtrado nítido Soft Pixel Art.
+   */
+  public setSpriteSheet(url: string): void {
+    const prevTex = this.spriteTexture;
+    const texture = this.textureLoader.load(url, (loaded) => {
+      loaded.needsUpdate = true;
+    });
+
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.magFilter = THREE.NearestFilter;
+    texture.minFilter = THREE.LinearFilter;
+    texture.generateMipmaps = false;
+    texture.wrapS = THREE.ClampToEdgeWrapping;
+    texture.wrapT = THREE.ClampToEdgeWrapping;
+    texture.repeat.set(1 / SHEET_COLS, 1 / SHEET_ROWS);
+    texture.offset.set(0, (SHEET_ROWS - 1) / SHEET_ROWS);
+
+    this.spriteTexture = texture;
+    this.spriteMaterial.map = texture;
+    this.spriteMaterial.needsUpdate = true;
+    this.lastAppliedRow = -1;
+    this.lastAppliedCol = -1;
+
+    if (prevTex) {
+      prevTex.dispose();
+    }
+  }
+
+  /**
+   * Sincroniza la orientación del billboard y su frame direccional cuando la cámara rota (`Q`/`E`),
+   * incluso si el personaje está quieto en reposo.
+   */
+  public updateCameraYaw(cameraYawRad: number, state: PlayerState): void {
+    this.currentCameraYaw = cameraYawRad;
+    this.billboardPivot.rotation.y = cameraYawRad;
+    this.applyDirectionalPose(state);
+  }
+
+  public syncFromState(
+    state: PlayerState,
+    dtSec: number,
+    cameraYawRad = this.currentCameraYaw
+  ): void {
     this.idleTime += dtSec;
+    this.currentCameraYaw = cameraYawRad;
 
     this.group.position.set(state.x, state.y, state.z);
-    this.bodyRig.rotation.y = state.facingRad;
+    this.billboardPivot.rotation.y = cameraYawRad;
+
+    const pose = this.applyDirectionalPose(state);
+    const signX = pose.flipX ? -1 : 1;
 
     if (state.isMoving) {
-      const swing = Math.sin(state.walkCycle);
-      const legAmp = state.isSprinting ? 0.68 : 0.48;
-      const armAmp = state.isSprinting ? 0.58 : 0.4;
-      const bob = Math.abs(Math.sin(state.walkCycle)) * (state.isSprinting ? 0.09 : 0.06);
+      const bounce = Math.abs(Math.sin(state.walkCycle)) * (state.isSprinting ? 0.08 : 0.04);
+      const squash = Math.sin(state.walkCycle * 2) * (state.isSprinting ? 0.025 : 0.012);
+      // Inclinación sutil hacia adelante SOLO en perfil lateral; de frente y de espaldas el torso
+      // permanece erguido (sin contoneo lateral artificial).
+      const sideLean =
+        pose.row === 'side'
+          ? (pose.flipX ? 1 : -1) * (state.isSprinting ? 0.055 : 0.022)
+          : 0;
+      const tiltSettle = Math.min(1, dtSec * 16);
 
-      this.leftLegPivot.rotation.x = swing * legAmp;
-      this.rightLegPivot.rotation.x = -swing * legAmp;
-      this.leftArmPivot.rotation.x = -swing * armAmp;
-      this.rightArmPivot.rotation.x = swing * armAmp;
-      this.bodyRig.position.y = bob;
-      this.bodyRig.rotation.z = Math.sin(state.walkCycle) * 0.035;
-      this.shadowMesh.scale.setScalar(1 - bob * 0.65);
+      this.spriteMesh.position.y = this.groundOffsetY + bounce;
+      this.spriteMesh.scale.set(
+        signX * this.baseWidth * (1 - squash * 0.4),
+        this.baseHeight * (1 + squash),
+        1
+      );
+      this.spriteMesh.rotation.z += (sideLean - this.spriteMesh.rotation.z) * tiltSettle;
+      this.shadowMesh.scale.setScalar(1 - bounce * 1.15);
     } else {
-      const settle = Math.min(1, dtSec * 12);
-      this.leftLegPivot.rotation.x *= 1 - settle;
-      this.rightLegPivot.rotation.x *= 1 - settle;
-      this.leftArmPivot.rotation.x *= 1 - settle;
-      this.rightArmPivot.rotation.x *= 1 - settle;
-      this.bodyRig.rotation.z *= 1 - settle;
-      this.bodyRig.position.y = Math.sin(this.idleTime * 2.4) * 0.015;
+      const breathe = Math.sin(this.idleTime * 2.6);
+      const settle = Math.min(1, dtSec * 14);
+      this.spriteMesh.position.y = this.groundOffsetY;
+      this.spriteMesh.scale.set(
+        signX * this.baseWidth * (1 - breathe * 0.008),
+        this.baseHeight * (1 + breathe * 0.014),
+        1
+      );
+      this.spriteMesh.rotation.z *= 1 - settle;
       this.shadowMesh.scale.setScalar(1);
     }
   }
 
   public dispose(): void {
+    if (this.spriteTexture) {
+      this.spriteTexture.dispose();
+      this.spriteTexture = null;
+    }
     for (const geo of this.ownedGeometries) {
       geo.dispose();
     }
@@ -135,33 +202,33 @@ export class PlayerCharacterMesh {
     this.ownedMaterials.length = 0;
   }
 
-  private createMat(hexColor: number): THREE.MeshLambertMaterial {
-    const mat = new THREE.MeshLambertMaterial({ color: hexColor });
-    this.ownedMaterials.push(mat);
-    return mat;
-  }
+  private applyDirectionalPose(state: PlayerState): { row: string; flipX: boolean } {
+    const pose = computeDirectionalSpritePose(
+      state.facingRad,
+      this.currentCameraYaw,
+      state.isMoving,
+      state.walkCycle,
+      this.lastFacing
+    );
+    this.lastFacing = { row: pose.row, flipX: pose.flipX };
 
-  private addBox(
-    parent: THREE.Object3D,
-    w: number,
-    h: number,
-    d: number,
-    material: THREE.Material,
-    x: number,
-    y: number,
-    z: number,
-    rotX = 0,
-    rotY = 0,
-    rotZ = 0
-  ): THREE.Mesh {
-    const geo = new THREE.BoxGeometry(w, h, d);
-    this.ownedGeometries.push(geo);
-    const mesh = new THREE.Mesh(geo, material);
-    mesh.position.set(x, y, z);
-    mesh.rotation.set(rotX, rotY, rotZ);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    parent.add(mesh);
-    return mesh;
+    if (
+      this.spriteTexture &&
+      (pose.rowIndex !== this.lastAppliedRow || pose.colIndex !== this.lastAppliedCol)
+    ) {
+      this.spriteTexture.offset.set(
+        pose.colIndex / SHEET_COLS,
+        (SHEET_ROWS - 1 - pose.rowIndex) / SHEET_ROWS
+      );
+      this.lastAppliedRow = pose.rowIndex;
+      this.lastAppliedCol = pose.colIndex;
+    }
+
+    const signX = pose.flipX ? -1 : 1;
+    if (Math.sign(this.spriteMesh.scale.x) !== signX) {
+      this.spriteMesh.scale.x = signX * Math.abs(this.spriteMesh.scale.x);
+    }
+
+    return pose;
   }
 }

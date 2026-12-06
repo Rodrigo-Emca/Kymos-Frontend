@@ -47,6 +47,7 @@ src/
 │   │   ├── map-loader.ts            # Cargador de mapas reales desde public/maps/ con fallback
 │   │   ├── collision.ts             # Transitabilidad, puentes sobre agua, costas diagonales y deslizamiento
 │   │   ├── player-controller.ts     # Spawn seguro, movimiento 360° relativo a cámara y sprint
+│   │   ├── player-sprite-direction.ts # Ángulo relativo cámara–jugador, histéresis y ciclo de frames HD-2D
 │   │   ├── pathfinding.ts           # A* 8 direcciones, suavizado y diagnóstico de obstáculos
 │   │   ├── interactions.ts          # Catálogo de menú contextual estilo Los Sims por objeto
 │   │   └── index.ts
@@ -78,7 +79,7 @@ src/
 │   │   ├── editor-viewport.ts       # Orquestador WebGLRenderer, sombras suaves e interacción
 │   │   └── index.ts
 │   ├── world/                       # Escena HD-2D jugable en Three.js (sin herramientas del editor)
-│   │   ├── player-mesh.ts           # Modelo 3D Soft Pixel Art del personaje viajero y animación de paso
+│   │   ├── player-mesh.ts           # Billboard HD-2D direccional Soft Pixel Art (3×3 frente/costado/espalda)
 │   │   ├── follow-camera.ts         # Cámara de seguimiento (Q/E, clic rueda, clic der., zoom 75%–250%)
 │   │   ├── world-viewport.ts        # Orquestador jugable (WASD, click-to-move A*, hold-follow, picking 3D)
 │   │   └── index.ts

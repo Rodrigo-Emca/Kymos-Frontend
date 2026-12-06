@@ -8,6 +8,7 @@
 ## Arquitectura y Guías Técnicas
 * [arquitectura-modular.md](./arquitectura-modular.md) — Mapa de carpetas, reglas de modularidad, límites de tamaño y dependencias permitidas.
 * [direccion-de-arte-y-escenarios.md](./direccion-de-arte-y-escenarios.md) — Estilo visual oficial (**Soft Pixel Art / HD-2D**), cámara isométrica 3/4, diseño de la parcela inicial y galería de conceptos.
+* [biblia-de-personajes.md](./biblia-de-personajes.md) — **Biblia de Personajes:** reglas inamovibles (bípedos, Soft Pixel Art, nomenclatura latina), matriz de 9 especies base y 36 híbridos, 8 atributos definitivos y *trade-offs*.
 * [guia-plataformas-web-mobile-pc.md](./guia-plataformas-web-mobile-pc.md) — Compilación y distribución para **Navegador Web**, **Mobile** y **PC (Portable + Instalador NSIS)**.
 
 ## Tableros Vivos de Seguimiento
@@ -22,3 +23,4 @@
 * [03 - Exploración visual, galería de conceptos y dirección de arte HD-2D.md](./03%20-%20Exploraci%C3%B3n%20visual%2C%20galer%C3%ADa%20de%20conceptos%20y%20direcci%C3%B3n%20de%20arte%20HD-2D.md)
 * [04 - Biblioteca de recursos, visor HD-2D 3D y editor de mapas.md](./04%20-%20Biblioteca%20de%20recursos%2C%20visor%20HD-2D%203D%20y%20editor%20de%20mapas.md)
 * [05 - Vertical Slice jugable, mundo HD-2D, personaje y navegación.md](./05%20-%20Vertical%20Slice%20jugable%2C%20mundo%20HD-2D%2C%20personaje%20y%20navegaci%C3%B3n.md)
+* [06 - Biblia de personajes y piloto Billboard HD-2D (Vulpes-Cervus).md](./06%20-%20Biblia%20de%20personajes%20y%20piloto%20Billboard%20HD-2D%20(Vulpes-Cervus).md)

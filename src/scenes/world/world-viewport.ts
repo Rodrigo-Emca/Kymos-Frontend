@@ -322,9 +322,10 @@ export class WorldViewport {
     this.clearHoverHighlight();
     this.terrainLayer.rebuild(this.map);
     this.propsLayer.rebuild(this.map);
-    this.playerMesh.syncFromState(this.playerState, 0);
     this.followCamera.snapTo(this.playerState.x, this.playerState.z);
-    this.propsLayer.updateCameraYaw(this.followCamera.getYawRad());
+    const yawRad = this.followCamera.getYawRad();
+    this.playerMesh.syncFromState(this.playerState, 0, yawRad);
+    this.propsLayer.updateCameraYaw(yawRad);
     this.syncSunShadowFocus();
   }
 
@@ -756,7 +757,7 @@ export class WorldViewport {
           dtSec,
           this.collisionMap
         );
-        this.playerMesh.syncFromState(this.playerState, dtSec);
+        this.playerMesh.syncFromState(this.playerState, dtSec, this.followCamera.getYawRad());
         if (this.playerState.isMoving) {
           this.followCamera.clearPeekOffset();
         }
@@ -770,7 +771,9 @@ export class WorldViewport {
 
       const yawChanged = this.followCamera.update(dtSec);
       if (yawChanged) {
-        this.propsLayer.updateCameraYaw(this.followCamera.getYawRad());
+        const yawRad = this.followCamera.getYawRad();
+        this.propsLayer.updateCameraYaw(yawRad);
+        this.playerMesh.updateCameraYaw(yawRad, this.playerState);
       }
       this.syncSunShadowFocus();
 

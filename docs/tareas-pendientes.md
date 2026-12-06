@@ -24,6 +24,10 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-016 | Arte + Biblioteca · Investigar y expandir variedad de árboles, plantas y objetos varios en Soft Pixel Art | Media | Pendiente | Pendiente |
 | T-017 | Reglas de colocación de objetos por superficie (solo tierra, solo agua, orilla/puentes y semillas solo sobre Tierra Arada) | Alta | Pendiente | Pendiente |
 | T-018 | Animaciones ambientales en juego (viento en árboles/plantas, movimiento en agua/ríos y posibles zonas de efecto pintables) | Media *(debatible)* | Pendiente | Pendiente |
+| T-019 | Personajes · Catálogo tipado de especies latinas, 8 stats base, generador aleatorio y servicio de unicidad de nombre | Alta | `#006` | Pendiente |
+| T-020 | Arte Personajes · Pipeline Soft Pixel Art con túnica inicial básica común y spritesheet direccional HD-2D (frente/costado/espalda, caminar/correr) | Alta | `#006` | En curso (Paso 1 validado) |
+| T-021 | UI Creación de Personaje · Menú al iniciar nueva aventura (nombre único + aleatorio, género, selector de especie y panel de stats) | Alta | `#006` | Pendiente |
+| T-022 | Mundo HD-2D · Integrar personaje elegido en `WorldView` con render direccional sincronizado a la rotación `Q`/`E` | Alta | `#006` | Pendiente |
 
 ---
 
@@ -193,3 +197,39 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
   - **Agua con vida:** reflejos suaves, vaivén o sentido de corriente en estanques y arroyos.
   - **Zonas de efecto pintables en el Editor (a evaluar):** herramienta tipo pincel de zonas (ej. zona de viento, corriente de río, luciérnagas u hojas cayendo) guardada como capa opcional en `kymos-map-v1` para que solo esas áreas activen el efecto en tiempo de juego.
 - **Criterio de cierre:** Definir si se aplica de forma global por tipo de objeto/terreno o mediante zonas pintables en el Editor; implementar con impacto mínimo en FPS (60 FPS en PC y móvil) y pausa limpia al congelar la simulación.
+
+---
+
+### T-019 - Personajes · Catálogo tipado de especies latinas, 8 stats base, generador aleatorio y unicidad de nombre
+- **Prioridad:** Alta
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Pendiente (Paso 3)
+- **Descripción:** Crear `src/core/characters/` (lógica pura sin DOM) con: catálogo de especies puras e híbridas (`biblia-de-personajes.md`) usando nomenclatura latina y los 8 atributos definitivos (presupuesto fijo inmutable), generador de nombres aleatorios de fantasía acogedora y servicio de validación de unicidad de nombre (formato + consulta a API/Backend con respaldo local para modo offline/dev).
+- **Criterio de cierre:** Tests unitarios en Vitest validando presupuesto de stats, unicidad case-insensitive, normalización de nombres y generador aleatorio sin duplicados inmediatos.
+
+---
+
+### T-020 - Arte Personajes · Pipeline Soft Pixel Art con túnica inicial básica y spritesheet direccional HD-2D
+- **Prioridad:** Alta
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** En curso — Paso 1 completado y validado el 06/12/2026 (`Vulpes-Cervus` + Billboard HD-2D direccional aprobado en navegador); resta Paso 2 (sumar 1–2 personajes piloto más)
+- **Descripción:** Transformar los conceptos iniciales de personajes en assets Soft Pixel Art optimizados (`public/assets/characters/`) donde **todos visten la misma túnica inicial básica** (sin ropa de rol ni herramientas, preparándolos para futuro equipamiento y baúl). Primero validar **1 personaje de prueba** sobre el mapa real hasta asegurar fluidez visual/animación sin cortes, y luego completar un **set piloto de 2 a 3 personajes bien distintos** con retratos y spritesheets direccionales (frente, espalda, costado espejable; reposo, caminata y carrera).
+- **Criterio de cierre:** Set piloto de 2 a 3 personajes disponible en `public/assets/characters/` con túnica común consistente, fondos limpios, proporciones homogéneas y movimiento validado en navegador sin glitches.
+
+---
+
+### T-021 - UI Creación de Personaje · Menú en "Iniciar nueva aventura"
+- **Prioridad:** Alta
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Pendiente
+- **Descripción:** Intercalar una vista dedicada (`src/ui/character-creator/`) al pulsar **Iniciar nueva aventura** donde el jugador ingresa su **nombre único** (con validación en vivo y botón **🎲 Aleatorio**), elige su **género**, selecciona su **especie/híbrido** de entre las opciones disponibles visualizando su retrato, nombre en latín y los **8 stats base**, y confirma para entrar al mundo.
+- **Criterio de cierre:** Flujo completo navegable con ratón, teclado y táctil; impide avanzar si el nombre está vacío, inválido o repetido; suite de tests y `npm run build` en verde.
+
+---
+
+### T-022 - Mundo HD-2D · Integrar personaje elegido en `WorldView` con render direccional
+- **Prioridad:** Alta
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Pendiente
+- **Descripción:** Conectar el perfil del personaje creado (`nombre`, `género`, `especie`, `stats`) con `WorldView` y actualizar el render del personaje en `src/scenes/world/` para mostrar el spritesheet direccional Soft Pixel Art del personaje elegido, seleccionando dinámicamente frente/costado/espalda según el ángulo relativo entre `facingRad` y `cameraYawRad` (`Q`/`E`) y animando reposo, caminata y carrera (`Shift`).
+- **Criterio de cierre:** El jugador entra al mapa jugable con el personaje seleccionado, lo ve girar correctamente respecto a la cámara en 360°, caminar/correr con fluidez y mantiene colisiones, A\* y menú contextual intactos.
