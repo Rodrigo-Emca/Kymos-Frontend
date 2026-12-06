@@ -2,7 +2,7 @@
 
 > **Fecha:** 03/12/2026 – 05/12/2026  
 > **Rama:** `004-feature-biblioteca-recursos-y-editor-mapas` (espejo en `Kymos-Frontend` y `Kymos-Backend`)  
-> **Tareas asociadas:** `T-008` (Completada), `T-009` (Completada), `T-010` (Completada), `T-011` (Completada y validada en navegador el 05/12/2026)
+> **Tareas asociadas:** `T-008` (Completada), `T-009` (Completada), `T-010` (Completada), `T-011` (Completada y validada en navegador el 05/12/2026), `T-014` (Completada el 05/12/2026)
 
 > **⚠️ Alcance y regla de Producción (NO pasa a Producción):**  
 > El **Modo Desarrollador / Editor de Mapas** (`src/ui/dev-editor/`, ruta `/#dev` y botón `🛠 Desarrollador`) es una **herramienta interna exclusiva del desarrollador** para diseñar escenarios y **NO debe incluirse ni quedar accesible en compilaciones de Producción** (Web pública, Mobile ni ejecutables PC distribuibles — ver tarea `T-014` y mejora `#12`). Cuando el juego incorpore su propia modalidad de edición/decoración de granja para el jugador, se reutilizarán únicamente piezas controladas del motor (`kymos-map-v1`, Biblioteca, visor HD-2D y mecánicas puntuales como mover/colocar objetos permitidos), nunca este editor libre.
@@ -66,6 +66,8 @@ Comandos ejecutados y verificados al validar la Fase 4 (`05/12/2026`):
 - **`npm --prefix Kymos-Frontend run build`** (`tsc --noEmit && vite build --base=./`) → **0 errores** (`1.99 s`).
 - **QA manual en navegador (`http://localhost:5173/#dev`)** validado junto al usuario: edición consecutiva, garra mecánica individual y grupal, contorno real de objetos, HUD estable al redimensionar y confirmación al borrar.
 
+### Aislamiento automático de Producción (`T-014`)
+- [src/main.ts](../src/main.ts), [src/vite-env.d.ts](../src/vite-env.d.ts) e [index.html](../index.html): el botón `#btn-dev-mode` nace oculto (`hidden`) y toda la inicialización del editor (`dev-editor.css`, importación diferida de `DevEditorView` y manejo de `/#dev`) queda protegida dentro de `if (import.meta.env.DEV)`. En compilaciones de Producción (`npm run build`, Web y ejecutables PC), Vite elimina el editor del bundle (tree-shaking: **17 módulos, `23.35 kB` JS + `6.77 kB` CSS**, sin `dev-editor.view`), elimina `#btn-dev-mode`/`#dev-editor-root` del DOM y limpia `#dev` si alguien intenta acceder manualmente.
+
 ### Próximo paso natural del editor
 - **Fase 5 (`T-012`):** guardado múltiple en `localStorage` + exportar e importar archivos `.json` (`kymos-map-v1`) para conservar mapas diseñados en `public/maps/`.
-- **Aislamiento de Producción (`T-014`):** proteger la entrada `/#dev` y el botón `🛠 Desarrollador` con `import.meta.env.DEV` (o flag explícito de desarrollo) antes de integrar a `main` o generar builds distribuibles.

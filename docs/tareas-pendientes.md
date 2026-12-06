@@ -19,7 +19,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-011 | Fase 4 Editor · Herramientas de pintado, selección múltiple/mover, contorno y Biblioteca | Alta | `#004` | Completada (05/12/2026) |
 | T-012 | Fase 5 Editor · Guardado local, carga, exportación e importación de mapas `.json` | Alta | `#004` | Pendiente |
 | T-013 | Fase 6 Editor · Puente `MapLoader` para abrir mapas creados en el Editor desde la aventura | Media | Pendiente | Pendiente |
-| T-014 | Excluir el Modo Desarrollador / Editor de Mapas de compilaciones de Producción (`import.meta.env.DEV`) | Alta | Pendiente | Pendiente |
+| T-014 | Excluir el Modo Desarrollador / Editor de Mapas de compilaciones de Producción (`import.meta.env.DEV`) | Alta | `#004` | Completada (05/12/2026) |
 
 ---
 
@@ -142,7 +142,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 
 ### T-014 - Excluir el Modo Desarrollador / Editor de Mapas de compilaciones de Producción
 - **Prioridad:** Alta
-- **Rama:** Por asignar *(obligatorio antes de pasar a `main` o generar builds distribuibles de Producción)*
-- **Estado:** Pendiente
-- **Descripción:** El Editor de Mapas (`src/ui/dev-editor/`, ruta `/#dev` y botón `🛠 Desarrollador`) es una herramienta interna exclusiva del desarrollador y **no debe pasar a Producción**. Condicionar su montaje y visibilidad mediante `import.meta.env.DEV` (o flag explícito de build de desarrollo) para que Vite elimine su código del bundle de Producción (tree-shaking) y el jugador final nunca tenga acceso a él. La futura modalidad de edición/decoración de granja para jugadores se construirá aparte reutilizando solo piezas controladas del motor (`kymos-map-v1`, Biblioteca y mecánicas permitidas).
-- **Criterio de cierre:** `npm run build` en modo producción no muestra el botón `🛠 Desarrollador`, ignora `/#dev` y no empaqueta el chunk `dev-editor.view` en `dist/` ni en los ejecutables de PC.
+- **Rama:** `004-feature-biblioteca-recursos-y-editor-mapas`
+- **Estado:** Completada el 05/12/2026
+- **Descripción:** El Editor de Mapas (`src/ui/dev-editor/`, ruta `/#dev` y botón `🛠 Desarrollador`) es una herramienta interna exclusiva del desarrollador y **no debe pasar a Producción**. Se condicionó su montaje, hoja de estilos (`dev-editor.css`), ruta `/#dev` y botón `#btn-dev-mode` mediante `import.meta.env.DEV` en `src/main.ts` + clase `hidden` inicial en `index.html`. En Producción se eliminan `#btn-dev-mode` y `#dev-editor-root` del DOM y Vite descarta por completo el editor del bundle.
+- **Criterio de cierre:** Verificado con `npm run build`: `dist/` compila solo 17 módulos (`23.35 kB` JS + `6.77 kB` CSS) sin ningún chunk `dev-editor.view` ni `dev-editor.css`, y `npm test` mantiene 32/32 pruebas en verde.

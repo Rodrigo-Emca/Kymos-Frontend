@@ -13,7 +13,8 @@
 
 Completamos y validamos en navegador la **Fase 4 (`T-011`)** del **Editor de Mapas HD-2D** en `Kymos-Frontend` (`004-feature-biblioteca-recursos-y-editor-mapas`):
 
-- **Completado y validado en navegador (pendiente de commit en `Kymos-Frontend`):**
+- **Completado y commiteado en `Kymos-Frontend`:**
+  - **Fase 4 (`T-011`)** validada en navegador + **Aislamiento automático de Producción (`T-014`)** implementado con `import.meta.env.DEV` (`dist/` excluye por completo `dev-editor.view` y `dev-editor.css`: solo `23.35 kB` JS + `6.77 kB` CSS).
   - **Fix `B-003`:** cambios consecutivos ahora se renderizan al instante (sincronización de referencia `viewport.syncMap()` tras cada `commitStroke()`).
   - **Valores por defecto y HUD estable:** entra en **`↖ Seleccionar`** (cambia a **`✋ Mover`** al levantar objetos), `# Grilla` activa, `◢ Triángulos` inactivo, Biblioteca minimizada como `📚 Biblioteca ▶`, dock de cámara/vista agrupado a la derecha y layout HUD de 3 filas sin solapamientos.
   - **Garra mecánica individual y grupal:** `Clic` levanta un objeto; **`Shift + Clic`** acumula varios (y permite seguir sumando después de levantar); **`Ctrl + Shift + Clic`** selecciona conjuntos conectados del mismo tipo (vallas o huerta completa) y al soltar `Shift` se levantan en bloque respetando posición y orden.
@@ -27,9 +28,8 @@ Completamos y validamos en navegador la **Fase 4 (`T-011`)** del **Editor de Map
 
 ## Qué hacer a continuación
 
-1. **Commitear la Fase 4 (`T-011`) + documentación** en `Kymos-Frontend` (`004-feature-biblioteca-recursos-y-editor-mapas`).
-2. **Fase 5 (`T-012`) — Persistencia de mapas del Editor:** guardado múltiple en `localStorage` + exportar e importar archivos `.json` (`kymos-map-v1`) para conservar los escenarios creados en `Kymos-Frontend/public/maps/`.
-3. **Aislamiento de Producción (`T-014`):** proteger `/#dev` y el botón `🛠 Desarrollador` con `import.meta.env.DEV` para que el editor nunca se compile en builds de Producción (`dist/`, `PC-PORTABLE`, `PC-INSTALADOR`).
+1. **Fase 5 (`T-012`) — Persistencia de mapas del Editor:** guardado múltiple en `localStorage` + exportar e importar archivos `.json` (`kymos-map-v1`) para conservar los escenarios creados en `Kymos-Frontend/public/maps/`.
+2. **Backend (`T-002`):** crear schemas `dev`/`develop` en Supabase y módulo `src/db/` con `pg` cuando se avance con persistencia en la nube.
 
 ---
 

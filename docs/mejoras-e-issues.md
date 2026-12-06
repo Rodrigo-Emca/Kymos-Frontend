@@ -17,7 +17,7 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 09 | Pulir arte del fondo de la pantalla inicial (ilustración dedicada o parallax con capas) | Mejora | No realizada |
 | 10 | Pantallas de carga y transiciones de zona en vista diorama 2.5D con horizonte | Mejora | No realizada |
 | 11 | Reemplazar los 7 sprites pequeños "Base v1" restantes por láminas HD-2D dedicadas | Mejora | No realizada |
-| 12 | Aislar el Editor de Desarrollador fuera de Producción y reutilizar piezas en el Modo Granja del jugador | Arquitectura / Mejora | No realizada |
+| 12 | Aislar el Editor de Desarrollador fuera de Producción y reutilizar piezas en el Modo Granja del jugador | Arquitectura / Mejora | Parcial (Aislamiento en Producción completado el 05/12/2026 · Modo Granja pendiente) |
 | 13 | Capas de diagnóstico en el Editor de Desarrollador (caminabilidad `walkable` y puntos de aparición) | Mejora | No realizada |
 
 ---
@@ -212,8 +212,8 @@ Ejecutar `npm test` (`tests/asset-library.test.ts`) e inspeccionar visualmente l
 ### 12 - Aislar el Editor de Desarrollador fuera de Producción y reutilizar piezas en el Modo Granja del jugador
 
 - **Tipo:** Arquitectura / Mejora
-- **Prioridad:** Alta *(obligatorio antes de release a `main` / Producción)*
-- **Estado:** No realizada *(registrada también como tarea `T-014`)*
+- **Prioridad:** Alta *(exclusión en Producción completada; reutilización en Modo Granja para etapa jugable)*
+- **Estado:** Parcial — Parte 1 (**Aislamiento en Producción**, `T-014`) realizada el 05/12/2026 en `04 - Biblioteca de recursos, visor HD-2D 3D y editor de mapas.md`; Parte 2 (reutilización controlada en el Modo Edición de Granja del jugador) pendiente para cuando exista el mundo jugable.
 
 #### 1. Problema / Mejora que dispara este desarrollo
 El **Editor de Mapas de Desarrollador** (`src/ui/dev-editor/`, ruta `/#dev` y botón `🛠 Desarrollador`) es una herramienta interna de creación de mundos y **no debe pasar a Producción** ni quedar expuesta al jugador final. El jugador sí contará en el futuro con una modalidad de juego para editar/decorar su granja, pero bajo reglas y límites propios de partida (sin pintado libre de biomas, sin creación arbitraria de mapas ni herramientas de desarrollador).
