@@ -1,3 +1,4 @@
+import { getAssetById } from '../../assets/library/catalog';
 import type { TileFootprint } from '../../assets/library/types';
 import { generateMapId, getTerrainAt, isInBounds } from './map-factory';
 import type {
@@ -146,6 +147,34 @@ export function paintTerrainBrush(
   return changed;
 }
 
+export function paintTerrainRect(
+  map: MapDocument,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  terrainId: string,
+  nowIso?: string
+): number {
+  if (!terrainId.trim()) return 0;
+
+  const minX = Math.max(0, Math.min(x0, x1));
+  const maxX = Math.min(map.width - 1, Math.max(x0, x1));
+  const minY = Math.max(0, Math.min(y0, y1));
+  const maxY = Math.min(map.height - 1, Math.max(y0, y1));
+  let changed = 0;
+
+  for (let y = minY; y <= maxY; y += 1) {
+    for (let x = minX; x <= maxX; x += 1) {
+      if (paintTerrainTile(map, x, y, terrainId, nowIso)) {
+        changed += 1;
+      }
+    }
+  }
+
+  return changed;
+}
+
 export function floodFillTerrain(
   map: MapDocument,
   startX: number,
@@ -213,6 +242,26 @@ function rectsOverlap(
   return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
 }
 
+function canObjectsCoexist(assetIdA?: string, assetIdB?: string): boolean {
+  if (!assetIdA || !assetIdB || assetIdA === assetIdB) return false;
+  const a = getAssetById(assetIdA);
+  const b = getAssetById(assetIdB);
+  if (!a || !b) return false;
+  return Boolean((a.canHostCrops && b.isCrop) || (b.canHostCrops && a.isCrop));
+}
+
+export function findObjectsAt(map: MapDocument, x: number, y: number): PlacedObject[] {
+  const hits: PlacedObject[] = [];
+  for (let i = 0; i < map.objects.length; i += 1) {
+    const obj = map.objects[i];
+    const span = getRotatedFootprint(obj.footprint, obj.rotation);
+    if (x >= obj.x && x < obj.x + span.width && y >= obj.y && y < obj.y + span.height) {
+      hits.push(obj);
+    }
+  }
+  return hits;
+}
+
 export function findObjectAt(map: MapDocument, x: number, y: number): PlacedObject | null {
   for (let i = map.objects.length - 1; i >= 0; i -= 1) {
     const obj = map.objects[i];
@@ -224,12 +273,79 @@ export function findObjectAt(map: MapDocument, x: number, y: number): PlacedObje
   return null;
 }
 
+/**
+ * Encuentra todos los objetos conectados (vecindad de 8 direcciones entre footprints)
+ * del mismo `assetId` que el objeto de origen.
+ * Si el objeto pertenece a parcelas cultivables (`canHostCrops`), también incluye
+ * los cultivos (`isCrop`) plantados directamente encima de esas parcelas.
+ */
+export function findConnectedObjectsOfSameType(
+  map: MapDocument,
+  seed: PlacedObject
+): PlacedObject[] {
+  const sameType = map.objects.filter((obj) => obj.assetId === seed.assetId);
+  const visited = new Set<string>([seed.uid]);
+  const queue: PlacedObject[] = [seed];
+  const cluster: PlacedObject[] = [];
+
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    cluster.push(current);
+    const spanA = getRotatedFootprint(current.footprint, current.rotation);
+
+    for (const candidate of sameType) {
+      if (visited.has(candidate.uid)) continue;
+      const spanB = getRotatedFootprint(candidate.footprint, candidate.rotation);
+      // Adyacencia 8-direccional (incluye diagonales para cercas a 45° y esquinas)
+      const touches =
+        current.x - 1 < candidate.x + spanB.width &&
+        current.x + spanA.width + 1 > candidate.x &&
+        current.y - 1 < candidate.y + spanB.height &&
+        current.y + spanA.height + 1 > candidate.y;
+      if (touches) {
+        visited.add(candidate.uid);
+        queue.push(candidate);
+      }
+    }
+  }
+
+  const seedAsset = getAssetById(seed.assetId);
+  if (seedAsset?.canHostCrops) {
+    for (const obj of map.objects) {
+      if (visited.has(obj.uid)) continue;
+      const asset = getAssetById(obj.assetId);
+      if (!asset?.isCrop) continue;
+      const cropSpan = getRotatedFootprint(obj.footprint, obj.rotation);
+      const sitsOnCluster = cluster.some((plot) => {
+        const plotSpan = getRotatedFootprint(plot.footprint, plot.rotation);
+        return rectsOverlap(
+          obj.x,
+          obj.y,
+          cropSpan.width,
+          cropSpan.height,
+          plot.x,
+          plot.y,
+          plotSpan.width,
+          plotSpan.height
+        );
+      });
+      if (sitsOnCluster) {
+        visited.add(obj.uid);
+        cluster.push(obj);
+      }
+    }
+  }
+
+  return cluster;
+}
+
 export function canPlaceObject(
   map: MapDocument,
   x: number,
   y: number,
   footprint: TileFootprint,
-  rotation: ObjectRotation = 0
+  rotation: ObjectRotation = 0,
+  assetId?: string
 ): boolean {
   if (footprint.width < 1 || footprint.height < 1) return false;
   const span = getRotatedFootprint(footprint, rotation);
@@ -255,6 +371,9 @@ export function canPlaceObject(
         existingSpan.height
       )
     ) {
+      if (canObjectsCoexist(assetId, existing.assetId)) {
+        continue;
+      }
       return false;
     }
   }
@@ -269,7 +388,7 @@ export function placeObject(
 ): PlacedObject | null {
   const rotation: ObjectRotation = input.rotation ?? 0;
   if (!input.assetId.trim()) return null;
-  if (!canPlaceObject(map, input.x, input.y, input.footprint, rotation)) return null;
+  if (!canPlaceObject(map, input.x, input.y, input.footprint, rotation, input.assetId)) return null;
 
   const placed: PlacedObject = {
     uid: input.uid ?? generateMapId('obj'),

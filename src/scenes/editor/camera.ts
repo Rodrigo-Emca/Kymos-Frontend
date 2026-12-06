@@ -27,6 +27,7 @@ export interface IsometricCameraOptions {
   mapWidth: number;
   mapHeight: number;
   allowLeftDragPan?: boolean;
+  canStartLeftPan?: (clientX: number, clientY: number) => boolean;
   onCameraChange?: (snapshot: CameraSnapshot) => void;
 }
 
@@ -56,6 +57,7 @@ export class IsometricCameraController {
   private mapHeight: number;
   private aspect = 16 / 9;
   private allowLeftDragPan: boolean;
+  private canStartLeftPan?: (clientX: number, clientY: number) => boolean;
 
   private targetX: number;
   private targetZ: number;
@@ -77,6 +79,7 @@ export class IsometricCameraController {
     this.mapWidth = options.mapWidth;
     this.mapHeight = options.mapHeight;
     this.allowLeftDragPan = options.allowLeftDragPan ?? true;
+    this.canStartLeftPan = options.canStartLeftPan;
     this.onCameraChange = options.onCameraChange;
 
     this.targetX = options.mapWidth / 2;
@@ -103,6 +106,12 @@ export class IsometricCameraController {
 
   public setAllowLeftDragPan(enabled: boolean): void {
     this.allowLeftDragPan = enabled;
+  }
+
+  public setCanStartLeftPan(
+    predicate: ((clientX: number, clientY: number) => boolean) | undefined
+  ): void {
+    this.canStartLeftPan = predicate;
   }
 
   public resize(width: number, height: number): void {
@@ -321,10 +330,11 @@ export class IsometricCameraController {
   };
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
-    const canPan =
-      event.button === 1 ||
-      event.button === 2 ||
-      (this.allowLeftDragPan && event.button === 0);
+    const leftPanAllowed =
+      this.allowLeftDragPan &&
+      event.button === 0 &&
+      (!this.canStartLeftPan || this.canStartLeftPan(event.clientX, event.clientY));
+    const canPan = event.button === 1 || event.button === 2 || leftPanAllowed;
 
     if (!canPan) return;
 

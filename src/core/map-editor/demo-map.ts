@@ -185,10 +185,10 @@ export function createStarterValleyMap(
   // Sendero diagonal a 45° conectando el patio con el muelle del estanque
   paintDiagonalPathSE(map, cx + 2, cy + 3, 4, 'terrain-dirt-path');
 
-  // 5. Huerta inicial arada al oeste de la cabaña
+  // 5. Huerta inicial arada al oeste de la cabaña (objetos de parcela cultivable sobre pasto cálido)
   for (let y = cy - 5; y <= cy - 1; y += 1) {
     for (let x = cx - 12; x <= cx - 5; x += 1) {
-      paintTerrainTile(map, x, y, 'terrain-soil-tilled');
+      tryPlaceAsset(map, 'terrain-soil-tilled', x, y, 0);
     }
   }
 

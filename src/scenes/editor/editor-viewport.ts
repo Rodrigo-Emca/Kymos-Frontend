@@ -1,11 +1,26 @@
 import * as THREE from 'three';
-import { isInBounds, type MapDocument, type TileCoord } from '../../core/map-editor';
+import type { AssetDefinition, TileFootprint } from '../../assets/library';
+import {
+  isInBounds,
+  type MapDocument,
+  type ObjectRotation,
+  type TileCoord,
+  type TileSplitCorner,
+} from '../../core/map-editor';
 import { IsometricCameraController, type CameraSnapshot } from './camera';
 import type { TileCornerHit } from './camera-math';
 import { PixelMaterialPalette } from './pixel-textures';
-import { PropsRenderLayer } from './props-layer';
+import {
+  PropsRenderLayer,
+  type CarriedPreviewEntry,
+  type GhostPreviewMode,
+  type ObjectHoverTone,
+  type SelectionHighlightRect,
+} from './props-layer';
 import { TerrainMeshLayer } from './terrain-mesh';
 import { EditorTextureCache } from './texture-cache';
+
+export type ViewportCursorMode = 'pan' | 'edit' | 'grab' | 'grabbing';
 
 export interface MapEditorViewportOptions {
   container: HTMLElement;
@@ -16,6 +31,11 @@ export interface MapEditorViewportOptions {
   onGridToggle?: (visible: boolean) => void;
   onTriangleModeToggle?: (enabled: boolean) => void;
   onTileClick?: (tile: TileCoord) => void;
+  onStrokeStart?: (hit: TileCornerHit, shiftKey: boolean, ctrlKey: boolean) => void;
+  onStrokeMove?: (hit: TileCornerHit, shiftKey: boolean, ctrlKey: boolean) => void;
+  onStrokeEnd?: () => void;
+  shouldInterceptLeftClick?: (hit: TileCornerHit | null) => boolean;
+  onSecondaryClick?: () => void;
 }
 
 const SUN_OFFSET = new THREE.Vector3(24, 34, 18);
@@ -42,14 +62,23 @@ export class MapEditorViewport {
   private readonly onGridToggle?: (visible: boolean) => void;
   private readonly onTriangleModeToggle?: (enabled: boolean) => void;
   private readonly onTileClick?: (tile: TileCoord) => void;
+  private readonly onStrokeStart?: (hit: TileCornerHit, shiftKey: boolean, ctrlKey: boolean) => void;
+  private readonly onStrokeMove?: (hit: TileCornerHit, shiftKey: boolean, ctrlKey: boolean) => void;
+  private readonly onStrokeEnd?: () => void;
+  private readonly shouldInterceptLeftClick?: (hit: TileCornerHit | null) => boolean;
+  private readonly onSecondaryClick?: () => void;
 
   private map: MapDocument;
   private rafId: number | null = null;
   private lastTimestamp = 0;
   private lastHoveredKey = '';
   private lastHoveredHit: TileCornerHit | null = null;
-  private triangleMode = true;
+  private triangleMode = false;
+  private leftDragPan = true;
+  private isPrimaryStroke = false;
+  private lastStrokeKey = '';
   private pointerDownPos: { x: number; y: number } | null = null;
+  private rightDownPos: { x: number; y: number } | null = null;
   private disposed = false;
 
   constructor(options: MapEditorViewportOptions) {
@@ -60,6 +89,11 @@ export class MapEditorViewport {
     this.onGridToggle = options.onGridToggle;
     this.onTriangleModeToggle = options.onTriangleModeToggle;
     this.onTileClick = options.onTileClick;
+    this.onStrokeStart = options.onStrokeStart;
+    this.onStrokeMove = options.onStrokeMove;
+    this.onStrokeEnd = options.onStrokeEnd;
+    this.shouldInterceptLeftClick = options.shouldInterceptLeftClick;
+    this.onSecondaryClick = options.onSecondaryClick;
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -107,6 +141,12 @@ export class MapEditorViewport {
       mapWidth: this.map.width,
       mapHeight: this.map.height,
       allowLeftDragPan: true,
+      canStartLeftPan: (clientX, clientY) => {
+        if (!this.shouldInterceptLeftClick) return true;
+        const hit = this.cameraController.screenToTileHit(clientX, clientY);
+        const validHit = hit && isInBounds(this.map, hit.x, hit.y) ? hit : null;
+        return !this.shouldInterceptLeftClick(validHit);
+      },
       onCameraChange: options.onCameraChange,
     });
 
@@ -135,17 +175,85 @@ export class MapEditorViewport {
     this.syncSunShadowFocus();
   }
 
-  public refreshTerrain(): void {
+  public syncMap(map: MapDocument): void {
+    this.map = map;
+  }
+
+  public refreshTerrain(map?: MapDocument): void {
+    if (map) this.map = map;
     this.terrainLayer.rebuild(this.map);
   }
 
-  public refreshObjects(): void {
+  public refreshObjects(map?: MapDocument): void {
+    if (map) this.map = map;
     this.propsLayer.rebuild(this.map);
-    this.propsLayer.updateCameraYaw(this.cameraController.getYawRad());
+    this.propsLayer.updateCameraYaw(this.cameraController.getYawRad(), performance.now() / 1000);
   }
 
   public setLeftDragPan(enabled: boolean): void {
+    this.leftDragPan = enabled;
     this.cameraController.setAllowLeftDragPan(enabled);
+  }
+
+  public setCursorMode(mode: ViewportCursorMode): void {
+    const dom = this.renderer.domElement;
+    dom.classList.toggle('is-edit-cursor', mode === 'edit');
+    dom.classList.toggle('is-grab-cursor', mode === 'grab');
+    dom.classList.toggle('is-grabbing-cursor', mode === 'grabbing');
+  }
+
+  public setCursorSquare(
+    tile: TileCoord | null,
+    footprint: TileFootprint = { width: 1, height: 1 },
+    valid = true
+  ): void {
+    this.propsLayer.setHoverTile(tile, footprint, valid);
+  }
+
+  public setCursorTriangle(
+    tile: TileCoord | null,
+    corner: TileSplitCorner = 'nw',
+    valid = true
+  ): void {
+    this.propsLayer.setHoverTriangle(tile, corner, valid);
+  }
+
+  public setPlacementGhost(
+    tile: TileCoord | null,
+    asset: AssetDefinition | null,
+    rotation: ObjectRotation,
+    valid: boolean,
+    mode: GhostPreviewMode = 'place'
+  ): void {
+    this.propsLayer.setPlacementGhost(tile, asset, rotation, valid, mode);
+  }
+
+  public setHoveredObject(uid: string | null, tone: ObjectHoverTone = 'select'): void {
+    this.propsLayer.setHoveredObject(uid, tone);
+  }
+
+  public setSelectionHighlights(rects: readonly SelectionHighlightRect[]): void {
+    this.propsLayer.setSelectionHighlights(rects);
+  }
+
+  public setCarriedGroupPreview(
+    anchor: TileCoord | null,
+    entries: readonly CarriedPreviewEntry[],
+    valid: boolean
+  ): void {
+    this.propsLayer.setHoveredObject(null);
+    this.propsLayer.setCarriedGroupPreview(anchor, entries, valid);
+  }
+
+  public clearCursor(): void {
+    this.propsLayer.setHoveredObject(null);
+    this.propsLayer.clearPlacementGhost();
+    this.propsLayer.clearCarriedGroupPreview();
+    this.propsLayer.setHoverTile(null);
+  }
+
+  public getLastHoveredHit(): TileCornerHit | null {
+    return this.lastHoveredHit;
   }
 
   public rotateCamera(deltaDeg: number): void {
@@ -243,7 +351,7 @@ export class MapEditorViewport {
     if (moved) {
       this.syncSunShadowFocus();
     }
-    this.propsLayer.updateCameraYaw(this.cameraController.getYawRad());
+    this.propsLayer.updateCameraYaw(this.cameraController.getYawRad(), timestamp / 1000);
     this.renderer.render(this.scene, this.cameraController.camera);
 
     this.rafId = requestAnimationFrame(this.tick);
@@ -274,13 +382,20 @@ export class MapEditorViewport {
       if (key !== this.lastHoveredKey) {
         this.lastHoveredKey = key;
         this.lastHoveredHit = hit;
-        if (this.triangleMode) {
-          this.propsLayer.setHoverTriangle(hit, hit.corner);
-        } else {
-          this.propsLayer.setHoverTile(hit);
+        if (!this.onHoverCorner) {
+          if (this.triangleMode) {
+            this.propsLayer.setHoverTriangle(hit, hit.corner);
+          } else {
+            this.propsLayer.setHoverTile(hit);
+          }
         }
         this.onHoverTile?.({ x: hit.x, y: hit.y });
         this.onHoverCorner?.(hit);
+      }
+
+      if (this.isPrimaryStroke && key !== this.lastStrokeKey) {
+        this.lastStrokeKey = key;
+        this.onStrokeMove?.(hit, event.shiftKey, event.ctrlKey || event.metaKey);
       }
     } else if (this.lastHoveredKey !== '') {
       this.lastHoveredKey = '';
@@ -292,6 +407,11 @@ export class MapEditorViewport {
   };
 
   private readonly handlePointerLeave = (): void => {
+    if (this.isPrimaryStroke) {
+      this.isPrimaryStroke = false;
+      this.lastStrokeKey = '';
+      this.onStrokeEnd?.();
+    }
     if (this.lastHoveredKey !== '') {
       this.lastHoveredKey = '';
       this.lastHoveredHit = null;
@@ -302,13 +422,51 @@ export class MapEditorViewport {
   };
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
-    if (event.button === 0) {
-      this.pointerDownPos = { x: event.clientX, y: event.clientY };
+    if (event.button === 2) {
+      this.rightDownPos = { x: event.clientX, y: event.clientY };
+      return;
+    }
+    if (event.button !== 0) return;
+    this.pointerDownPos = { x: event.clientX, y: event.clientY };
+
+    const hit = this.cameraController.screenToTileHit(event.clientX, event.clientY);
+    const validHit = hit && isInBounds(this.map, hit.x, hit.y) ? hit : null;
+    const intercepted = Boolean(this.shouldInterceptLeftClick?.(validHit));
+
+    if (!this.leftDragPan || intercepted) {
+      if (validHit) {
+        this.isPrimaryStroke = true;
+        this.lastStrokeKey = this.triangleMode
+          ? `${validHit.x},${validHit.y}:${validHit.corner}`
+          : `${validHit.x},${validHit.y}`;
+        this.onStrokeStart?.(validHit, event.shiftKey, event.ctrlKey || event.metaKey);
+      }
     }
   };
 
   private readonly handlePointerUp = (event: PointerEvent): void => {
-    if (event.button !== 0 || !this.pointerDownPos) return;
+    if (event.button === 2) {
+      if (this.rightDownPos) {
+        const dist = Math.hypot(
+          event.clientX - this.rightDownPos.x,
+          event.clientY - this.rightDownPos.y
+        );
+        this.rightDownPos = null;
+        if (dist <= 6) {
+          this.onSecondaryClick?.();
+        }
+      }
+      return;
+    }
+    if (event.button !== 0) return;
+
+    if (this.isPrimaryStroke) {
+      this.isPrimaryStroke = false;
+      this.lastStrokeKey = '';
+      this.onStrokeEnd?.();
+    }
+
+    if (!this.pointerDownPos) return;
     const dist = Math.hypot(
       event.clientX - this.pointerDownPos.x,
       event.clientY - this.pointerDownPos.y

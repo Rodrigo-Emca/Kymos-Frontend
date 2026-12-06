@@ -22,8 +22,12 @@ describe('assets/library (Fase 2 · T-009)', () => {
       expect(assets.length).toBeGreaterThan(0);
     }
 
-    expect(getTerrainAssets()).toHaveLength(8);
-    expect(getPropAssets().length).toBe(ASSET_CATALOG.length - 8);
+    expect(getTerrainAssets()).toHaveLength(7);
+    expect(getPropAssets().length).toBe(ASSET_CATALOG.length - 7);
+    expect(getAssetById('terrain-soil-tilled')?.kind).toBe('prop');
+    expect(getAssetById('terrain-soil-tilled')?.category).toBe('estructuras');
+    expect(getAssetById('terrain-soil-tilled')?.canHostCrops).toBe(true);
+    expect(getAssetById('farm-sprouts')?.isCrop).toBe(true);
   });
 
   it('tiene un archivo PNG real y no vacío en public/ para cada recurso del catálogo', () => {

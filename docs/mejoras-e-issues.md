@@ -17,6 +17,8 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 09 | Pulir arte del fondo de la pantalla inicial (ilustración dedicada o parallax con capas) | Mejora | No realizada |
 | 10 | Pantallas de carga y transiciones de zona en vista diorama 2.5D con horizonte | Mejora | No realizada |
 | 11 | Reemplazar los 7 sprites pequeños "Base v1" restantes por láminas HD-2D dedicadas | Mejora | No realizada |
+| 12 | Aislar el Editor de Desarrollador fuera de Producción y reutilizar piezas en el Modo Granja del jugador | Arquitectura / Mejora | No realizada |
+| 13 | Capas de diagnóstico en el Editor de Desarrollador (caminabilidad `walkable` y puntos de aparición) | Mejora | No realizada |
 
 ---
 
@@ -204,3 +206,38 @@ Al renovarse la cuota de generación de imágenes, generar las 3 láminas restan
 
 #### 3. Test / Criterio de verificación
 Ejecutar `npm test` (`tests/asset-library.test.ts`) e inspeccionar visualmente los 30 recursos en `http://localhost:5173/concepts/library.html`.
+
+---
+
+### 12 - Aislar el Editor de Desarrollador fuera de Producción y reutilizar piezas en el Modo Granja del jugador
+
+- **Tipo:** Arquitectura / Mejora
+- **Prioridad:** Alta *(obligatorio antes de release a `main` / Producción)*
+- **Estado:** No realizada *(registrada también como tarea `T-014`)*
+
+#### 1. Problema / Mejora que dispara este desarrollo
+El **Editor de Mapas de Desarrollador** (`src/ui/dev-editor/`, ruta `/#dev` y botón `🛠 Desarrollador`) es una herramienta interna de creación de mundos y **no debe pasar a Producción** ni quedar expuesta al jugador final. El jugador sí contará en el futuro con una modalidad de juego para editar/decorar su granja, pero bajo reglas y límites propios de partida (sin pintado libre de biomas, sin creación arbitraria de mapas ni herramientas de desarrollador).
+
+#### 2. Solución / Desarrollo propuesto
+1. **Exclusión en Producción (`T-014`):** proteger la ruta `/#dev`, la importación diferida de `DevEditorView` y el botón `🛠 Desarrollador` con `import.meta.env.DEV` (o variable `VITE_ENABLE_DEV_EDITOR=true` solo en entornos locales), de modo que el build de Producción (`dist/`, `PC-PORTABLE` y `PC-INSTALADOR`) excluya completamente el editor mediante *tree-shaking*.
+2. **Reutilización selectiva futura (Modo Edición de Granja del jugador):** cuando se desarrolle la modalidad jugable de edición de parcela, reutilizar únicamente los módulos compartibles (`src/core/map-editor/` formato `kymos-map-v1`, `src/assets/library/`, visor HD-2D y UX puntuales como colocación controlada, traslado estilo garra mecánica de cercas/parcelas y contorno real en hover) dentro de una UI propia de juego con inventario, costos y restricciones de zona.
+
+#### 3. Test / Criterio de verificación
+Confirmar en `npm run build` (producción) que no aparece el botón `🛠 Desarrollador`, que abrir `/#dev` redirige al menú principal y que `dist/assets/` no contiene el chunk `dev-editor.view`.
+
+---
+
+### 13 - Capas de diagnóstico en el Editor de Desarrollador (caminabilidad `walkable` y puntos de aparición)
+
+- **Tipo:** Mejora
+- **Prioridad:** Baja *(solo herramienta interna de desarrollo)*
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Al diseñar mapas definitivos jugables para el *Vertical Slice*, resulta muy útil comprobar de un vistazo qué celdas bloquean el paso del personaje (agua, árboles, cercas, rocas) y dónde aparecerán el jugador o los NPCs.
+
+#### 2. Solución / Desarrollo propuesto
+Añadir un botón opcional en el dock de vista del Editor de Desarrollador (solo dev) que superponga un mapa de calor verde/rojo basado en la propiedad `walkable` del catálogo y permita marcar puntos nombrados (`spawn`, NPCs, portales de zona) en el JSON `kymos-map-v1`.
+
+#### 3. Test / Criterio de verificación
+Activar la capa en un mapa `80×80` y verificar que coincide con las colisiones de movimiento del personaje al cargar el escenario en el juego.

@@ -31,5 +31,10 @@ export {
 } from './structure-models';
 export { isWaterTerrainId, TerrainMeshLayer, WATER_SURFACE_Y } from './terrain-mesh';
 export { PropsRenderLayer } from './props-layer';
+export type {
+  CarriedPreviewEntry,
+  ObjectHoverTone,
+  SelectionHighlightRect,
+} from './props-layer';
 export { MapEditorViewport } from './editor-viewport';
 export type { MapEditorViewportOptions } from './editor-viewport';

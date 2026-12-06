@@ -16,9 +16,10 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-008 | Fase 1 Editor · Modelo de datos de mapas por tiles (`80×80`), operaciones puras, Undo/Redo y JSON | Alta | `#004` | Completada (03/12/2026) |
 | T-009 | Fase 2 Editor · Biblioteca de Recursos Soft Pixel Art organizada por temáticas | Alta | `#004` | Completada (03/12/2026) |
 | T-010 | Fase 3 Editor · Botón "Desarrollador" y visor HD-2D Three.js con WASD, zoom y giro `Q`/`E` | Alta | `#004` | Completada (03/12/2026) |
-| T-011 | Fase 4 Editor · Herramientas de pintado de terrenos y colocación de objetos desde la Biblioteca | Alta | `#004` | Pendiente |
+| T-011 | Fase 4 Editor · Herramientas de pintado, selección múltiple/mover, contorno y Biblioteca | Alta | `#004` | Completada (05/12/2026) |
 | T-012 | Fase 5 Editor · Guardado local, carga, exportación e importación de mapas `.json` | Alta | `#004` | Pendiente |
 | T-013 | Fase 6 Editor · Puente `MapLoader` para abrir mapas creados en el Editor desde la aventura | Media | Pendiente | Pendiente |
+| T-014 | Excluir el Modo Desarrollador / Editor de Mapas de compilaciones de Producción (`import.meta.env.DEV`) | Alta | Pendiente | Pendiente |
 
 ---
 
@@ -112,12 +113,12 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 
 ---
 
-### T-011 - Fase 4 Editor · Herramientas de pintado de terrenos y colocación de objetos
+### T-011 - Fase 4 Editor · Herramientas de pintado, selección múltiple/mover, contorno y Biblioteca
 - **Prioridad:** Alta
 - **Rama:** `004-feature-biblioteca-recursos-y-editor-mapas`
-- **Estado:** Pendiente
-- **Descripción:** Integrar asistente "Nuevo Mapa" (tamaño y terreno base), navegador de la Biblioteca por temáticas, pinceles de terreno (`1×1`, `3×3`, relleno), colocación de props con previsualización bajo el cursor, borrador, cuentagotas y atajos `Ctrl+Z` / `Ctrl+Y`.
-- **Criterio de cierre:** Crear y poblar un escenario completo (`80×80`) con terrenos, árboles, piedras, muelles y cabaña.
+- **Estado:** Completada el 05/12/2026 (validada en navegador + 32/32 tests + build limpio)
+- **Descripción:** Integrar asistente "Nuevo Mapa", navegador colapsable de la Biblioteca (minimizada por defecto y filtrada según herramienta), botón desplegable de **Pintar** (`Pintar`, `Rectángulo` con `Shift` cuadrado y `Rellenar`), **Seleccionar/Mover** estilo garra mecánica individual y grupal (`Shift+Clic` / `Ctrl+Shift+Clic`), Tierra Arada como objeto cultivable, **Borrar** con confirmación en objetos y restauración de terreno base, contorno real en hover, `Copiar`, `Esc` y `Ctrl+Z` / `Ctrl+Y`.
+- **Criterio de cierre:** Editor validado en navegador sin solapamientos de HUD ni bugs de refresco; suite `npm test` (32/32) y `npm run build` en verde.
 
 ---
 
@@ -136,3 +137,12 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 - **Estado:** Pendiente
 - **Descripción:** Reutilizar el cargador de mapas y la biblioteca de recursos dentro de `src/scenes/world/` para abrir los escenarios diseñados en el Editor al iniciar la aventura.
 - **Criterio de cierre:** Cargar `public/maps/parcela-inicial.json` desde "Iniciar aventura" con la misma cámara HD-2D.
+
+---
+
+### T-014 - Excluir el Modo Desarrollador / Editor de Mapas de compilaciones de Producción
+- **Prioridad:** Alta
+- **Rama:** Por asignar *(obligatorio antes de pasar a `main` o generar builds distribuibles de Producción)*
+- **Estado:** Pendiente
+- **Descripción:** El Editor de Mapas (`src/ui/dev-editor/`, ruta `/#dev` y botón `🛠 Desarrollador`) es una herramienta interna exclusiva del desarrollador y **no debe pasar a Producción**. Condicionar su montaje y visibilidad mediante `import.meta.env.DEV` (o flag explícito de build de desarrollo) para que Vite elimine su código del bundle de Producción (tree-shaking) y el jugador final nunca tenga acceso a él. La futura modalidad de edición/decoración de granja para jugadores se construirá aparte reutilizando solo piezas controladas del motor (`kymos-map-v1`, Biblioteca y mecánicas permitidas).
+- **Criterio de cierre:** `npm run build` en modo producción no muestra el botón `🛠 Desarrollador`, ignora `/#dev` y no empaqueta el chunk `dev-editor.view` en `dist/` ni en los ejecutables de PC.

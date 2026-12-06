@@ -44,5 +44,9 @@ export interface AssetDefinition {
   spriteUrl?: string;
   /** Ruta opcional a un modelo 3D externo (.glb/.gltf, ej. Blockbench) para futuras estructuras. */
   modelUrl?: string;
+  /** Permite alojar cultivos/semillas encima de este objeto (ej. Tierra Arada). */
+  canHostCrops?: boolean;
+  /** Puede plantarse/colocarse encima de un objeto con `canHostCrops` (ej. Brotes de Cultivo). */
+  isCrop?: boolean;
   tags: string[];
 }

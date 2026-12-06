@@ -166,7 +166,7 @@ export class TerrainMeshLayer {
   private readonly ownedMaterials: THREE.Material[] = [];
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
   private gridVisible = true;
-  private triangleGridVisible = true;
+  private triangleGridVisible = false;
 
   constructor(textureCache: EditorTextureCache, pixelPalette: PixelMaterialPalette) {
     this.textureCache = textureCache;

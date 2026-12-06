@@ -19,19 +19,34 @@ Esta guía define cómo organizamos el código de **Kymos-Frontend** para que el
 
 ```text
 src/
-├── main.ts                          # Punto de entrada mínimo (~20 líneas): solo ensambla
+├── main.ts                          # Enrutador liviano de vistas (Title Screen <-> Modo Desarrollador lazy)
 ├── config/
 │   └── theme.ts                     # Paleta oficial ("Valle al Atardecer") y constantes globales
+├── assets/
+│   └── library/                     # Catálogo tipado de la Biblioteca de Recursos (31 assets en 6 temáticas)
+│       ├── types.ts                 # AssetDefinition, RenderStyle3D, TileFootprint, modelUrl
+│       ├── categories.ts            # Las 6 temáticas oficiales de recursos
+│       ├── catalog.ts               # Inventario completo y utilidades de búsqueda/filtro
+│       ├── sprite-loader.ts         # Precarga y caché de imágenes PNG
+│       └── index.ts
 ├── core/                            # Lógica pura del juego (100 % testeable sin navegador)
 │   ├── types.ts                     # Tipos compartidos (Vector2, StorageLike, AudioSettings...)
 │   ├── services/
 │   │   └── audio-settings.ts        # Preferencias de audio persistentes
+│   ├── map-editor/                  # Motor puro de mapas por tiles (kymos-map-v1)
+│   │   ├── types.ts                 # MapDocument, DiagonalTileOverlay, ObjectRotation (0°..315°)
+│   │   ├── map-factory.ts           # Creación, validación de límites y clonado profundo
+│   │   ├── map-operations.ts        # Pintado cuadrado/brocha/triángulo, flood fill y objetos
+│   │   ├── history-stack.ts         # Pila genérica Undo / Redo acotada
+│   │   ├── map-serializer.ts        # Serialización y validación estricta JSON
+│   │   ├── demo-map.ts              # Generador de la Parcela Inicial 80×80
+│   │   └── index.ts
 │   └── (futuro: world/, farm/, inventory/, quests/, combat/, save/)
 ├── platform/                        # Adaptadores de navegador, móvil y Electron (PC)
 │   ├── fullscreen.ts                # Fullscreen API y detección de orientación móvil
 │   └── touch-joystick.ts            # Joystick virtual analógico 360°
 ├── scenes/                          # Escenas visuales (divididas por capas independientes)
-│   ├── title/                       # Escena animada de la pantalla inicial
+│   ├── title/                       # Escena animada 2D de la pantalla inicial
 │   │   ├── index.ts                 # Orquestador del loop requestAnimationFrame
 │   │   ├── constants.ts             # Dimensiones y helpers geométricos
 │   │   ├── particles.ts             # Generadores de nubes, estrellas, aves, humo y luciérnagas
@@ -40,15 +55,35 @@ src/
 │   │   ├── props-layer.ts           # Arco de piedra rúnico y parcela de huerta
 │   │   ├── cottage-layer.ts         # Cabaña 3/4, ventanas iluminadas y farol
 │   │   └── foreground-layer.ts      # Humo, pasto, flores, luciérnagas y grano sutil
-│   └── (futuro: world/ con capas Three.js: camera, terrain, player-mesh, lighting...)
+│   ├── editor/                      # Visor HD-2D Isométrico en Three.js (Modo Desarrollador)
+│   │   ├── camera-math.ts           # Matemática pura de cámara fija + Q/E + hit de triángulos
+│   │   ├── camera.ts                # Controlador OrthographicCamera (WASD, Q/E, arrastre, zoom)
+│   │   ├── texture-cache.ts         # Caché de sprites y síntesis seamless 256×256 para terrenos
+│   │   ├── pixel-textures.ts        # Materiales Soft Pixel Art para modelos 3D
+│   │   ├── triangle-geometry.ts     # Geometría de medios tiles triangulares (nw/ne/sw/se)
+│   │   ├── terrain-mesh.ts          # Malla continua de terrenos, desnivel de agua y grillas G/T
+│   │   ├── cabin-model.ts           # Cabañas rurales 3D (Modelos A y B)
+│   │   ├── plant-models.ts          # Arbustos, juncos, flores, brotes y nenúfares 3D
+│   │   ├── structure-models.ts      # Muelles, puente, cercas, cajones, rocas, troncos y estacas 3D
+│   │   ├── props-layer.ts           # Render híbrido (3D + árboles 2D) y vista previa fantasma
+│   │   ├── editor-viewport.ts       # Orquestador WebGLRenderer, sombras suaves e interacción
+│   │   └── index.ts
+│   └── (futuro: world/ reutilizando MapDocument y capas HD-2D)
 ├── ui/                              # Controladores de interfaz HTML/CSS superpuesta
 │   ├── title-menu/
 │   │   └── title-menu.controller.ts # Navegación del menú inicial, teclado y avisos
-│   └── (futuro: hud/, quest-book/, dialog/, auth/, settings/)
+│   ├── dev-editor/                  # Interfaz del Modo Desarrollador (SOLO DEV · excluido de Producción)
+│   │   ├── editor-state.ts          # Estado puro: Seleccionar/Mover grupal, Pintar/Rect/Relleno, Undo/Redo
+│   │   ├── library-panel.ts         # Panel lateral colapsable de la Biblioteca por temáticas
+│   │   ├── new-map-modal.ts         # Asistente modal "Nuevo Mapa"
+│   │   ├── confirm-modal.ts         # Modal compacto de confirmación al borrar objetos
+│   │   └── dev-editor.view.ts       # Orquestador del HUD flexible, atajos y visor Three.js
+│   └── (futuro: storage-panel.ts, hud/, quest-book/, dialog/, auth/, settings/)
 └── styles/                          # Hojas de estilo separadas por responsabilidad
     ├── tokens.css                   # Variables CSS de paleta y tipografías
     ├── base.css                     # Reset global y utilidades comunes
-    └── title-screen.css             # Estilos exclusivos de la pantalla de título
+    ├── title-screen.css             # Estilos exclusivos de la pantalla de título
+    └── dev-editor.css               # Estilos del Modo Desarrollador, Biblioteca y modales
 ```
 
 ---
