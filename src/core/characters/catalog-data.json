@@ -123,5 +123,376 @@
         "mouthY": 82
       }
     }
+  },
+  {
+    "id": "vulpes",
+    "latinName": "Vulpes",
+    "commonName": "Zorro",
+    "parentSpecies": ["Vulpes"],
+    "archetype": "Explorador Astuto (Referencia Pura)",
+    "description": "Especie base pura de referencia visual y mecánica. Ágil, perceptivo y de paso ligero; aporta orejas erguidas, pelaje rojizo y cola sensorial a sus híbridos.",
+    "playable": false,
+    "spriteSheetUrl": "./assets/characters/vulpes/spritesheet.png",
+    "portraitUrl": "./assets/characters/vulpes/portrait.png",
+    "accentColor": "#d46a34",
+    "baseStats": {
+      "fuerza": 2,
+      "agilidad": 5,
+      "inteligencia": 3,
+      "resistencia": 2,
+      "destreza": 4,
+      "carisma": 3,
+      "suerte": 3,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 84,
+        "eyeRightX": 108,
+        "eyeY": 78,
+        "eyeWidth": 10,
+        "eyeHeight": 10,
+        "mouthX": 96,
+        "mouthY": 92
+      },
+      "side": {
+        "eyeX": 122,
+        "eyeY": 74,
+        "eyeWidth": 10,
+        "eyeHeight": 10,
+        "mouthX": 132,
+        "mouthY": 87
+      }
+    }
+  },
+  {
+    "id": "felis",
+    "latinName": "Felis",
+    "commonName": "Gato",
+    "parentSpecies": ["Felis"],
+    "archetype": "Combatiente Ágil · Sigilo (Referencia Pura)",
+    "description": "Especie base pura de referencia visual y mecánica. De reflejos veloces, trazo felino y gran destreza manual; aporta agilidad y cola flexible a sus híbridos.",
+    "playable": false,
+    "spriteSheetUrl": "./assets/characters/felis/spritesheet.png",
+    "portraitUrl": "./assets/characters/felis/portrait.png",
+    "accentColor": "#d89a52",
+    "baseStats": {
+      "fuerza": 2,
+      "agilidad": 6,
+      "inteligencia": 2,
+      "resistencia": 2,
+      "destreza": 5,
+      "carisma": 2,
+      "suerte": 3,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 78,
+        "eyeRightX": 111,
+        "eyeY": 76,
+        "eyeWidth": 14,
+        "eyeHeight": 12,
+        "mouthX": 95,
+        "mouthY": 90
+      },
+      "side": {
+        "eyeX": 118,
+        "eyeY": 74,
+        "eyeWidth": 14,
+        "eyeHeight": 12,
+        "mouthX": 131,
+        "mouthY": 88
+      }
+    }
+  },
+  {
+    "id": "procyon",
+    "latinName": "Procyon",
+    "commonName": "Mapache",
+    "parentSpecies": ["Procyon"],
+    "archetype": "Comerciante y Artesano (Referencia Pura)",
+    "description": "Especie base pura de referencia visual y mecánica. Ingenioso, habilidoso con las manos y carismático; aporta antifaz oscuro y cola anillada a sus híbridos.",
+    "playable": false,
+    "spriteSheetUrl": "./assets/characters/procyon/spritesheet.png",
+    "portraitUrl": "./assets/characters/procyon/portrait.png",
+    "accentColor": "#8c7a6b",
+    "baseStats": {
+      "fuerza": 2,
+      "agilidad": 3,
+      "inteligencia": 3,
+      "resistencia": 2,
+      "destreza": 5,
+      "carisma": 4,
+      "suerte": 3,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 81,
+        "eyeRightX": 110,
+        "eyeY": 75,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 96,
+        "mouthY": 91
+      },
+      "side": {
+        "eyeX": 115,
+        "eyeY": 72,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 132,
+        "mouthY": 88
+      }
+    }
+  },
+  {
+    "id": "bubo",
+    "latinName": "Bubo",
+    "commonName": "Búho",
+    "parentSpecies": ["Bubo"],
+    "archetype": "Mago y Vigía Aéreo (Referencia Pura)",
+    "description": "Especie base pura de referencia visual y mecánica. Erudito nocturno de mirada dorada y alas plegadas; aporta plumaje, pico y afinidad arcana a sus híbridos.",
+    "playable": false,
+    "spriteSheetUrl": "./assets/characters/bubo/spritesheet.png",
+    "portraitUrl": "./assets/characters/bubo/portrait.png",
+    "accentColor": "#c98e42",
+    "baseStats": {
+      "fuerza": 1,
+      "agilidad": 3,
+      "inteligencia": 6,
+      "resistencia": 2,
+      "destreza": 3,
+      "carisma": 2,
+      "suerte": 4,
+      "energia": 4
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 80,
+        "eyeRightX": 112,
+        "eyeY": 77,
+        "eyeWidth": 18,
+        "eyeHeight": 15,
+        "mouthX": 96,
+        "mouthY": 87,
+        "isBeak": true
+      },
+      "side": {
+        "eyeX": 122,
+        "eyeY": 74,
+        "eyeWidth": 16,
+        "eyeHeight": 15,
+        "mouthX": 137,
+        "mouthY": 81,
+        "isBeak": true
+      }
+    }
+  },
+  {
+    "id": "hydrochoerus",
+    "latinName": "Hydrochoerus",
+    "commonName": "Carpincho",
+    "parentSpecies": ["Hydrochoerus"],
+    "archetype": "Agricultor y Diplomático (Referencia Pura)",
+    "description": "Especie base pura de referencia visual y mecánica. De aura serena, porte firme y trato cercano; aporta hocico amigable, calma y gran resistencia a sus híbridos.",
+    "playable": false,
+    "spriteSheetUrl": "./assets/characters/hydrochoerus/spritesheet.png",
+    "portraitUrl": "./assets/characters/hydrochoerus/portrait.png",
+    "accentColor": "#a6633c",
+    "baseStats": {
+      "fuerza": 3,
+      "agilidad": 2,
+      "inteligencia": 2,
+      "resistencia": 5,
+      "destreza": 3,
+      "carisma": 5,
+      "suerte": 2,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 79,
+        "eyeRightX": 113,
+        "eyeY": 65,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 96,
+        "mouthY": 92
+      },
+      "side": {
+        "eyeX": 94,
+        "eyeY": 62,
+        "eyeWidth": 12,
+        "eyeHeight": 12,
+        "mouthX": 122,
+        "mouthY": 86
+      }
+    }
+  },
+  {
+    "id": "ursus",
+    "latinName": "Ursus",
+    "commonName": "Oso",
+    "parentSpecies": ["Ursus"],
+    "archetype": "Guardián Robusto (Referencia Pura)",
+    "description": "Especie base pura de referencia visual y mecánica. De hombros anchos, temple protector y fuerza monumental; aporta vigor físico y presencia sólida a sus híbridos.",
+    "playable": false,
+    "spriteSheetUrl": "./assets/characters/ursus/spritesheet.png",
+    "portraitUrl": "./assets/characters/ursus/portrait.png",
+    "accentColor": "#7c4e32",
+    "baseStats": {
+      "fuerza": 6,
+      "agilidad": 1,
+      "inteligencia": 1,
+      "resistencia": 6,
+      "destreza": 2,
+      "carisma": 2,
+      "suerte": 2,
+      "energia": 5
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 81,
+        "eyeRightX": 109,
+        "eyeY": 66,
+        "eyeWidth": 11,
+        "eyeHeight": 11,
+        "mouthX": 95,
+        "mouthY": 86
+      },
+      "side": {
+        "eyeX": 105,
+        "eyeY": 62,
+        "eyeWidth": 11,
+        "eyeHeight": 11,
+        "mouthX": 124,
+        "mouthY": 80
+      }
+    }
+  },
+  {
+    "id": "meles",
+    "latinName": "Meles",
+    "commonName": "Tejón",
+    "parentSpecies": ["Meles"],
+    "archetype": "Excavador Resistente (Referencia Pura)",
+    "description": "Especie base pura de referencia visual y mecánica. Tenaz, de garras excavadoras y temple inquebrantable; aporta franjas faciales contrastadas y gran aguante físico a sus híbridos.",
+    "playable": false,
+    "spriteSheetUrl": "./assets/characters/meles/spritesheet.png",
+    "portraitUrl": "./assets/characters/meles/portrait.png",
+    "accentColor": "#5a5656",
+    "baseStats": {
+      "fuerza": 5,
+      "agilidad": 2,
+      "inteligencia": 1,
+      "resistencia": 5,
+      "destreza": 4,
+      "carisma": 2,
+      "suerte": 2,
+      "energia": 4
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 83,
+        "eyeRightX": 114,
+        "eyeY": 70,
+        "eyeWidth": 10,
+        "eyeHeight": 11,
+        "mouthX": 98,
+        "mouthY": 88
+      },
+      "side": {
+        "eyeX": 121,
+        "eyeY": 66,
+        "eyeWidth": 10,
+        "eyeHeight": 10,
+        "mouthX": 132,
+        "mouthY": 83
+      }
+    }
+  },
+  {
+    "id": "castor",
+    "latinName": "Castor",
+    "commonName": "Castor",
+    "parentSpecies": ["Castor"],
+    "archetype": "Constructor Fluvial (Referencia Pura)",
+    "description": "Especie base pura de referencia visual y mecánica. Ingenioso, metódico y hábil con la madera; aporta incisivos firmes, destreza artesanal y cola plana de timón a sus híbridos.",
+    "playable": false,
+    "spriteSheetUrl": "./assets/characters/castor/spritesheet.png",
+    "portraitUrl": "./assets/characters/castor/portrait.png",
+    "accentColor": "#8b5536",
+    "baseStats": {
+      "fuerza": 4,
+      "agilidad": 2,
+      "inteligencia": 3,
+      "resistencia": 4,
+      "destreza": 5,
+      "carisma": 2,
+      "suerte": 2,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 81,
+        "eyeRightX": 108,
+        "eyeY": 68,
+        "eyeWidth": 10,
+        "eyeHeight": 11,
+        "mouthX": 95,
+        "mouthY": 92
+      },
+      "side": {
+        "eyeX": 108,
+        "eyeY": 63,
+        "eyeWidth": 10,
+        "eyeHeight": 11,
+        "mouthX": 128,
+        "mouthY": 85
+      }
+    }
+  },
+  {
+    "id": "cervus",
+    "latinName": "Cervus",
+    "commonName": "Ciervo",
+    "parentSpecies": ["Cervus"],
+    "archetype": "Mago Natural Veloz (Referencia Pura)",
+    "description": "Especie base pura de referencia visual y mecánica. Noble, ligero y afinado con la magia del bosque; aporta astas ramificadas, motas claras y zancada ágil a sus híbridos.",
+    "playable": false,
+    "spriteSheetUrl": "./assets/characters/cervus/spritesheet.png",
+    "portraitUrl": "./assets/characters/cervus/portrait.png",
+    "accentColor": "#c7884e",
+    "baseStats": {
+      "fuerza": 2,
+      "agilidad": 5,
+      "inteligencia": 5,
+      "resistencia": 2,
+      "destreza": 3,
+      "carisma": 3,
+      "suerte": 2,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 83,
+        "eyeRightX": 106,
+        "eyeY": 76,
+        "eyeWidth": 11,
+        "eyeHeight": 10,
+        "mouthX": 95,
+        "mouthY": 91
+      },
+      "side": {
+        "eyeX": 116,
+        "eyeY": 70,
+        "eyeWidth": 12,
+        "eyeHeight": 10,
+        "mouthX": 128,
+        "mouthY": 85
+      }
+    }
   }
 ]

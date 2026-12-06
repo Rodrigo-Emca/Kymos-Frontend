@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CHARACTER_CATALOG } from '../src/core/characters';
 import {
   computeDirectionalSpritePose,
   normalizeSignedAngleRad,
@@ -9,7 +10,9 @@ import {
 } from '../src/core/world';
 
 const DEG = Math.PI / 180;
-const PILOT_CHARACTER_SLUGS = ['vulpes-cervus', 'procyon-bubo', 'procyon-hydrochoerus'] as const;
+const ART_READY_CHARACTER_SLUGS = CHARACTER_CATALOG.filter(
+  (entry) => entry.spriteSheetUrl !== null && entry.portraitUrl !== null
+).map((entry) => entry.id);
 
 function readPngDimensions(filePath: string): { width: number; height: number } {
   const buf = readFileSync(filePath);
@@ -82,7 +85,7 @@ describe('player-sprite-direction (Billboard HD-2D)', () => {
     });
   });
 
-  it.each(PILOT_CHARACTER_SLUGS)(
+  it.each(ART_READY_CHARACTER_SLUGS)(
     'cuenta con spritesheet 576×576 y portrait 256×256 PNG optimizados para %s',
     (slug) => {
       const sheetPath = resolve(process.cwd(), `public/assets/characters/${slug}/spritesheet.png`);

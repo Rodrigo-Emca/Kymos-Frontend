@@ -115,6 +115,39 @@ describe('characters core — catálogo latino y 8 stats base', () => {
     expect(getGenderLabel('femenino')).toBe('Femenino');
   });
 
+  it('mantiene las 9 especies puras de referencia ocultas (playable: false) con assets PNG válidos', () => {
+    const pureEntries = CHARACTER_CATALOG.filter((entry) => entry.parentSpecies.length === 1);
+    expect(pureEntries).toHaveLength(9);
+
+    const playableIds = new Set(getPlayableCharacters().map((c) => c.id));
+    for (const pure of pureEntries) {
+      expect(pure.playable).toBe(false);
+      expect(playableIds.has(pure.id)).toBe(false);
+      expect(pure.spriteSheetUrl).toBeTruthy();
+      expect(pure.portraitUrl).toBeTruthy();
+
+      const sheetDiskPath = resolve(
+        process.cwd(),
+        'public',
+        pure.spriteSheetUrl!.replace(/^\.\//, '')
+      );
+      const portraitDiskPath = resolve(
+        process.cwd(),
+        'public',
+        pure.portraitUrl!.replace(/^\.\//, '')
+      );
+      expect(existsSync(sheetDiskPath)).toBe(true);
+      expect(existsSync(portraitDiskPath)).toBe(true);
+      expect(() =>
+        createPlayerCharacterProfile({
+          name: 'Prueba Pura',
+          gender: 'no-binario',
+          speciesId: pure.id,
+        })
+      ).toThrow();
+    }
+  });
+
   it('construye un perfil de personaje consistente y rechaza especies desconocidas', () => {
     const profile = createPlayerCharacterProfile({
       name: '  Alba   del Valle ',
