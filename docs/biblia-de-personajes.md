@@ -88,18 +88,18 @@ Escala de afinidades de rol: **1 (Muy Bajo)** a **5 (Muy Alto)**.
 
 Nombres propuestos siguiendo la **regla de orden flexible / eufonía** (pueden ajustarse libremente si una alternativa suena mejor). Se registra también el estado actual del arte conceptual en `referencias/concepts/personajes/`.
 
-### Grupo A — Cruces con Zorro (`Vulpes`) · 8/8 con concepto (Ilustración)
+### Grupo A — Cruces con Zorro (`Vulpes`) · 5/8 **HD-2D listos** (3 pendientes)
 
 | # | Combinación | Especie en Latín (Propuesta) | Arquetipo / Rol Resultante | Estado de Arte Actual |
 | :-: | :--- | :--- | :--- | :--- |
-| 1 | Zorro + Gato | **`Vulpes-Felis`** | Explorador de Sigilo / Acechador Ágil | Ilustración bípeda (`02.14.30`) *(corregir colita extra al pasar a pixel art)* |
-| 2 | Zorro + Mapache | **`Vulpes-Procyon`** | Mercader Ambulante / Saqueador Astuto | Ilustración bípeda (`02.14.55`) |
-| 3 | Zorro + Búho | **`Vulpes-Bubo`** *(alt. `Vulpes-Strix`)* | Vigía Nocturno / Explorador Arcano | Ilustración bípeda (`02.15.05`) |
-| 4 | Zorro + Carpincho | **`Vulpes-Hydrochoerus`** | Agricultor Diplomático / Recolector Anfibio | Ilustración bípeda (`02.15.21`) |
+| 1 | Zorro + Gato | **`Vulpes-Felis`** | Explorador de Sigilo / Acechador Ágil | **HD-2D listo** (`public/assets/characters/vulpes-felis/`) |
+| 2 | Zorro + Mapache | **`Vulpes-Procyon`** | Mercader Ambulante / Saqueador Astuto | **HD-2D listo** (`public/assets/characters/vulpes-procyon/`) |
+| 3 | Zorro + Búho | **`Vulpes-Bubo`** *(alt. `Vulpes-Strix`)* | Vigía Nocturno / Explorador Arcano | **HD-2D listo** (`public/assets/characters/vulpes-bubo/`) |
+| 4 | Zorro + Carpincho | **`Vulpes-Hydrochoerus`** | Agricultor Diplomático / Recolector Anfibio | **HD-2D listo** (`public/assets/characters/vulpes-hydrochoerus/`) |
 | 5 | Zorro + Oso | **`Ursus-Vulpes`** | Guardián Ágil / Vanguardia de Expedición | Ilustración bípeda (`02.15.35`) |
 | 6 | Zorro + Tejón | **`Vulpes-Meles`** | Excavador / Minero de Ruinas | Ilustración bípeda (`02.15.48`) |
 | 7 | Zorro + Castor | **`Vulpes-Castor`** | Ingeniero Constructor / Artesano Fluvial | Ilustración bípeda (`02.16.05`) |
-| 8 | Zorro + Ciervo | **`Vulpes-Cervus`** | Mago Silvestre / Mensajero Veloz | **Piloto HD-2D listo** (`public/assets/characters/vulpes-cervus/`) |
+| 8 | Zorro + Ciervo | **`Vulpes-Cervus`** | Mago Silvestre / Mensajero Veloz | **HD-2D listo** (`public/assets/characters/vulpes-cervus/`) |
 
 ### Grupo B — Cruces con Gato (`Felis`, sin repetir Zorro) · 7/7 con concepto (Ilustración)
 

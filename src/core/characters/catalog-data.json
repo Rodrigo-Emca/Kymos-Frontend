@@ -289,6 +289,172 @@
     }
   },
   {
+    "id": "vulpes-felis",
+    "latinName": "Vulpes-Felis",
+    "commonName": "Zorro-Gato",
+    "parentSpecies": ["Vulpes", "Felis"],
+    "archetype": "Explorador de Sigilo · Acechador Ágil",
+    "description": "Sigiloso, felino y veloz como una chispa. Combina los reflejos precisos del gato con la astucia del zorro para recorrer senderos sin ser oído.",
+    "playable": true,
+    "spriteSheetUrl": "./assets/characters/vulpes-felis/spritesheet.png",
+    "portraitUrl": "./assets/characters/vulpes-felis/portrait.png",
+    "accentColor": "#d67a3c",
+    "baseStats": {
+      "fuerza": 2,
+      "agilidad": 6,
+      "inteligencia": 2,
+      "resistencia": 2,
+      "destreza": 5,
+      "carisma": 2,
+      "suerte": 3,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 81,
+        "eyeRightX": 109,
+        "eyeY": 70,
+        "eyeWidth": 16,
+        "eyeHeight": 12,
+        "mouthX": 95,
+        "mouthY": 86
+      },
+      "side": {
+        "eyeX": 118,
+        "eyeY": 70,
+        "eyeWidth": 11,
+        "eyeHeight": 12,
+        "mouthX": 128,
+        "mouthY": 84
+      }
+    }
+  },
+  {
+    "id": "vulpes-procyon",
+    "latinName": "Vulpes-Procyon",
+    "commonName": "Zorro-Mapache",
+    "parentSpecies": ["Vulpes", "Procyon"],
+    "archetype": "Mercader Ambulante · Saqueador Astuto",
+    "description": "Rápido de mente y habilidoso de manos. Su olfato fino y trato desenvuelto lo convierten en un viajero nato para hallar tesoros y cerrar tratos.",
+    "playable": true,
+    "spriteSheetUrl": "./assets/characters/vulpes-procyon/spritesheet.png",
+    "portraitUrl": "./assets/characters/vulpes-procyon/portrait.png",
+    "accentColor": "#c9622e",
+    "baseStats": {
+      "fuerza": 2,
+      "agilidad": 4,
+      "inteligencia": 3,
+      "resistencia": 2,
+      "destreza": 4,
+      "carisma": 4,
+      "suerte": 3,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 82,
+        "eyeRightX": 108,
+        "eyeY": 68,
+        "eyeWidth": 14,
+        "eyeHeight": 12,
+        "mouthX": 95,
+        "mouthY": 85
+      },
+      "side": {
+        "eyeX": 117,
+        "eyeY": 68,
+        "eyeWidth": 14,
+        "eyeHeight": 12,
+        "mouthX": 128,
+        "mouthY": 82
+      }
+    }
+  },
+  {
+    "id": "vulpes-bubo",
+    "latinName": "Vulpes-Bubo",
+    "commonName": "Zorro-Búho",
+    "parentSpecies": ["Vulpes", "Bubo"],
+    "archetype": "Vigía Nocturno · Explorador Arcano",
+    "description": "De mirada dorada y pasos silenciosos. Fusiona la agilidad terrestre del zorro con las alas plegadas y sabiduría arcana del búho.",
+    "playable": true,
+    "spriteSheetUrl": "./assets/characters/vulpes-bubo/spritesheet.png",
+    "portraitUrl": "./assets/characters/vulpes-bubo/portrait.png",
+    "accentColor": "#d98834",
+    "baseStats": {
+      "fuerza": 1,
+      "agilidad": 4,
+      "inteligencia": 5,
+      "resistencia": 2,
+      "destreza": 3,
+      "carisma": 2,
+      "suerte": 4,
+      "energia": 4
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 81,
+        "eyeRightX": 109,
+        "eyeY": 68,
+        "eyeWidth": 18,
+        "eyeHeight": 16,
+        "mouthX": 95,
+        "mouthY": 82,
+        "isBeak": true
+      },
+      "side": {
+        "eyeX": 118,
+        "eyeY": 70,
+        "eyeWidth": 16,
+        "eyeHeight": 15,
+        "mouthX": 135,
+        "mouthY": 78,
+        "isBeak": true
+      }
+    }
+  },
+  {
+    "id": "vulpes-hydrochoerus",
+    "latinName": "Vulpes-Hydrochoerus",
+    "commonName": "Zorro-Carpincho",
+    "parentSpecies": ["Vulpes", "Hydrochoerus"],
+    "archetype": "Agricultor Diplomático · Recolector Anfibio",
+    "description": "Sereno, amigable y ágil cerca del agua. Une la calma hospitalaria del carpincho con los reflejos vivos y la cola esponjosa del zorro.",
+    "playable": true,
+    "spriteSheetUrl": "./assets/characters/vulpes-hydrochoerus/spritesheet.png",
+    "portraitUrl": "./assets/characters/vulpes-hydrochoerus/portrait.png",
+    "accentColor": "#c46c38",
+    "baseStats": {
+      "fuerza": 2,
+      "agilidad": 4,
+      "inteligencia": 2,
+      "resistencia": 4,
+      "destreza": 4,
+      "carisma": 4,
+      "suerte": 2,
+      "energia": 3
+    },
+    "faceRig": {
+      "front": {
+        "eyeLeftX": 78,
+        "eyeRightX": 111,
+        "eyeY": 68,
+        "eyeWidth": 10,
+        "eyeHeight": 10,
+        "mouthX": 95,
+        "mouthY": 92
+      },
+      "side": {
+        "eyeX": 110,
+        "eyeY": 67,
+        "eyeWidth": 11,
+        "eyeHeight": 10,
+        "mouthX": 128,
+        "mouthY": 88
+      }
+    }
+  },
+  {
     "id": "vulpes",
     "latinName": "Vulpes",
     "commonName": "Zorro",

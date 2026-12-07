@@ -85,7 +85,7 @@ describe('characters core — catálogo latino y 8 stats base', () => {
     }
   });
 
-  it('expone los personajes híbridos jugables (pilotos + Grupo C Procyon) con assets PNG reales en public/', () => {
+  it('expone los personajes híbridos jugables con assets PNG reales en public/', () => {
     const playable = getPlayableCharacters();
     expect(playable.map((c) => c.id)).toEqual([
       'vulpes-cervus',
@@ -95,6 +95,10 @@ describe('characters core — catálogo latino y 8 stats base', () => {
       'meles-procyon',
       'castor-procyon',
       'cervus-procyon',
+      'vulpes-felis',
+      'vulpes-procyon',
+      'vulpes-bubo',
+      'vulpes-hydrochoerus',
     ]);
 
     for (const character of playable) {
@@ -357,14 +361,14 @@ describe('characters core — generador aleatorio y almacenamiento de perfil', (
         kind: 'playable',
         parentSpecies: 'all',
       })
-    ).toHaveLength(7);
+    ).toHaveLength(11);
     expect(
       filterDevCharacterCatalog(catalog, {
         searchQuery: '',
         kind: 'hybrids',
         parentSpecies: 'Procyon',
       })
-    ).toHaveLength(6);
+    ).toHaveLength(7);
     expect(
       filterDevCharacterCatalog(catalog, {
         searchQuery: 'prospector',
