@@ -18,25 +18,28 @@
   </head>
   <body>
     <main id="title-screen" class="title-screen" aria-label="Pantalla inicial de Kymos">
-      <!-- Escena viva en estilo soft-pixel artesanal (atardecer en el valle) -->
+      <!-- Escena viva 100 % Pixel Art 16-bit (480×270, atardecer rosa-dorado en el valle) -->
       <canvas
         id="title-scene-canvas"
         class="title-scene-canvas"
-        width="960"
-        height="540"
+        width="480"
+        height="270"
         aria-hidden="true"
       ></canvas>
       <div class="atmosphere-vignette" aria-hidden="true"></div>
 
       <!-- Barra superior discreta -->
       <header class="top-bar">
-        <span class="version-pill">Kymos · v0.1.0</span>
+        <span class="version-pill">
+          <span class="version-dot" aria-hidden="true"></span>
+          <span>Kymos · v0.1.0</span>
+        </span>
         <div class="top-bar-actions">
           <button
             id="btn-dev-mode"
             type="button"
             class="top-pill-btn top-pill-dev hidden"
-            title="Abrir Modo Desarrollador · Editor de Mapas HD-2D"
+            title="Abrir Modo Desarrollador · Editor de Mapas y Personajes HD-2D"
             aria-label="Abrir Modo Desarrollador"
           >
             <span aria-hidden="true">🛠</span>
@@ -55,26 +58,29 @@
         </div>
       </header>
 
-      <!-- Centro: título y menú de acceso -->
+      <!-- Centro: marca y menú principal sobre el paisaje vivo del valle -->
       <section class="hero-stage">
         <div class="brand-header">
-          <!-- Pequeño emblema soft-pixel: farol cálido / chispa literaria -->
-          <svg
-            class="brand-emblem"
-            viewBox="0 0 24 24"
-            width="38"
-            height="38"
-            aria-hidden="true"
-            shape-rendering="crispEdges"
-          >
-            <rect x="10" y="2" width="4" height="2" fill="#e8a85a" />
-            <rect x="8" y="4" width="8" height="2" fill="#7d5540" />
-            <rect x="7" y="6" width="10" height="10" rx="1" fill="#4d352b" />
-            <rect x="9" y="7" width="6" height="8" fill="#ffd88a" />
-            <rect x="11" y="9" width="2" height="4" fill="#faf1df" />
-            <rect x="6" y="16" width="12" height="2" fill="#7d5540" />
-            <rect x="8" y="18" width="8" height="2" fill="#4d352b" />
-          </svg>
+          <div class="brand-crest">
+            <!-- Emblema soft-pixel: farol cálido del valle -->
+            <svg
+              class="brand-emblem"
+              viewBox="0 0 24 24"
+              width="32"
+              height="32"
+              aria-hidden="true"
+              shape-rendering="crispEdges"
+            >
+              <rect x="10" y="2" width="4" height="2" fill="#f3c784" />
+              <rect x="8" y="4" width="8" height="2" fill="#8b5a3c" />
+              <rect x="7" y="6" width="10" height="10" rx="1" fill="#3b261e" />
+              <rect x="9" y="7" width="6" height="8" fill="#ffd88a" />
+              <rect x="11" y="9" width="2" height="4" fill="#fff8ea" />
+              <rect x="6" y="16" width="12" height="2" fill="#8b5a3c" />
+              <rect x="8" y="18" width="8" height="2" fill="#3b261e" />
+            </svg>
+            <span class="brand-kicker">VALLE HD-2D · SOFT PIXEL ART</span>
+          </div>
 
           <h1 class="brand-title">Kymos</h1>
           <p class="brand-subtitle">Un valle tranquilo de granja, magia e historias</p>
@@ -97,11 +103,14 @@
 
           <button
             type="button"
-            class="menu-btn"
+            class="menu-btn menu-btn-continue"
             data-menu-action="continuar"
           >
-            <span class="menu-btn-marker" aria-hidden="true">▸</span>
-            <span class="menu-btn-text">Continuar viaje</span>
+            <span class="menu-btn-continue-main">
+              <span class="menu-btn-marker" aria-hidden="true">▸</span>
+              <span class="menu-btn-text">Continuar viaje</span>
+            </span>
+            <span id="continue-traveler-chip" class="continue-traveler-chip hidden"></span>
           </button>
 
           <button
@@ -113,23 +122,25 @@
             <span class="menu-btn-text">Cuenta · Google / Email</span>
           </button>
 
-          <button
-            type="button"
-            class="menu-btn"
-            data-menu-action="ajustes"
-          >
-            <span class="menu-btn-marker" aria-hidden="true">▸</span>
-            <span class="menu-btn-text">Ajustes</span>
-          </button>
+          <div class="menu-btn-row">
+            <button
+              type="button"
+              class="menu-btn menu-btn-subtle"
+              data-menu-action="ajustes"
+            >
+              <span class="menu-btn-marker" aria-hidden="true">⚙</span>
+              <span class="menu-btn-text">Ajustes</span>
+            </button>
 
-          <button
-            type="button"
-            class="menu-btn menu-btn-subtle"
-            data-menu-action="acerca"
-          >
-            <span class="menu-btn-marker" aria-hidden="true">▸</span>
-            <span class="menu-btn-text">Acerca de Kymos</span>
-          </button>
+            <button
+              type="button"
+              class="menu-btn menu-btn-subtle"
+              data-menu-action="acerca"
+            >
+              <span class="menu-btn-marker" aria-hidden="true">✦</span>
+              <span class="menu-btn-text">Acerca</span>
+            </button>
+          </div>
         </nav>
 
         <div id="menu-toast" class="menu-toast" role="status" aria-live="polite"></div>

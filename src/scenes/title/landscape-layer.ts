@@ -1,265 +1,265 @@
-import { fillRoundRect, SCENE_HEIGHT, SCENE_WIDTH } from './constants';
+import { pxEllipse, pxRect, SCENE_HEIGHT, SCENE_WIDTH } from './constants';
 
-export interface TreeDef {
-  x: number;
-  y: number;
-  scale: number;
-  kind: 'oak' | 'cypress' | 'birch';
-  layer: 'mid' | 'near';
+interface MountainPeak {
+  readonly x: number;
+  readonly topY: number;
+  readonly halfBase: number;
+  readonly ridgeShift: number;
+  readonly shoulderDx?: number;
+  readonly shoulderDy?: number;
 }
 
-export const MID_TREES: readonly TreeDef[] = [
-  { x: 54, y: 368, scale: 0.92, kind: 'oak', layer: 'mid' },
-  { x: 118, y: 374, scale: 0.78, kind: 'cypress', layer: 'mid' },
-  { x: 256, y: 360, scale: 0.72, kind: 'oak', layer: 'mid' },
-  { x: 312, y: 366, scale: 0.66, kind: 'cypress', layer: 'mid' },
-  { x: 598, y: 356, scale: 0.68, kind: 'cypress', layer: 'mid' },
-  { x: 646, y: 364, scale: 0.82, kind: 'birch', layer: 'mid' },
-  { x: 890, y: 374, scale: 0.96, kind: 'oak', layer: 'mid' },
-  { x: 936, y: 386, scale: 0.85, kind: 'cypress', layer: 'mid' },
-];
-
-export const NEAR_TREES: readonly TreeDef[] = [
-  { x: 38, y: 422, scale: 1.28, kind: 'oak', layer: 'near' },
-  { x: 916, y: 430, scale: 1.18, kind: 'oak', layer: 'near' },
-];
-
-export function drawMountainsAndMist(ctx: CanvasRenderingContext2D): void {
-  const farGrad = ctx.createLinearGradient(0, 240, 0, 360);
-  farGrad.addColorStop(0, '#594769');
-  farGrad.addColorStop(1, '#7A5B73');
-  ctx.fillStyle = farGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, 370);
-  ctx.lineTo(0, 294);
-  ctx.quadraticCurveTo(80, 250, 175, 286);
-  ctx.quadraticCurveTo(270, 234, 385, 288);
-  ctx.quadraticCurveTo(500, 314, 620, 266);
-  ctx.quadraticCurveTo(735, 224, 848, 274);
-  ctx.quadraticCurveTo(908, 254, SCENE_WIDTH, 278);
-  ctx.lineTo(SCENE_WIDTH, 370);
-  ctx.closePath();
-  ctx.fill();
-
-  const mist1 = ctx.createLinearGradient(0, 285, 0, 365);
-  mist1.addColorStop(0, 'rgba(252, 224, 172, 0)');
-  mist1.addColorStop(0.65, 'rgba(247, 198, 146, 0.28)');
-  mist1.addColorStop(1, 'rgba(247, 198, 146, 0.42)');
-  ctx.fillStyle = mist1;
-  ctx.fillRect(0, 285, SCENE_WIDTH, 80);
-
-  const midGrad = ctx.createLinearGradient(0, 300, 0, 410);
-  midGrad.addColorStop(0, '#4E5B63');
-  midGrad.addColorStop(1, '#44594E');
-  ctx.fillStyle = midGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, 415);
-  ctx.lineTo(0, 336);
-  ctx.bezierCurveTo(150, 292, 290, 354, 455, 344);
-  ctx.bezierCurveTo(610, 334, 760, 288, SCENE_WIDTH, 326);
-  ctx.lineTo(SCENE_WIDTH, 415);
-  ctx.closePath();
-  ctx.fill();
-
-  const mist2 = ctx.createLinearGradient(0, 332, 0, 395);
-  mist2.addColorStop(0, 'rgba(250, 212, 158, 0)');
-  mist2.addColorStop(1, 'rgba(250, 212, 158, 0.18)');
-  ctx.fillStyle = mist2;
-  ctx.fillRect(0, 332, SCENE_WIDTH, 63);
-}
-
-export function drawValleyHills(ctx: CanvasRenderingContext2D): void {
-  const backHill = ctx.createLinearGradient(0, 342, 0, 460);
-  backHill.addColorStop(0, '#46614A');
-  backHill.addColorStop(1, '#364E3D');
-  ctx.fillStyle = backHill;
-  ctx.beginPath();
-  ctx.moveTo(0, SCENE_HEIGHT);
-  ctx.lineTo(0, 368);
-  ctx.bezierCurveTo(175, 332, 330, 382, 480, 378);
-  ctx.bezierCurveTo(645, 374, 780, 334, SCENE_WIDTH, 360);
-  ctx.lineTo(SCENE_WIDTH, SCENE_HEIGHT);
-  ctx.closePath();
-  ctx.fill();
-
-  const meadowGrad = ctx.createLinearGradient(0, 376, 0, SCENE_HEIGHT);
-  meadowGrad.addColorStop(0, '#789A62');
-  meadowGrad.addColorStop(0.45, '#5B7D54');
-  meadowGrad.addColorStop(1, '#3B5440');
-  ctx.fillStyle = meadowGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, SCENE_HEIGHT);
-  ctx.lineTo(0, 404);
-  ctx.bezierCurveTo(180, 372, 340, 404, 510, 396);
-  ctx.bezierCurveTo(680, 388, 805, 368, SCENE_WIDTH, 394);
-  ctx.lineTo(SCENE_WIDTH, SCENE_HEIGHT);
-  ctx.closePath();
-  ctx.fill();
-
-  const hillLight = ctx.createRadialGradient(730, 395, 16, 730, 395, 190);
-  hillLight.addColorStop(0, 'rgba(210, 212, 130, 0.28)');
-  hillLight.addColorStop(1, 'rgba(210, 212, 130, 0)');
-  ctx.fillStyle = hillLight;
-  ctx.fillRect(520, 340, 440, 180);
-}
-
-export function drawStreamAndPath(ctx: CanvasRenderingContext2D, elapsed: number): void {
-  const waterGrad = ctx.createLinearGradient(250, 390, 120, SCENE_HEIGHT);
-  waterGrad.addColorStop(0, '#E8B584');
-  waterGrad.addColorStop(0.5, '#9F7A7D');
-  waterGrad.addColorStop(1, '#58536B');
-  ctx.fillStyle = waterGrad;
-  ctx.beginPath();
-  ctx.moveTo(265, 394);
-  ctx.bezierCurveTo(255, 424, 185, 444, 128, SCENE_HEIGHT);
-  ctx.lineTo(222, SCENE_HEIGHT);
-  ctx.bezierCurveTo(248, 456, 294, 430, 294, 395);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = 'rgba(255, 236, 196, 0.45)';
-  ctx.lineWidth = 1.5;
-  for (let i = 0; i < 6; i += 1) {
-    const y = 414 + i * 20;
-    const x = 250 - i * 16 + Math.sin(elapsed * 1.5 + i) * 4;
-    const len = 14 + (i % 3) * 7;
-    ctx.beginPath();
-    ctx.moveTo(x - len / 2, y);
-    ctx.lineTo(x + len / 2, y);
-    ctx.stroke();
-  }
-
-  const pathGrad = ctx.createLinearGradient(390, SCENE_HEIGHT, 725, 405);
-  pathGrad.addColorStop(0, '#9B7556');
-  pathGrad.addColorStop(0.6, '#BA916B');
-  pathGrad.addColorStop(1, '#C9A27B');
-  ctx.fillStyle = pathGrad;
-  ctx.beginPath();
-  ctx.moveTo(410, SCENE_HEIGHT);
-  ctx.bezierCurveTo(475, 480, 560, 456, 652, 432);
-  ctx.quadraticCurveTo(696, 420, 728, 406);
-  ctx.lineTo(754, 412);
-  ctx.quadraticCurveTo(718, 432, 668, 448);
-  ctx.bezierCurveTo(584, 476, 526, 496, 494, SCENE_HEIGHT);
-  ctx.closePath();
-  ctx.fill();
-
-  const stones: Array<[number, number, number, number]> = [
-    [708, 422, 8, 3.5],
-    [682, 434, 9, 4],
-    [646, 444, 10, 4],
-    [608, 456, 8, 3.5],
-    [568, 470, 11, 4.5],
-    [530, 486, 10, 4],
-    [486, 506, 12, 4.5],
-  ];
-  for (const [sx, sy, rx, ry] of stones) {
-    ctx.fillStyle = 'rgba(122, 92, 68, 0.45)';
-    ctx.beginPath();
-    ctx.ellipse(sx, sy + 1.5, rx, ry, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(232, 206, 174, 0.52)';
-    ctx.beginPath();
-    ctx.ellipse(sx, sy, rx * 0.9, ry * 0.85, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-export function drawTrees(
+/**
+ * Dibuja una montaña alpina pixel art escaneada fila por fila (1px):
+ * perfil rocoso asimétrico con hombro secundario, ladera izquierda en sombra
+ * violeta-índigo y ladera derecha bañada en rosa-dorado.
+ */
+function drawPixelMountain(
   ctx: CanvasRenderingContext2D,
-  trees: readonly TreeDef[],
-  elapsed: number
+  peak: MountainPeak,
+  baseY: number,
+  shadowColor: string,
+  litColor: string,
+  highlightColor: string,
+  ox: number
 ): void {
-  for (const tree of trees) {
-    const sway = Math.sin(elapsed * 1.15 + tree.x * 0.03) * 2.2 * tree.scale;
-    ctx.save();
-    ctx.translate(tree.x, tree.y);
+  const height = Math.max(1, baseY - peak.topY);
+  for (let row = 0; row <= height; row += 1) {
+    const t = row / height;
+    const y = peak.topY + row;
+    const jagL = Math.round(Math.sin(row * 0.45 + peak.x) * 2.2);
+    const jagR = Math.round(Math.cos(row * 0.38 + peak.x * 0.7) * 2.2);
+    // Hombro rocoso orgánico para evitar triángulos demasiado geométricos
+    const shoulder =
+      peak.shoulderDx && peak.shoulderDy && row > peak.shoulderDy
+        ? Math.round(((row - peak.shoulderDy) / Math.max(1, height - peak.shoulderDy)) * peak.shoulderDx)
+        : 0;
+    const leftX = Math.round(peak.x + ox - peak.halfBase * Math.pow(t, 0.92) + jagL + Math.min(0, shoulder));
+    const rightX = Math.round(peak.x + ox + peak.halfBase * Math.pow(t, 0.96) + jagR + Math.max(0, shoulder));
+    const ridgeX = Math.round(
+      peak.x + ox + Math.sin(t * Math.PI * 1.7 + peak.x * 0.05) * peak.ridgeShift + t * 7
+    );
 
-    ctx.fillStyle = 'rgba(32, 46, 36, 0.34)';
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 24 * tree.scale, 6 * tree.scale, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (tree.kind === 'cypress') {
-      ctx.fillStyle = '#4F362B';
-      fillRoundRect(ctx, -3 * tree.scale, -18 * tree.scale, 6 * tree.scale, 20 * tree.scale, 2);
-
-      const layers = [
-        { y: -26, rx: 18, ry: 12 },
-        { y: -40, rx: 14, ry: 11 },
-        { y: -54, rx: 10, ry: 10 },
-        { y: -66, rx: 6, ry: 8 },
-      ];
-      for (const l of layers) {
-        ctx.fillStyle = tree.layer === 'mid' ? '#395244' : '#32493D';
-        ctx.beginPath();
-        ctx.ellipse(sway * 0.5, l.y * tree.scale, l.rx * tree.scale, l.ry * tree.scale, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = 'rgba(154, 184, 122, 0.42)';
-        ctx.beginPath();
-        ctx.ellipse(
-          sway * 0.5 - l.rx * 0.25 * tree.scale,
-          (l.y - 2) * tree.scale,
-          l.rx * 0.52 * tree.scale,
-          l.ry * 0.55 * tree.scale,
-          -0.2,
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-      }
-    } else {
-      ctx.fillStyle = tree.kind === 'birch' ? '#C7B8A5' : '#563A2E';
-      ctx.beginPath();
-      ctx.moveTo(-5.5 * tree.scale, 2);
-      ctx.quadraticCurveTo(-3 * tree.scale, -18 * tree.scale, -2.5 * tree.scale, -34 * tree.scale);
-      ctx.lineTo(3.5 * tree.scale, -34 * tree.scale);
-      ctx.quadraticCurveTo(4 * tree.scale, -18 * tree.scale, 6.5 * tree.scale, 2);
-      ctx.closePath();
-      ctx.fill();
-
-      const shadowColor = tree.layer === 'near' ? '#2F4638' : '#3C5846';
-      const midColor = tree.kind === 'birch' ? '#799963' : '#527350';
-      const sunColor = tree.kind === 'birch' ? '#C6C57E' : '#96B373';
-
-      const blobs = [
-        { dx: -16, dy: -40, r: 16 },
-        { dx: 16, dy: -38, r: 15 },
-        { dx: 0, dy: -52, r: 20 },
-        { dx: -9, dy: -54, r: 14 },
-        { dx: 11, dy: -50, r: 14 },
-      ];
-
+    if (ridgeX > leftX) {
       ctx.fillStyle = shadowColor;
-      for (const b of blobs) {
-        ctx.beginPath();
-        ctx.arc((b.dx + 2) * tree.scale + sway, (b.dy + 4) * tree.scale, b.r * tree.scale, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.fillRect(leftX, y, ridgeX - leftX, 1);
+    }
+    if (rightX > ridgeX) {
+      ctx.fillStyle = litColor;
+      ctx.fillRect(ridgeX, y, rightX - ridgeX, 1);
+      const rimW = Math.max(1, Math.min(5, Math.round((rightX - ridgeX) * 0.24)));
+      ctx.fillStyle = highlightColor;
+      ctx.fillRect(rightX - rimW, y, rimW, 1);
+    }
+  }
+}
 
-      ctx.fillStyle = midColor;
-      for (const b of blobs) {
-        ctx.beginPath();
-        ctx.arc(b.dx * tree.scale + sway, b.dy * tree.scale, b.r * 0.94 * tree.scale, 0, Math.PI * 2);
-        ctx.fill();
-      }
+/**
+ * Cordillera lejana de montañas pixeladas bañadas en rosa dorado + dos crestas
+ * de colinas arboladas con siluetas de pinos 1px.
+ */
+export function drawMountainsAndMist(ctx: CanvasRenderingContext2D, parallaxX = 0): void {
+  const oxFar = Math.round(parallaxX * 0.14);
+  const oxMid = Math.round(parallaxX * 0.26);
+  const oxWood = Math.round(parallaxX * 0.36);
 
-      ctx.fillStyle = sunColor;
-      for (const b of blobs.slice(0, 4)) {
-        ctx.beginPath();
-        ctx.arc(
-          (b.dx - 3.5) * tree.scale + sway,
-          (b.dy - 4) * tree.scale,
-          b.r * 0.56 * tree.scale,
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-      }
+  // 1) Cordillera lejana asimétrica con picos principales y contrafuertes
+  const farPeaks: readonly MountainPeak[] = [
+    { x: 34, topY: 96, halfBase: 74, ridgeShift: -4, shoulderDx: -14, shoulderDy: 24 },
+    { x: 138, topY: 68, halfBase: 98, ridgeShift: 6, shoulderDx: 18, shoulderDy: 28 },
+    { x: 224, topY: 98, halfBase: 70, ridgeShift: -3 },
+    { x: 294, topY: 88, halfBase: 82, ridgeShift: 4, shoulderDx: -12, shoulderDy: 26 },
+    { x: 388, topY: 72, halfBase: 102, ridgeShift: 6, shoulderDx: 14, shoulderDy: 22 },
+    { x: 468, topY: 94, halfBase: 76, ridgeShift: -4 },
+  ];
+  for (const p of farPeaks) {
+    drawPixelMountain(ctx, p, 166, '#56557e', '#b67988', '#f0b696', oxFar);
+  }
+
+  // Niebla rosa-dorada translúcida suavizando la base de las montañas (sin puntos duros)
+  pxRect(ctx, 0, 134, SCENE_WIDTH, 10, 'rgba(244, 194, 158, 0.16)');
+  pxRect(ctx, 0, 144, SCENE_WIDTH, 12, 'rgba(248, 206, 166, 0.24)');
+
+  // 2) Colinas intermedias con silueta continua de bosque de pinos pixelados (plano lejano)
+  for (let x = 0; x < SCENE_WIDTH; x += 1) {
+    const wx = x - oxMid;
+    const ridgeY = Math.round(
+      147 + Math.sin(wx * 0.017) * 9 + Math.cos(wx * 0.039 + 1.2) * 5
+    );
+    const pineH =
+      ((Math.abs(wx) * 13) % 7 === 0 ? 5 : 0) + ((Math.abs(wx) * 5) % 4 === 0 ? 3 : 0);
+    const top = ridgeY - pineH;
+    ctx.fillStyle = '#4f6272';
+    ctx.fillRect(x, top, 1, 185 - top);
+    if (pineH >= 4) {
+      ctx.fillStyle = '#8b7b86';
+      ctx.fillRect(x, top, 1, 2);
+    }
+  }
+
+  // 3) Segunda cadena de colinas boscosas verde-pino oscuro
+  for (let x = 0; x < SCENE_WIDTH; x += 1) {
+    const wx = x - oxWood;
+    const ridgeY = Math.round(
+      160 + Math.sin(wx * 0.014 + 2.1) * 10 + Math.cos(wx * 0.031) * 5
+    );
+    const mod = ((wx % 9) + 9) % 9;
+    const pineTip = mod === 4 ? 6 : mod === 3 || mod === 5 ? 4 : mod === 2 || mod === 6 ? 2 : 0;
+    const top = ridgeY - pineTip;
+    ctx.fillStyle = '#36544c';
+    ctx.fillRect(x, top, 1, 200 - top);
+    if (pineTip >= 4) {
+      ctx.fillStyle = '#537357';
+      ctx.fillRect(x, top, 1, 2);
+    }
+  }
+}
+
+/**
+ * Colinas y praderas soleadas del valle siguiendo el contorno real de la ladera + huerta arada.
+ */
+export function drawValleyHills(ctx: CanvasRenderingContext2D, parallaxX = 0): void {
+  const ox = Math.round(parallaxX * 0.65);
+
+  for (let x = 0; x < SCENE_WIDTH; x += 1) {
+    const wx = x - ox;
+    const topY = Math.round(
+      178 +
+        Math.sin(wx * 0.013 + 0.5) * 7 -
+        (wx > 270 ? Math.min(10, (wx - 270) * 0.065) : 0)
+    );
+    // Dithering 1px que acompaña el relieve de la colina en lugar de líneas rectas
+    const d1 = (x & 1) === 0 ? 1 : 0;
+    const d2 = ((x + 1) & 1) === 0 ? 1 : 0;
+
+    ctx.fillStyle = '#a4b558';
+    ctx.fillRect(x, topY, 1, 8 + d1);
+    ctx.fillStyle = '#7e9949';
+    ctx.fillRect(x, topY + 8 + d1, 1, 24 + d2);
+    ctx.fillStyle = '#5d7c3f';
+    ctx.fillRect(x, topY + 32 + d1 + d2, 1, 30);
+    ctx.fillStyle = '#405d34';
+    ctx.fillRect(x, topY + 62 + d1 + d2, 1, SCENE_HEIGHT - (topY + 62 + d1 + d2));
+  }
+
+  // Pequeños parches de pasto dorado iluminado
+  const patches: Array<[number, number, number, number]> = [
+    [54, 198, 16, 3],
+    [296, 202, 22, 4],
+    [354, 214, 18, 3],
+    [438, 226, 20, 4],
+    [304, 246, 26, 4],
+  ];
+  for (const [px, py, rx, ry] of patches) {
+    pxEllipse(ctx, px + ox, py, rx, ry, 'rgba(182, 204, 102, 0.42)');
+  }
+
+  // Pequeña parcela de huerta arada junto a la cerca de la cabaña
+  const gx = 320 + ox;
+  const gy = 198;
+  pxRect(ctx, gx, gy, 36, 13, '#4e3222');
+  pxRect(ctx, gx + 1, gy + 1, 34, 11, '#6c462f');
+  pxRect(ctx, gx + 3, gy + 3, 30, 2, '#86593c');
+  pxRect(ctx, gx + 3, gy + 7, 30, 2, '#86593c');
+  pxRect(ctx, gx + 3, gy + 10, 30, 1, '#583825');
+}
+
+/**
+ * Lago tranquilo pixel art reflejando el atardecer rosa-dorado + arroyo de salida
+ * dibujado en 2 pasadas (primero orilla arenosa continua, luego agua continua)
+ * para evitar cortes, más sendero continuo desde la cabaña hasta el puente y el muelle.
+ */
+export function drawStreamAndPath(
+  ctx: CanvasRenderingContext2D,
+  elapsed: number,
+  parallaxX = 0
+): void {
+  const ox = Math.round(parallaxX * 0.65);
+
+  const lakeTop = 198;
+  const lakeBottom = 236;
+
+  // PASADA 1: Orilla arenosa continua (lago + arroyo)
+  for (let y = lakeTop; y <= lakeBottom; y += 1) {
+    const t = (y - lakeTop) / (lakeBottom - lakeTop);
+    const bulge = Math.sin(t * Math.PI);
+    const left = Math.round(48 + ox + (1 - bulge) * 34);
+    const right = Math.round(218 + ox - (1 - bulge) * 26);
+    pxRect(ctx, left - 4, y, right - left + 8, 1, '#c8a67a');
+  }
+  for (let y = 226; y < SCENE_HEIGHT; y += 1) {
+    const t = (y - 226) / (SCENE_HEIGHT - 226);
+    const cx = Math.round(186 + ox + t * 54);
+    const halfW = Math.round(13 + t * 14);
+    pxRect(ctx, cx - halfW - 3, y, (halfW + 3) * 2, 1, '#c8a67a');
+  }
+
+  // PASADA 2: Agua continua del lago + arroyo (cero píxeles de arena dentro del agua)
+  for (let y = lakeTop; y <= lakeBottom; y += 1) {
+    const t = (y - lakeTop) / (lakeBottom - lakeTop);
+    const bulge = Math.sin(t * Math.PI);
+    const left = Math.round(48 + ox + (1 - bulge) * 34);
+    const right = Math.round(218 + ox - (1 - bulge) * 26);
+
+    if (y === lakeTop || y === lakeTop + 1) {
+      pxRect(ctx, left, y, right - left, 1, '#315462');
+      continue;
     }
 
-    ctx.restore();
+    const waterColor =
+      t < 0.26 ? '#467485' : t < 0.56 ? '#538292' : t < 0.82 ? '#457282' : '#375d6e';
+    pxRect(ctx, left, y, right - left, 1, waterColor);
+
+    // Reflejos orgánicos horizontales del cielo rosa-dorado (suaves y repartidos, sin rombo)
+    if (y % 3 === 0) {
+      const shimmer = Math.round(Math.sin(elapsed * 1.45 + y * 0.55) * 3);
+      const w1 = Math.max(8, Math.round((right - left) * (0.14 + (y % 5) * 0.03)));
+      const x1 = Math.round(left + (right - left) * 0.24 + shimmer);
+      pxRect(ctx, x1, y, w1, 1, t < 0.45 ? '#d99a8a' : '#f2c490');
+
+      const w2 = Math.max(10, Math.round((right - left) * (0.18 + ((y + 2) % 4) * 0.03)));
+      const x2 = Math.round(left + (right - left) * 0.56 - shimmer);
+      if (x2 + w2 < right - 4) {
+        pxRect(ctx, x2, y, w2, 1, t < 0.35 ? '#eab192' : '#fce1ab');
+      }
+    }
   }
+
+  for (let y = 226; y < SCENE_HEIGHT; y += 1) {
+    const t = (y - 226) / (SCENE_HEIGHT - 226);
+    const cx = Math.round(186 + ox + t * 54);
+    const halfW = Math.round(13 + t * 14);
+    pxRect(ctx, cx - halfW, y, halfW * 2, 1, t < 0.45 ? '#487686' : '#3a6474');
+    if (y % 4 === 0) {
+      const glintX = cx - Math.round(halfW * 0.45) + Math.round(Math.sin(elapsed * 2 + y) * 2);
+      pxRect(ctx, glintX, y, Math.max(5, Math.round(halfW * 0.65)), 1, '#f5d298');
+    }
+  }
+
+  // 3) Sendero continuo pixel art (sin ningún tramo flotante):
+  const drawPixelPathSegment = (
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    halfH: number
+  ): void => {
+    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= steps; i += 1) {
+      const t = steps === 0 ? 0 : i / steps;
+      const x = Math.round(x0 + (x1 - x0) * t + ox);
+      const y = Math.round(y0 + (y1 - y0) * t);
+      pxRect(ctx, x - 1, y - halfH - 1, 3, (halfH + 1) * 2, '#8b5f3d');
+      pxRect(ctx, x - 1, y - halfH, 3, halfH * 2, '#c59260');
+      pxRect(ctx, x, y - Math.max(1, halfH - 2), 2, Math.max(2, (halfH - 2) * 2), '#ddb07e');
+    }
+  };
+
+  drawPixelPathSegment(396, 199, 366, 214, 5);
+  drawPixelPathSegment(366, 214, 306, 232, 6);
+  drawPixelPathSegment(306, 232, 236, 245, 6);
+
+  drawPixelPathSegment(184, 245, 132, 246, 5);
+  drawPixelPathSegment(132, 246, 82, 236, 5);
+  drawPixelPathSegment(82, 236, 56, 222, 4);
 }

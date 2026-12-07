@@ -1,19 +1,12 @@
 import { SCENE_HEIGHT, SCENE_WIDTH } from './constants';
-import { drawCottage, drawLanternPost } from './cottage-layer';
 import {
-  drawFireflies,
-  drawForegroundMeadow,
-  drawSmoke,
-  drawSubtlePixelGrain,
-} from './foreground-layer';
-import {
-  drawMountainsAndMist,
-  drawStreamAndPath,
-  drawTrees,
-  drawValleyHills,
-  MID_TREES,
-  NEAR_TREES,
-} from './landscape-layer';
+  CABIN_CHIMNEY_POS,
+  drawFootbridge,
+  drawLakesidePier,
+  drawValleyCottage,
+} from './cottage-layer';
+import { drawFireflies, drawForegroundMeadow, drawSmoke } from './foreground-layer';
+import { drawMountainsAndMist, drawStreamAndPath, drawValleyHills } from './landscape-layer';
 import {
   createBirds,
   createClouds,
@@ -28,15 +21,22 @@ import {
   type SmokePuff,
   type Star,
 } from './particles';
-import { drawGardenPatch, drawStoneArch } from './props-layer';
-import { drawBirds, drawClouds, drawSky, drawStarsAndSun } from './sky-layer';
+import {
+  drawBackPixelForest,
+  drawForegroundPixelFrame,
+  drawLakePixelFoliage,
+  drawMidPixelProps,
+} from './pixel-foliage-layer';
+import { drawBirds, drawClouds, drawSky, drawStarsAndSun, drawSunbeams } from './sky-layer';
 
 export { createFireflies, SCENE_HEIGHT, SCENE_WIDTH };
 export type { Firefly };
 
 /**
- * Orquestador ligero de la escena viva de inicio de Kymos.
- * Cada capa visual vive en su propio módulo para facilitar correcciones quirúrgicas.
+ * Escena viva 100 % Pixel Art 16-bit (resolución nativa 480×270) de la pantalla
+ * principal de Kymos: cielo con dithering Bayer rosa-dorado, cordillera alpina,
+ * colinas de pinos, cabaña acogedora con chimenea humeante, lago reflectante
+ * con muelle, puente arqueado y vegetación animada suavemente por la brisa.
  */
 export class KymosTitleScene {
   private readonly ctx: CanvasRenderingContext2D;
@@ -61,14 +61,18 @@ export class KymosTitleScene {
       throw new Error('No se pudo inicializar el contexto 2D para la escena inicial de Kymos.');
     }
     this.ctx = ctx;
-    this.ctx.imageSmoothingEnabled = true;
+    this.ctx.imageSmoothingEnabled = false;
 
-    this.fireflies = createFireflies(34, 2026);
+    this.fireflies = createFireflies(26, 2026);
     this.clouds = createClouds();
     this.stars = createStars();
     this.birds = createBirds();
     this.grassBlades = createGrassBlades();
-    this.smoke = createInitialSmoke();
+    this.smoke = createInitialSmoke().map((puff, idx) => ({
+      ...puff,
+      x: CABIN_CHIMNEY_POS.x + idx * 4,
+      y: CABIN_CHIMNEY_POS.y - idx * 7,
+    }));
   }
 
   public start(): void {
@@ -98,66 +102,68 @@ export class KymosTitleScene {
 
     for (const cloud of this.clouds) {
       cloud.x += cloud.speed * dt;
-      if (cloud.x > SCENE_WIDTH + 160) cloud.x = -190;
+      if (cloud.x > SCENE_WIDTH + 90) cloud.x = -110;
     }
 
     for (const bird of this.birds) {
       bird.x += bird.speed * dt;
-      bird.wingPhase += dt * 4.2;
-      if (bird.x > SCENE_WIDTH + 60) bird.x = -60;
+      bird.wingPhase += dt * 4.4;
+      if (bird.x > SCENE_WIDTH + 24) bird.x = -24;
     }
 
     for (const fly of this.fireflies) {
-      fly.x += (fly.vx + Math.sin(this.elapsed * 0.85 + fly.phase) * 8) * dt;
-      fly.y += (fly.vy + Math.cos(this.elapsed * 1.05 + fly.phase) * 5) * dt;
-      if (fly.x < -12) fly.x = SCENE_WIDTH + 12;
-      if (fly.x > SCENE_WIDTH + 12) fly.x = -12;
-      if (fly.y < 230) fly.y = 230;
-      if (fly.y > SCENE_HEIGHT - 16) fly.y = SCENE_HEIGHT - 16;
+      fly.x += (fly.vx + Math.sin(this.elapsed * 0.85 + fly.phase) * 4) * dt;
+      fly.y += (fly.vy + Math.cos(this.elapsed * 1.05 + fly.phase) * 2.5) * dt;
+      if (fly.x < -6) fly.x = SCENE_WIDTH + 6;
+      if (fly.x > SCENE_WIDTH + 6) fly.x = -6;
+      if (fly.y < 122) fly.y = 122;
+      if (fly.y > SCENE_HEIGHT - 8) fly.y = SCENE_HEIGHT - 8;
     }
 
     this.smokeTimer += dt;
-    if (this.smokeTimer >= 0.65) {
+    if (this.smokeTimer >= 0.72) {
       this.smokeTimer = 0;
       this.smoke.push({
-        x: 794,
-        y: 286,
+        x: CABIN_CHIMNEY_POS.x,
+        y: CABIN_CHIMNEY_POS.y,
         age: 0,
-        maxAge: 6.4,
-        drift: 7.5 + Math.sin(this.elapsed * 1.3) * 2.5,
-        wobblePhase: this.elapsed * 2,
+        maxAge: 5.8,
+        drift: 3.4 + Math.sin(this.elapsed * 1.2) * 1.2,
+        wobblePhase: this.elapsed * 1.8,
       });
     }
 
     for (let i = this.smoke.length - 1; i >= 0; i -= 1) {
       const puff = this.smoke[i];
       puff.age += dt;
-      puff.y -= 14.5 * dt;
-      puff.x += (puff.drift + Math.sin(this.elapsed * 1.4 + puff.wobblePhase) * 4) * dt;
+      puff.y -= 7.2 * dt;
+      puff.x += (puff.drift + Math.sin(this.elapsed * 1.4 + puff.wobblePhase) * 2) * dt;
       if (puff.age >= puff.maxAge) this.smoke.splice(i, 1);
     }
   }
 
   private render(): void {
     const ctx = this.ctx;
+    ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, SCENE_WIDTH, SCENE_HEIGHT);
 
     drawSky(ctx);
-    drawStarsAndSun(ctx, this.stars, this.elapsed);
-    drawClouds(ctx, this.clouds);
-    drawBirds(ctx, this.birds);
-    drawMountainsAndMist(ctx);
-    drawValleyHills(ctx);
-    drawStreamAndPath(ctx, this.elapsed);
-    drawTrees(ctx, MID_TREES, this.elapsed);
-    drawStoneArch(ctx, this.elapsed);
-    drawGardenPatch(ctx, this.elapsed);
-    drawSmoke(ctx, this.smoke);
-    drawCottage(ctx, this.elapsed);
-    drawLanternPost(ctx, this.elapsed);
-    drawTrees(ctx, NEAR_TREES, this.elapsed);
-    drawForegroundMeadow(ctx, this.grassBlades, this.elapsed);
-    drawFireflies(ctx, this.fireflies, this.elapsed);
-    drawSubtlePixelGrain(ctx);
+    drawStarsAndSun(ctx, this.stars, this.elapsed, 0);
+    drawClouds(ctx, this.clouds, 0);
+    drawBirds(ctx, this.birds, 0);
+    drawMountainsAndMist(ctx, 0);
+    drawValleyHills(ctx, 0);
+    drawStreamAndPath(ctx, this.elapsed, 0);
+    drawBackPixelForest(ctx, this.elapsed, 0);
+    drawSmoke(ctx, this.smoke, 0);
+    drawValleyCottage(ctx, this.elapsed, 0);
+    drawLakePixelFoliage(ctx, this.elapsed, 0);
+    drawLakesidePier(ctx, this.elapsed, 0);
+    drawMidPixelProps(ctx, this.elapsed, 0);
+    drawFootbridge(ctx, 0);
+    drawSunbeams(ctx, this.elapsed, 0);
+    drawForegroundPixelFrame(ctx, this.elapsed, 0);
+    drawForegroundMeadow(ctx, this.grassBlades, this.elapsed, 0);
+    drawFireflies(ctx, this.fireflies, this.elapsed, 0);
   }
 }

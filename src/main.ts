@@ -27,10 +27,39 @@ function bootstrap(): void {
   const devModeBtn = document.getElementById('btn-dev-mode');
   const titleCanvas = document.getElementById('title-scene-canvas');
 
+  const profileStore = new CharacterProfileStore();
   const titleScene =
     titleCanvas instanceof HTMLCanvasElement ? new KymosTitleScene(titleCanvas) : null;
-  const profileStore = new CharacterProfileStore();
   let activeView: AppView = 'title';
+
+  const syncTitleSavedProfileUi = (): void => {
+    const saved = profileStore.loadActiveProfile();
+
+    const chip = document.getElementById('continue-traveler-chip');
+    if (!chip) return;
+    if (!saved) {
+      chip.classList.add('hidden');
+      chip.replaceChildren();
+      return;
+    }
+
+    const img = document.createElement('img');
+    img.src = saved.portraitUrl;
+    img.alt = saved.latinSpeciesName;
+    img.width = 24;
+    img.height = 24;
+    img.draggable = false;
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'continue-traveler-name';
+    nameSpan.textContent = saved.name;
+
+    chip.replaceChildren(img, nameSpan);
+    chip.title = `${saved.name} · ${saved.latinSpeciesName}`;
+    chip.classList.remove('hidden');
+  };
+
+  syncTitleSavedProfileUi();
 
   let characterCreatorView: CharacterCreatorView | null = null;
   let worldView: WorldView | null = null;
@@ -67,6 +96,7 @@ function bootstrap(): void {
     devEditorRoot?.classList.add('hidden');
     titleScreen?.classList.remove('hidden');
     activeView = 'title';
+    syncTitleSavedProfileUi();
     titleScene?.start();
 
     if (window.location.hash === '#dev' || window.location.hash === '#dev-characters') {

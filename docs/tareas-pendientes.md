@@ -31,12 +31,13 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-023 | Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes, sus 8 stats base y Matriz 9×9 | Media | `#006` | Completada (06/12/2026) |
 | T-024 | Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s: dormirse, silbar o distraerse + gestos faciales) | Media | `#006` | Completada (06/12/2026) |
 | T-025 | Personaje In-Game · Salto corto cosmético con `Space` + partículas de polvo al correr (`Shift`) y aterrizar | Media | `#006` | Completada (06/12/2026) |
-| T-026 | Arte + Catálogo · Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (9 puros + 33 híbridos) | Alta | `#006` | Pendiente (antes de cerrar `#006`) |
+| T-026 | Arte + Catálogo · Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (9 puros + 33 híbridos) | Alta | `#006` | En curso (`20/45`: 9/9 puras ocultas + 11/36 híbridos jugables) |
 | T-027 | Modo Desarrollador (Solo DEV) · Botón `▶ Probar en el mapa` directo desde el Editor de Personajes | Media | `#006` | Completada (06/12/2026) |
 | T-028 | Personaje In-Game · Etiqueta opcional de nombre flotante sobre el personaje (semitransparente + resalte en hover, alternable en Pausa) | Baja | `#006` | Completada (06/12/2026) |
 | T-029 | Diseño + UI · Rediseño del selector de especies en "Crea tu Viajero" para 45 personajes (dado aleatorio / Quiz de personalidad) | Media | `#006` | Pendiente (al final de `#006` · a definir) |
 | T-030 | Versionado + UI · Sistema de Notas de Parche / Novedades de versión in-game para notificar nuevas funciones y ajustes excepcionales de balanceo/stats | Media | Pre-Producción | Pendiente |
 | T-031 | Personaje In-Game · Menú contextual al hacer clic en el Personaje ("Mi Perfil" estilo Paper-Doll, Bolsa paralela, Stats `0–10` + `5`, Actividades y zoom `125%–250%` elástico) | Alta | `#006` | Completada (06/12/2026) |
+| T-032 | Pantalla Principal · Rediseño 100 % Pixel Art 16-bit (`480×270`) con atardecer rosa-dorado, montañas, pinos, robles, cabaña humeante, lago reflectante, muelle y puente | Alta | `#006` | Completada (06/12/2026) |
 
 ---
 
@@ -327,3 +328,12 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
   2. **Actividades y Bonus:** vista técnica con los modificadores derivados de los atributos efectivos (ej. `Movimiento +X%` por Agilidad, recolección, magia, comercio, energía diaria).
   - *Ajuste de cámara incluido:* zoom inicial y límite mínimo en reposo fijado en **`125%`**, máximo acercamiento en **`250%`**, y **alejamiento elástico temporal hasta `100%`** con la rueda del mouse que vuelve suavemente a `125%` al dejar de girar la rueda.
 - **Criterio de cierre:** Clic sobre el personaje abre el menú contextual, **«Mi Perfil»** muestra el Paper-Doll con las 2 solapas + Bolsa desplegable paralela, equipar/desequipar ítems actualiza en vivo las barras `0–10 (+5)` y los bonus de actividades, cámara calibrada a `125%–250%` con rebote elástico desde `100%`, con pruebas unitarias y build limpio.
+
+---
+
+### T-032 - Pantalla Principal · Rediseño 100 % Pixel Art 16-bit (`480×270`)
+- **Prioridad:** Alta *(etapa `#006`)*
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
+- **Estado:** Completada el 06/12/2026 — Validada en navegador (93/93 tests + build limpio `51.22 kB`, `dist_dev_count = 0`).
+- **Descripción:** Reemplazar la pantalla inicial vectorial oscura por un paisaje vivo 100 % Pixel Art 16-bit en resolución nativa `480×270` (`image-rendering: pixelated`): cielo con dithering Bayer 2×2 en atardecer rosa-dorado, nubes luminosas, cordillera alpina, colinas de pinos, árboles pixelados meciéndose suavemente con la brisa, cabaña acogedora con chimenea humeante, huerta, lago reflectante, muelle con farolito, sendero continuo con puente arqueado y luciérnagas, con menú centrado y chip del personaje guardado en *Continuar viaje* (sin parallax de mouse).
+- **Criterio de cierre:** Escena pixel art nítida y coherente con el estilo actual del juego, menú centrado legible y pruebas + build en verde.

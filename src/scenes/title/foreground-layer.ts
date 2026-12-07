@@ -1,51 +1,50 @@
-import { SCENE_HEIGHT, SCENE_WIDTH } from './constants';
+import { pxCircle, pxRect, SCENE_HEIGHT, SCENE_WIDTH } from './constants';
 import type { Firefly, GrassBlade, SmokePuff } from './particles';
 
-export function drawSmoke(ctx: CanvasRenderingContext2D, smoke: readonly SmokePuff[]): void {
+export function drawSmoke(
+  ctx: CanvasRenderingContext2D,
+  smoke: readonly SmokePuff[],
+  parallaxX = 0
+): void {
+  const ox = Math.round(parallaxX * 0.65);
   for (const puff of smoke) {
-    const progress = puff.age / puff.maxAge;
-    const alpha = Math.max(0, Math.sin(progress * Math.PI) * 0.34);
-    const radius = 5 + progress * 18;
-    const grad = ctx.createRadialGradient(puff.x, puff.y, 1, puff.x, puff.y, radius);
-    grad.addColorStop(0, `rgba(250, 241, 223, ${alpha.toFixed(2)})`);
-    grad.addColorStop(1, 'rgba(250, 241, 223, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(puff.x, puff.y, radius, 0, Math.PI * 2);
-    ctx.fill();
+    const t = puff.age / puff.maxAge;
+    const radius = Math.max(2, Math.round(2 + t * 5));
+    const alpha = Math.sin(t * Math.PI) * 0.42;
+    if (alpha <= 0.04) continue;
+    pxCircle(
+      ctx,
+      puff.x + ox,
+      puff.y,
+      radius,
+      `rgba(255, 240, 220, ${alpha.toFixed(3)})`
+    );
   }
 }
 
 export function drawForegroundMeadow(
   ctx: CanvasRenderingContext2D,
   grassBlades: readonly GrassBlade[],
-  elapsed: number
+  elapsed: number,
+  parallaxX = 0
 ): void {
-  const baseGrad = ctx.createLinearGradient(0, SCENE_HEIGHT - 36, 0, SCENE_HEIGHT);
-  baseGrad.addColorStop(0, 'rgba(46, 66, 50, 0)');
-  baseGrad.addColorStop(0.55, 'rgba(42, 60, 46, 0.86)');
-  baseGrad.addColorStop(1, '#273A2E');
-  ctx.fillStyle = baseGrad;
-  ctx.fillRect(0, SCENE_HEIGHT - 36, SCENE_WIDTH, 36);
+  const ox = Math.round(parallaxX * 1.05);
 
-  ctx.lineCap = 'round';
+  // Franja oscura inferior de pasto en primer plano
+  pxRect(ctx, 0, SCENE_HEIGHT - 10, SCENE_WIDTH, 10, 'rgba(30, 44, 24, 0.55)');
+
   for (const blade of grassBlades) {
-    const sway = Math.sin(elapsed * 1.7 + blade.phase) * 3.2;
-    const tipX = blade.x + blade.lean + sway;
-    const tipY = blade.baseY - blade.height;
+    const sway = Math.round(Math.sin(elapsed * 2.1 + blade.phase) * 1.2);
+    const bx = Math.round(blade.x + ox);
+    const by = Math.round(blade.baseY);
+    const h = blade.height;
 
-    ctx.strokeStyle = blade.color;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(blade.x, blade.baseY);
-    ctx.quadraticCurveTo(blade.x + blade.lean * 0.4, blade.baseY - blade.height * 0.55, tipX, tipY);
-    ctx.stroke();
+    const midH = Math.ceil(h * 0.55);
+    pxRect(ctx, bx, by - midH, 1, midH, blade.color);
+    pxRect(ctx, bx + sway, by - h, 1, h - midH + 1, blade.color);
 
     if (blade.flowerColor) {
-      ctx.fillStyle = blade.flowerColor;
-      ctx.beginPath();
-      ctx.arc(tipX, tipY - 1, 2.2, 0, Math.PI * 2);
-      ctx.fill();
+      pxRect(ctx, bx + sway - 1, by - h - 1, 2, 2, blade.flowerColor);
     }
   }
 }
@@ -53,29 +52,27 @@ export function drawForegroundMeadow(
 export function drawFireflies(
   ctx: CanvasRenderingContext2D,
   fireflies: readonly Firefly[],
-  elapsed: number
+  elapsed: number,
+  parallaxX = 0
 ): void {
+  const ox = Math.round(parallaxX * 0.85);
   for (const fly of fireflies) {
-    const glow = 0.22 + 0.78 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * 2.0 + fly.phase), 2);
+    const twinkle = 0.42 + Math.sin(elapsed * 2.6 + fly.phase) * 0.4;
+    if (twinkle <= 0.1) continue;
+    const fx = Math.round(fly.x + ox);
+    const fy = Math.round(fly.y);
+    const size = fly.radius >= 2 ? 2 : 1;
 
-    const halo = ctx.createRadialGradient(fly.x, fly.y, 0.5, fly.x, fly.y, 11);
-    halo.addColorStop(0, `rgba(255, 226, 152, ${(glow * 0.55).toFixed(2)})`);
-    halo.addColorStop(1, 'rgba(255, 226, 152, 0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(fly.x, fly.y, 11, 0, Math.PI * 2);
-    ctx.fill();
+    // Halo pixelado en cruz de 1px alrededor de la luciérnaga
+    ctx.fillStyle = `rgba(255, 224, 134, ${(0.35 * twinkle).toFixed(3)})`;
+    ctx.fillRect(fx - 1, fy, size + 2, size);
+    ctx.fillRect(fx, fy - 1, size, size + 2);
 
-    ctx.fillStyle = `rgba(255, 246, 214, ${glow.toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(fly.x, fly.y, fly.radius, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillStyle = `rgba(255, 250, 224, ${(0.95 * twinkle).toFixed(3)})`;
+    ctx.fillRect(fx, fy, size, size);
   }
 }
 
-export function drawSubtlePixelGrain(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = 'rgba(250, 241, 223, 0.018)';
-  for (let y = 0; y < SCENE_HEIGHT; y += 4) {
-    ctx.fillRect(0, y, SCENE_WIDTH, 1);
-  }
+export function drawSubtlePixelGrain(_ctx: CanvasRenderingContext2D): void {
+  // En resolución nativa 480×270 pixel-perfect no hace falta ruido superpuesto.
 }

@@ -47,10 +47,14 @@ export interface TitleMenuOptions {
   onAction?: (action: TitleMenuAction) => boolean | void;
 }
 
+export interface TitleMenuHandle {
+  showToast: (message: string) => void;
+}
+
 /**
  * Controlador desacoplado del menú de la pantalla inicial (mouse, toque, teclado y toast).
  */
-export function initTitleMenu(options: TitleMenuOptions = {}): void {
+export function initTitleMenu(options: TitleMenuOptions = {}): TitleMenuHandle {
   const isActive = options.isActive ?? (() => true);
   const fullscreenBtn = document.getElementById('btn-fullscreen');
   if (fullscreenBtn instanceof HTMLButtonElement) {
@@ -110,4 +114,6 @@ export function initTitleMenu(options: TitleMenuOptions = {}): void {
       }
     }
   });
+
+  return { showToast };
 }

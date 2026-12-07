@@ -1,4 +1,3 @@
-import { KYMOS_PALETTE } from '../../config/theme';
 import { SCENE_HEIGHT, SCENE_WIDTH } from './constants';
 
 export interface Firefly {
@@ -64,11 +63,11 @@ export function createFireflies(count: number, seed = 42): Firefly[] {
   for (let i = 0; i < count; i += 1) {
     flies.push({
       x: nextRand() * SCENE_WIDTH,
-      y: 230 + nextRand() * (SCENE_HEIGHT - 255),
-      vx: (nextRand() - 0.5) * 14,
-      vy: (nextRand() - 0.5) * 7,
+      y: 124 + nextRand() * (SCENE_HEIGHT - 138),
+      vx: (nextRand() - 0.5) * 9,
+      vy: (nextRand() - 0.5) * 4.5,
       phase: nextRand() * Math.PI * 2,
-      radius: nextRand() > 0.6 ? 2.4 : 1.6,
+      radius: nextRand() > 0.65 ? 2 : 1,
     });
   }
   return flies;
@@ -77,53 +76,66 @@ export function createFireflies(count: number, seed = 42): Firefly[] {
 export function createClouds(): Cloud[] {
   return [
     {
-      x: 70,
-      y: 86,
-      scale: 1.0,
-      speed: 5.4,
-      alpha: 0.72,
-      puffs: [
-        { dx: 0, dy: 6, rx: 38, ry: 12 },
-        { dx: 28, dy: 0, rx: 34, ry: 15 },
-        { dx: 64, dy: 4, rx: 42, ry: 13 },
-        { dx: 98, dy: 8, rx: 28, ry: 10 },
-      ],
-    },
-    {
-      x: 340,
-      y: 58,
-      scale: 1.15,
-      speed: 3.8,
-      alpha: 0.62,
-      puffs: [
-        { dx: 0, dy: 8, rx: 46, ry: 12 },
-        { dx: 36, dy: -2, rx: 40, ry: 16 },
-        { dx: 78, dy: 2, rx: 48, ry: 14 },
-        { dx: 118, dy: 7, rx: 32, ry: 10 },
-      ],
-    },
-    {
-      x: 680,
-      y: 104,
-      scale: 0.92,
-      speed: 4.6,
-      alpha: 0.68,
-      puffs: [
-        { dx: 0, dy: 6, rx: 36, ry: 11 },
-        { dx: 30, dy: -1, rx: 32, ry: 14 },
-        { dx: 62, dy: 5, rx: 38, ry: 11 },
-      ],
-    },
-    {
-      x: 840,
+      x: 36,
       y: 52,
-      scale: 0.8,
-      speed: 3.1,
-      alpha: 0.5,
+      scale: 1,
+      speed: 2.6,
+      alpha: 1,
       puffs: [
-        { dx: 0, dy: 4, rx: 32, ry: 10 },
-        { dx: 28, dy: -2, rx: 28, ry: 12 },
-        { dx: 54, dy: 4, rx: 26, ry: 9 },
+        { dx: 0, dy: 4, rx: 22, ry: 7 },
+        { dx: 18, dy: -2, rx: 18, ry: 10 },
+        { dx: 38, dy: 1, rx: 24, ry: 9 },
+        { dx: 60, dy: 5, rx: 16, ry: 6 },
+      ],
+    },
+    {
+      x: 168,
+      y: 34,
+      scale: 1.15,
+      speed: 1.9,
+      alpha: 1,
+      puffs: [
+        { dx: 0, dy: 5, rx: 26, ry: 7 },
+        { dx: 22, dy: -3, rx: 22, ry: 11 },
+        { dx: 46, dy: 0, rx: 26, ry: 10 },
+        { dx: 70, dy: 5, rx: 18, ry: 6 },
+      ],
+    },
+    {
+      x: 326,
+      y: 44,
+      scale: 0.95,
+      speed: 2.3,
+      alpha: 1,
+      puffs: [
+        { dx: 0, dy: 4, rx: 20, ry: 6 },
+        { dx: 16, dy: -2, rx: 19, ry: 9 },
+        { dx: 36, dy: 2, rx: 22, ry: 8 },
+        { dx: 54, dy: 5, rx: 14, ry: 5 },
+      ],
+    },
+    {
+      x: 422,
+      y: 72,
+      scale: 0.85,
+      speed: 3.1,
+      alpha: 1,
+      puffs: [
+        { dx: 0, dy: 3, rx: 18, ry: 5 },
+        { dx: 16, dy: -2, rx: 16, ry: 8 },
+        { dx: 32, dy: 2, rx: 18, ry: 6 },
+      ],
+    },
+    {
+      x: 104,
+      y: 84,
+      scale: 0.8,
+      speed: 3.4,
+      alpha: 1,
+      puffs: [
+        { dx: 0, dy: 3, rx: 16, ry: 5 },
+        { dx: 15, dy: -1, rx: 18, ry: 7 },
+        { dx: 32, dy: 3, rx: 14, ry: 5 },
       ],
     },
   ];
@@ -131,29 +143,28 @@ export function createClouds(): Cloud[] {
 
 export function createStars(): Star[] {
   const raw: Array<[number, number, number]> = [
-    [58, 32, 1.5],
-    [128, 56, 1.1],
-    [206, 26, 1.3],
-    [292, 46, 1.7],
-    [388, 24, 1.1],
-    [474, 42, 1.4],
-    [562, 28, 1.6],
-    [648, 50, 1.1],
-    [736, 30, 1.5],
-    [822, 46, 1.3],
-    [898, 28, 1.6],
-    [168, 86, 1.0],
-    [522, 74, 1.1],
-    [784, 82, 1.0],
+    [28, 12, 1],
+    [76, 22, 1],
+    [122, 10, 1],
+    [186, 18, 1],
+    [244, 12, 1],
+    [308, 20, 1],
+    [372, 11, 1],
+    [428, 18, 1],
+    [458, 9, 1],
+    [54, 34, 1],
+    [214, 30, 1],
+    [398, 28, 1],
   ];
-  return raw.map(([x, y, size], i) => ({ x, y, size, phase: i * 0.85 }));
+  return raw.map(([x, y, size], i) => ({ x, y, size, phase: i * 0.9 }));
 }
 
 export function createBirds(): Bird[] {
   return [
-    { x: 210, y: 158, speed: 15, wingPhase: 0.2, scale: 1.0 },
-    { x: 228, y: 165, speed: 15, wingPhase: 1.4, scale: 0.82 },
-    { x: 242, y: 155, speed: 15, wingPhase: 2.3, scale: 0.72 },
+    { x: 112, y: 74, speed: 8.5, wingPhase: 0.2, scale: 1 },
+    { x: 124, y: 79, speed: 8.5, wingPhase: 1.5, scale: 1 },
+    { x: 134, y: 72, speed: 8.5, wingPhase: 2.6, scale: 1 },
+    { x: 310, y: 66, speed: 7.2, wingPhase: 0.9, scale: 1 },
   ];
 }
 
@@ -161,11 +172,11 @@ export function createInitialSmoke(): SmokePuff[] {
   const puffs: SmokePuff[] = [];
   for (let i = 0; i < 4; i += 1) {
     puffs.push({
-      x: 794 + i * 9,
-      y: 288 - i * 16,
+      x: 376 + i * 4,
+      y: 146 - i * 8,
       age: i * 1.1,
-      maxAge: 6.2,
-      drift: 8,
+      maxAge: 5.8,
+      drift: 3.6,
       wobblePhase: i * 1.3,
     });
   }
@@ -174,8 +185,8 @@ export function createInitialSmoke(): SmokePuff[] {
 
 export function createGrassBlades(): GrassBlade[] {
   const blades: GrassBlade[] = [];
-  const palette = ['#3A513E', '#486649', '#5B7E55', '#6E915F'];
-  const flowers = [KYMOS_PALETTE.honeyGold, KYMOS_PALETTE.parchment, '#E59A84'];
+  const palette = ['#263b2b', '#335237', '#456b40', '#5e8247'];
+  const flowers = ['#ffe38c', '#fff3d6', '#ec9a86', '#f7be72'];
 
   let state = 90210;
   const rand = (): number => {
@@ -183,14 +194,14 @@ export function createGrassBlades(): GrassBlade[] {
     return state / 0xffffffff;
   };
 
-  for (let x = 4; x < SCENE_WIDTH; x += 7) {
-    const height = 10 + Math.round(rand() * 14);
-    const hasFlower = rand() > 0.89;
+  for (let x = 2; x < SCENE_WIDTH; x += 4) {
+    const height = 5 + Math.round(rand() * 8);
+    const hasFlower = rand() > 0.87;
     blades.push({
-      x: x + (rand() - 0.5) * 4,
-      baseY: SCENE_HEIGHT - 12 + (rand() - 0.5) * 10,
+      x,
+      baseY: SCENE_HEIGHT - Math.round(rand() * 5),
       height,
-      lean: (rand() - 0.5) * 5,
+      lean: Math.round((rand() - 0.5) * 3),
       phase: rand() * Math.PI * 2,
       color: palette[Math.floor(rand() * palette.length)],
       flowerColor: hasFlower ? flowers[Math.floor(rand() * flowers.length)] : undefined,

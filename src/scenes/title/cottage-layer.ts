@@ -1,287 +1,241 @@
-import { KYMOS_PALETTE } from '../../config/theme';
-import { fillRoundRect } from './constants';
+import { pxCircle, pxEllipse, pxRect } from './constants';
 
-function drawGlowingWindow(
+/** Coordenadas exactas de la chimenea pixel art (espacio 480×270). */
+export const CABIN_CHIMNEY_POS = { x: 375, y: 141 } as const;
+
+const SEPIA = '#2b1e1b';
+
+/**
+ * Cabaña acogedora de Kymos dibujada 100 % en pixel art nativo (480×270)
+ * en perspectiva frontal-3/4, con tejado terracota con musgo, chimenea de piedra,
+ * ventanas cálidas iluminadas, farol colgante y cerca de madera junto a la huerta.
+ */
+export function drawValleyCottage(
   ctx: CanvasRenderingContext2D,
-  wx: number,
-  wy: number,
-  ww: number,
-  wh: number,
-  flicker: number
+  elapsed: number,
+  parallaxX = 0
 ): void {
-  const glow = ctx.createRadialGradient(wx + ww / 2, wy + wh / 2, 3, wx + ww / 2, wy + wh / 2, 26);
-  glow.addColorStop(0, `rgba(255, 218, 138, ${(0.45 * flicker).toFixed(2)})`);
-  glow.addColorStop(1, 'rgba(255, 218, 138, 0)');
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(wx + ww / 2, wy + wh / 2, 26, 0, Math.PI * 2);
-  ctx.fill();
+  const ox = Math.round(parallaxX * 0.65);
+  const x = 362 + ox;
+  const y = 198;
 
-  ctx.fillStyle = '#4B3126';
-  fillRoundRect(ctx, wx - 2, wy - 2, ww + 4, wh + 4, 3);
+  // Sombra de contacto
+  pxEllipse(ctx, x + 36, y + 1, 42, 6, 'rgba(30, 22, 20, 0.34)');
 
-  const glass = ctx.createLinearGradient(wx, wy, wx, wy + wh);
-  glass.addColorStop(0, '#FFF1C6');
-  glass.addColorStop(0.55, '#FFD37D');
-  glass.addColorStop(1, '#E69D4F');
-  ctx.fillStyle = glass;
-  fillRoundRect(ctx, wx, wy, ww, wh, 2);
+  // ── Chimenea de piedra ──
+  pxRect(ctx, x + 8, y - 54, 11, 24, SEPIA);
+  pxRect(ctx, x + 9, y - 53, 9, 22, '#8f8679');
+  pxRect(ctx, x + 9, y - 53, 4, 22, '#b3a99a');
+  pxRect(ctx, x + 9, y - 47, 9, 1, '#686056');
+  pxRect(ctx, x + 9, y - 41, 9, 1, '#686056');
+  pxRect(ctx, x + 7, y - 55, 13, 3, SEPIA);
+  pxRect(ctx, x + 8, y - 54, 11, 1, '#b8ae9f');
+  pxRect(ctx, x + 9, y - 54, 4, 1, '#7a9a4a');
 
-  ctx.fillStyle = '#5C3D2E';
-  ctx.fillRect(wx + ww / 2 - 1, wy, 2, wh);
-  ctx.fillRect(wx, wy + wh / 2 - 1, ww, 2);
-}
+  // ── Cuerpo de madera + estuco crema ──
+  pxRect(ctx, x + 5, y - 29, 64, 29, SEPIA);
+  // Frente soleado crema
+  pxRect(ctx, x + 6, y - 28, 44, 27, '#dfc9a2');
+  pxRect(ctx, x + 6, y - 28, 44, 4, '#bca07b'); // Sombra bajo alero
+  // Costado lateral derecho en sombra cálida
+  pxRect(ctx, x + 50, y - 28, 18, 27, '#b2916c');
+  pxRect(ctx, x + 50, y - 28, 18, 5, '#8f7050');
 
-export function drawCottage(ctx: CanvasRenderingContext2D, elapsed: number): void {
-  const x = 696;
-  const y = 314;
-  const flicker = 0.88 + 0.12 * Math.sin(elapsed * 3.1);
+  // Entramado de vigas de madera
+  pxRect(ctx, x + 6, y - 28, 3, 27, '#6b432e');
+  pxRect(ctx, x + 27, y - 28, 2, 27, '#6b432e');
+  pxRect(ctx, x + 48, y - 28, 3, 27, '#6b432e');
+  pxRect(ctx, x + 65, y - 28, 3, 27, '#6b432e');
+  pxRect(ctx, x + 6, y - 14, 62, 2, '#6b432e');
 
-  ctx.fillStyle = 'rgba(34, 46, 36, 0.42)';
-  ctx.beginPath();
-  ctx.ellipse(x + 74, y + 98, 86, 15, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  const yardGlow = ctx.createRadialGradient(x + 62, y + 74, 8, x + 62, y + 74, 78);
-  yardGlow.addColorStop(0, `rgba(255, 214, 134, ${(0.28 * flicker).toFixed(2)})`);
-  yardGlow.addColorStop(1, 'rgba(255, 214, 134, 0)');
-  ctx.fillStyle = yardGlow;
-  ctx.beginPath();
-  ctx.arc(x + 62, y + 74, 78, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Chimenea de piedra
-  ctx.fillStyle = '#5D5B5A';
-  fillRoundRect(ctx, x + 88, y - 30, 18, 46, 2);
-  ctx.fillStyle = '#7D7B76';
-  fillRoundRect(ctx, x + 89, y - 30, 11, 44, 2);
-  ctx.fillStyle = '#928F88';
-  ctx.fillRect(x + 91, y - 24, 5, 4);
-  ctx.fillRect(x + 96, y - 16, 6, 4);
-  ctx.fillRect(x + 90, y - 8, 6, 4);
-  ctx.fillStyle = '#4B4849';
-  fillRoundRect(ctx, x + 85, y - 34, 24, 5, 2);
-
-  // Cimiento y muros en perspectiva 3/4
-  ctx.fillStyle = '#6B6B68';
-  fillRoundRect(ctx, x + 10, y + 78, 86, 17, 2);
-  ctx.fillStyle = '#545556';
-  fillRoundRect(ctx, x + 94, y + 76, 42, 17, 2);
-
-  const frontWall = ctx.createLinearGradient(x + 12, y + 26, x + 12, y + 80);
-  frontWall.addColorStop(0, '#D9C3A4');
-  frontWall.addColorStop(0.22, '#EFE0C6');
-  frontWall.addColorStop(1, '#DEC9AA');
-  ctx.fillStyle = frontWall;
-  ctx.fillRect(x + 12, y + 26, 84, 54);
-
-  ctx.fillStyle = '#E5D1B4';
-  ctx.beginPath();
-  ctx.moveTo(x + 12, y + 28);
-  ctx.lineTo(x + 54, y - 12);
-  ctx.lineTo(x + 96, y + 28);
-  ctx.closePath();
-  ctx.fill();
-
-  const sideWall = ctx.createLinearGradient(x + 96, y + 24, x + 136, y + 82);
-  sideWall.addColorStop(0, '#B89E84');
-  sideWall.addColorStop(1, '#9E8570');
-  ctx.fillStyle = sideWall;
-  ctx.beginPath();
-  ctx.moveTo(x + 96, y + 26);
-  ctx.lineTo(x + 134, y + 22);
-  ctx.lineTo(x + 134, y + 78);
-  ctx.lineTo(x + 96, y + 80);
-  ctx.closePath();
-  ctx.fill();
-
-  // Entramado de madera y sombra de alero
-  ctx.fillStyle = '#5B3D2F';
-  ctx.fillRect(x + 12, y + 26, 4, 54);
-  ctx.fillRect(x + 52, y + 26, 4, 54);
-  ctx.fillRect(x + 93, y + 26, 5, 55);
-  ctx.fillRect(x + 131, y + 22, 4, 57);
-  ctx.fillRect(x + 12, y + 26, 84, 4);
-  ctx.fillRect(x + 12, y + 76, 86, 4);
-
-  ctx.strokeStyle = '#5B3D2F';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(x + 30, y + 27);
-  ctx.lineTo(x + 54, y + 2);
-  ctx.lineTo(x + 78, y + 27);
-  ctx.stroke();
-
-  ctx.fillStyle = 'rgba(54, 34, 34, 0.28)';
-  ctx.fillRect(x + 12, y + 28, 84, 8);
-  ctx.beginPath();
-  ctx.moveTo(x + 96, y + 26);
-  ctx.lineTo(x + 134, y + 22);
-  ctx.lineTo(x + 134, y + 32);
-  ctx.lineTo(x + 96, y + 36);
-  ctx.closePath();
-  ctx.fill();
-
-  // Techo curvo de tejas terracota
-  const roofRightGrad = ctx.createLinearGradient(x + 54, y - 22, x + 144, y + 32);
-  roofRightGrad.addColorStop(0, '#9E4D3E');
-  roofRightGrad.addColorStop(1, '#793A34');
-  ctx.fillStyle = roofRightGrad;
-  ctx.beginPath();
-  ctx.moveTo(x + 54, y - 22);
-  ctx.lineTo(x + 108, y - 24);
-  ctx.quadraticCurveTo(x + 128, y + 2, x + 145, y + 26);
-  ctx.lineTo(x + 104, y + 32);
-  ctx.quadraticCurveTo(x + 82, y + 4, x + 54, y - 22);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = 'rgba(72, 30, 28, 0.36)';
-  ctx.lineWidth = 1.6;
-  for (let row = 1; row <= 4; row += 1) {
-    const t = row / 5;
-    ctx.beginPath();
-    ctx.moveTo(x + 54 + t * 48, y - 22 + t * 52);
-    ctx.lineTo(x + 108 + t * 36, y - 24 + t * 48);
-    ctx.stroke();
+  // Zócalo de piedras en la base
+  pxRect(ctx, x + 6, y - 4, 62, 3, '#787064');
+  for (let sx = 7; sx < 65; sx += 7) {
+    pxRect(ctx, x + sx, y - 4, 5, 2, '#9c9385');
   }
 
-  ctx.strokeStyle = '#4B2E26';
-  ctx.lineWidth = 7;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(x + 2, y + 34);
-  ctx.quadraticCurveTo(x + 26, y + 8, x + 54, y - 20);
-  ctx.quadraticCurveTo(x + 82, y + 8, x + 105, y + 32);
-  ctx.stroke();
+  // ── Puerta + escaloncito conectado al sendero ──
+  pxRect(ctx, x + 31, y - 18, 12, 18, SEPIA);
+  pxRect(ctx, x + 32, y - 17, 10, 16, '#7a4b32');
+  pxRect(ctx, x + 33, y - 16, 3, 14, '#966040');
+  pxRect(ctx, x + 37, y - 16, 4, 14, '#966040');
+  pxRect(ctx, x + 39, y - 9, 2, 2, '#f5cc84');
+  pxRect(ctx, x + 29, y - 1, 16, 3, SEPIA);
+  pxRect(ctx, x + 30, y, 14, 1, '#bcb09c');
 
-  ctx.strokeStyle = '#CC7358';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(x + 3, y + 31);
-  ctx.quadraticCurveTo(x + 26, y + 6, x + 54, y - 22);
-  ctx.quadraticCurveTo(x + 82, y + 6, x + 104, y + 29);
-  ctx.stroke();
+  // ── Ventanas con luz cálida de hogar ──
+  const glowPulse = 0.85 + Math.sin(elapsed * 2.8) * 0.15;
+  // Ventana frontal
+  pxRect(ctx, x + 11, y - 21, 13, 11, SEPIA);
+  pxRect(ctx, x + 12, y - 20, 11, 9, '#ffda88');
+  pxRect(ctx, x + 13, y - 19, 4, 4, '#fff5d4');
+  pxRect(ctx, x + 17, y - 20, 1, 9, '#5c3826');
+  pxRect(ctx, x + 12, y - 16, 11, 1, '#5c3826');
+  pxRect(ctx, x + 10, y - 10, 15, 2, SEPIA);
+  pxRect(ctx, x + 11, y - 10, 13, 1, '#8f5d3e');
 
-  ctx.strokeStyle = '#DF8F6C';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(x + 54, y - 22);
-  ctx.lineTo(x + 108, y - 24);
-  ctx.stroke();
+  // Ventana lateral
+  pxRect(ctx, x + 54, y - 20, 8, 9, SEPIA);
+  pxRect(ctx, x + 55, y - 19, 6, 7, '#f2be6b');
+  pxRect(ctx, x + 58, y - 19, 1, 7, '#5c3826');
+  pxRect(ctx, x + 55, y - 16, 6, 1, '#5c3826');
 
-  // Ventana redonda de buhardilla
-  ctx.fillStyle = '#4F3428';
-  ctx.beginPath();
-  ctx.arc(x + 54, y + 11, 7.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = KYMOS_PALETTE.lanternWarm;
-  ctx.beginPath();
-  ctx.arc(x + 54, y + 11, 5.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#5B3D2F';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(x + 48.5, y + 11);
-  ctx.lineTo(x + 59.5, y + 11);
-  ctx.moveTo(x + 54, y + 5.5);
-  ctx.lineTo(x + 54, y + 16.5);
-  ctx.stroke();
+  // ── Tejado escalonado pixel art (terracota cálido + musgo) ──
+  const roofH = 25;
+  for (let row = 0; row <= roofH; row += 1) {
+    const ry = y - 52 + row;
+    const leftX = x + 28 - Math.round(row * 1.15);
+    const frontRightX = x + 28 + Math.round(row * 1.05);
+    const backRightX = x + 56 + Math.round(row * 0.72);
 
-  // Puerta arqueada y porche
-  ctx.fillStyle = '#8B877E';
-  fillRoundRect(ctx, x + 22, y + 91, 24, 5, 2);
+    // Caída lateral de tejas terracota
+    pxRect(ctx, frontRightX, ry, backRightX - frontRightX + 1, 1, SEPIA);
+    const tileCol =
+      row < 6 ? '#d98856' : row % 4 === 0 ? '#8c442c' : row < 16 ? '#b8613d' : '#9c4e32';
+    if (backRightX - frontRightX > 2) {
+      pxRect(ctx, frontRightX + 1, ry, backRightX - frontRightX - 1, 1, tileCol);
+    }
 
-  ctx.fillStyle = '#4E3326';
-  ctx.beginPath();
-  ctx.moveTo(x + 24, y + 91);
-  ctx.lineTo(x + 24, y + 61);
-  ctx.arc(x + 34, y + 61, 10, Math.PI, 0, false);
-  ctx.lineTo(x + 44, y + 91);
-  ctx.closePath();
-  ctx.fill();
+    // Hastial frontal triangular de madera con borde de alero
+    pxRect(ctx, leftX, ry, frontRightX - leftX + 1, 1, SEPIA);
+    if (row >= 3 && frontRightX - leftX > 5) {
+      pxRect(ctx, leftX + 3, ry, frontRightX - leftX - 5, 1, row % 3 === 0 ? '#9c623d' : '#b8784b');
+    }
+  }
+  // Cumbrera iluminada por el sol
+  pxRect(ctx, x + 27, y - 53, 31, 2, SEPIA);
+  pxRect(ctx, x + 28, y - 52, 29, 1, '#f0ae72');
 
-  ctx.fillStyle = '#7C523C';
-  ctx.beginPath();
-  ctx.moveTo(x + 26, y + 90);
-  ctx.lineTo(x + 26, y + 61);
-  ctx.arc(x + 34, y + 61, 8, Math.PI, 0, false);
-  ctx.lineTo(x + 42, y + 90);
-  ctx.closePath();
-  ctx.fill();
+  // Manchas de musgo oliva sobre las tejas
+  pxRect(ctx, x + 38, y - 47, 6, 2, '#7d9c4b');
+  pxRect(ctx, x + 40, y - 45, 4, 1, '#98b556');
+  pxRect(ctx, x + 57, y - 34, 6, 2, '#7d9c4b');
+  pxRect(ctx, x + 59, y - 32, 4, 1, '#98b556');
 
-  ctx.fillStyle = KYMOS_PALETTE.lanternWarm;
-  ctx.beginPath();
-  ctx.arc(x + 34, y + 62, 3.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = KYMOS_PALETTE.honeyGold;
-  ctx.beginPath();
-  ctx.arc(x + 39.5, y + 76, 1.6, 0, Math.PI * 2);
-  ctx.fill();
+  // Ventanita redonda del ático
+  pxCircle(ctx, x + 27, y - 37, 4, SEPIA);
+  pxCircle(ctx, x + 27, y - 37, 3, '#ffe49e');
+  pxRect(ctx, x + 27, y - 40, 1, 6, '#6a422c');
+  pxRect(ctx, x + 24, y - 37, 6, 1, '#6a422c');
 
-  ctx.fillStyle = '#8F493C';
-  ctx.beginPath();
-  ctx.moveTo(x + 17, y + 55);
-  ctx.lineTo(x + 22, y + 46);
-  ctx.lineTo(x + 48, y + 46);
-  ctx.lineTo(x + 52, y + 55);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#4E3326';
-  ctx.fillRect(x + 19, y + 55, 2.5, 36);
-  ctx.fillRect(x + 47, y + 55, 2.5, 36);
+  // Alero sobre puerta + farolito colgante
+  pxRect(ctx, x + 28, y - 21, 18, 3, SEPIA);
+  pxRect(ctx, x + 29, y - 20, 16, 1, '#a45f3c');
+  const lx = x + 44;
+  const ly = y - 16;
+  pxRect(ctx, lx, ly - 2, 1, 2, SEPIA);
+  pxRect(ctx, lx - 1, ly, 4, 5, SEPIA);
+  pxRect(ctx, lx, ly + 1, 2, 3, '#ffea9e');
 
-  // Ventana frontal + macetero + ventana lateral
-  drawGlowingWindow(ctx, x + 62, y + 46, 22, 20, flicker);
+  // Halos pixelados suaves alrededor de la ventana y el farol
+  pxCircle(ctx, x + 17, y - 15, 18, `rgba(255, 222, 134, ${(0.18 * glowPulse).toFixed(3)})`);
+  pxCircle(ctx, lx + 1, ly + 2, 13, `rgba(255, 222, 134, ${(0.24 * glowPulse).toFixed(3)})`);
 
-  ctx.fillStyle = '#6B4634';
-  fillRoundRect(ctx, x + 60, y + 66, 26, 6, 2);
-  ctx.fillStyle = '#6E915F';
-  ctx.beginPath();
-  ctx.arc(x + 65, y + 65, 3.2, 0, Math.PI * 2);
-  ctx.arc(x + 73, y + 64, 3.6, 0, Math.PI * 2);
-  ctx.arc(x + 81, y + 65, 3.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = KYMOS_PALETTE.honeyGold;
-  ctx.fillRect(x + 64, y + 63, 2, 2);
-  ctx.fillStyle = '#E58A74';
-  ctx.fillRect(x + 72, y + 62, 2.5, 2.5);
-  ctx.fillStyle = KYMOS_PALETTE.parchment;
-  ctx.fillRect(x + 80, y + 63, 2, 2);
-
-  drawGlowingWindow(ctx, x + 108, y + 45, 16, 17, flicker * 0.92);
+  // ── Cerquita de madera a la izquierda junto a la huerta ──
+  const fx = x - 40;
+  const fy = y - 1;
+  pxRect(ctx, fx, fy - 7, 41, 2, SEPIA);
+  pxRect(ctx, fx, fy - 3, 41, 2, SEPIA);
+  pxRect(ctx, fx + 1, fy - 7, 39, 1, '#9f6a45');
+  pxRect(ctx, fx + 1, fy - 3, 39, 1, '#9f6a45');
+  for (let px = 0; px <= 36; px += 9) {
+    pxRect(ctx, fx + px, fy - 10, 4, 11, SEPIA);
+    pxRect(ctx, fx + px + 1, fy - 9, 2, 9, '#b57b50');
+  }
 }
 
-export function drawLanternPost(ctx: CanvasRenderingContext2D, elapsed: number): void {
-  const lx = 684;
-  const ly = 424;
-  const flicker = 0.86 + 0.14 * Math.sin(elapsed * 3.6 + 1.2);
-  const swing = Math.sin(elapsed * 1.6) * 1.2;
+/**
+ * Muelle pixel art anclado en la orilla izquierda del lago (x=52..106) con pilotes
+ * sumergidos, onditas 1px y farol cálido reflejado en el agua.
+ */
+export function drawLakesidePier(
+  ctx: CanvasRenderingContext2D,
+  elapsed: number,
+  parallaxX = 0
+): void {
+  const ox = Math.round(parallaxX * 0.65);
+  const x0 = 52 + ox;
+  const y = 220;
+  const width = 54;
 
-  const pool = ctx.createRadialGradient(lx + 10, ly - 16, 4, lx + 10, ly - 16, 44);
-  pool.addColorStop(0, `rgba(255, 222, 146, ${(0.42 * flicker).toFixed(2)})`);
-  pool.addColorStop(1, 'rgba(255, 222, 146, 0)');
-  ctx.fillStyle = pool;
-  ctx.beginPath();
-  ctx.arc(lx + 10, ly - 16, 44, 0, Math.PI * 2);
-  ctx.fill();
+  // Sombra sobre el lago
+  pxRect(ctx, x0 + 8, y + 4, width - 6, 5, 'rgba(26, 46, 56, 0.36)');
 
-  ctx.fillStyle = '#4B3227';
-  fillRoundRect(ctx, lx, ly - 32, 3.5, 34, 1.5);
-  fillRoundRect(ctx, lx, ly - 32, 12, 3, 1.5);
+  // Pilotes en el agua + onditas 1px
+  const posts = [x0 + 10, x0 + 26, x0 + 42, x0 + 50];
+  for (const px of posts) {
+    pxRect(ctx, px, y + 2, 4, 9, SEPIA);
+    pxRect(ctx, px + 1, y + 3, 2, 7, '#73482f');
+    if (Math.sin(elapsed * 2.2 + px) > -0.3) {
+      pxRect(ctx, px - 2, y + 10, 8, 1, 'rgba(220, 244, 244, 0.5)');
+    }
+  }
 
-  const fx = lx + 10 + swing;
-  const fy = ly - 25;
-  ctx.strokeStyle = '#4B3227';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(lx + 10, ly - 29);
-  ctx.lineTo(fx, fy);
-  ctx.stroke();
+  // Tablero de madera
+  pxRect(ctx, x0, y - 3, width + 3, 7, SEPIA);
+  pxRect(ctx, x0 + 1, y - 2, width + 1, 3, '#b87d50');
+  pxRect(ctx, x0 + 1, y + 1, width + 1, 2, '#8b5936');
+  for (let tx = x0 + 6; tx < x0 + width; tx += 5) {
+    pxRect(ctx, tx, y - 2, 1, 3, '#5c3823');
+  }
 
-  ctx.fillStyle = '#4B3227';
-  fillRoundRect(ctx, fx - 3.5, fy, 7, 9, 2);
-  ctx.fillStyle = KYMOS_PALETTE.lanternWarm;
-  fillRoundRect(ctx, fx - 2.2, fy + 1.8, 4.4, 5.4, 1);
+  // Poste con farol en la punta del muelle
+  const tipX = x0 + width - 2;
+  pxRect(ctx, tipX, y - 16, 4, 14, SEPIA);
+  pxRect(ctx, tipX + 1, y - 15, 2, 12, '#9e6842');
+  pxRect(ctx, tipX + 3, y - 15, 5, 2, SEPIA);
+  pxRect(ctx, tipX + 5, y - 13, 4, 5, SEPIA);
+  pxRect(ctx, tipX + 6, y - 12, 2, 3, '#ffe79e');
+
+  const pulse = 0.85 + Math.sin(elapsed * 2.9 + 1) * 0.15;
+  pxCircle(ctx, tipX + 7, y - 10, 12, `rgba(255, 226, 144, ${(0.24 * pulse).toFixed(3)})`);
+  pxRect(ctx, tipX + 4, y + 12, 6, 1, `rgba(255, 228, 152, ${(0.4 * pulse).toFixed(3)})`);
+  pxRect(ctx, tipX + 5, y + 15, 4, 1, `rgba(255, 228, 152, ${(0.28 * pulse).toFixed(3)})`);
+}
+
+/**
+ * Puente arqueado pixel art apoyado en ambas orillas del arroyo (x=180..240, y=244),
+ * uniendo el tramo este y oeste del sendero de tierra sin ningún espacio flotante.
+ */
+export function drawFootbridge(ctx: CanvasRenderingContext2D, parallaxX = 0): void {
+  const ox = Math.round(parallaxX * 0.65);
+  const cx = 210 + ox;
+  const y = 244;
+  const halfW = 30;
+
+  // Sombra sobre el arroyo
+  pxEllipse(ctx, cx, y + 5, halfW - 3, 4, 'rgba(24, 44, 54, 0.38)');
+
+  // Escaneo columna por columna para arco pixel art limpio
+  for (let dx = -halfW; dx <= halfW; dx += 1) {
+    const t = dx / halfW;
+    const arch = Math.round((1 - t * t) * 5);
+    const py = y - arch;
+
+    // Baranda trasera
+    pxRect(ctx, cx + dx, py - 8, 1, 2, SEPIA);
+    pxRect(ctx, cx + dx, py - 7, 1, 1, '#9a6540');
+
+    // Tablero principal
+    pxRect(ctx, cx + dx, py - 1, 1, 6, SEPIA);
+    const plankCol = (dx + halfW) % 5 === 0 ? '#6e4328' : '#be8456';
+    pxRect(ctx, cx + dx, py, 1, 3, plankCol);
+    pxRect(ctx, cx + dx, py + 3, 1, 1, '#8a5634');
+  }
+
+  // Postes frontales y baranda frontal
+  const postOffsets = [-halfW + 2, -14, 0, 14, halfW - 2];
+  for (const dx of postOffsets) {
+    const t = dx / halfW;
+    const py = y - Math.round((1 - t * t) * 5);
+    pxRect(ctx, cx + dx - 1, py - 8, 3, 10, SEPIA);
+    pxRect(ctx, cx + dx, py - 7, 1, 8, '#b57b50');
+  }
+
+  for (let dx = -halfW + 1; dx <= halfW - 1; dx += 1) {
+    const t = dx / halfW;
+    const py = y - Math.round((1 - t * t) * 5) - 6;
+    pxRect(ctx, cx + dx, py - 1, 1, 3, SEPIA);
+    pxRect(ctx, cx + dx, py, 1, 1, '#c88e60');
+  }
 }
