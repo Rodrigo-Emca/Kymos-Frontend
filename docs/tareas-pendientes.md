@@ -31,10 +31,10 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-023 | Modo Desarrollador (Solo DEV) · Inspector y editor web de personajes, sus 8 stats base y Matriz 9×9 | Media | `#006` | Completada (06/12/2026) |
 | T-024 | Personaje In-Game · Animaciones de inactividad (*Idle* expresivo a los 15–20 s: dormirse, silbar o distraerse + gestos faciales) | Media | `#006` | Completada (06/12/2026) |
 | T-025 | Personaje In-Game · Salto corto cosmético con `Space` + partículas de polvo al correr (`Shift`) y aterrizar | Media | `#006` | Completada (06/12/2026) |
-| T-026 | Arte + Catálogo · Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (9 puros + 33 híbridos) | Alta | `#006` | En curso (`20/45`: 9/9 puras ocultas + 11/36 híbridos jugables) |
+| T-026 | Arte + Catálogo · Producción paso a paso de los 42 personajes restantes de la Matriz 9×9 (9 puros + 33 híbridos) | Alta | `#006` | Pausada (`20/45`: 9/9 puras ocultas + 11/36 híbridos jugables · se retomará luego) |
 | T-027 | Modo Desarrollador (Solo DEV) · Botón `▶ Probar en el mapa` directo desde el Editor de Personajes | Media | `#006` | Completada (06/12/2026) |
 | T-028 | Personaje In-Game · Etiqueta opcional de nombre flotante sobre el personaje (semitransparente + resalte en hover, alternable en Pausa) | Baja | `#006` | Completada (06/12/2026) |
-| T-029 | Diseño + UI · Rediseño del selector de especies en "Crea tu Viajero" para 45 personajes (dado aleatorio / Quiz de personalidad) | Media | `#006` | Pendiente (al final de `#006` · a definir) |
+| T-029 | Diseño + UI · Test del Viajero (5 preguntas + 5 cartas revelables 3D), transiciones de oscurecimiento, menú completo preservado y Editor Dev del Test (`#dev-quiz`) | Media | `#006` | Completada (07/12/2026) |
 | T-030 | Versionado + UI · Sistema de Notas de Parche / Novedades de versión in-game para notificar nuevas funciones y ajustes excepcionales de balanceo/stats | Media | Pre-Producción | Pendiente |
 | T-031 | Personaje In-Game · Menú contextual al hacer clic en el Personaje ("Mi Perfil" estilo Paper-Doll, Bolsa paralela, Stats `0–10` + `5`, Actividades y zoom `125%–250%` elástico) | Alta | `#006` | Completada (06/12/2026) |
 | T-032 | Pantalla Principal · Rediseño 100 % Pixel Art 16-bit (`480×270`) con atardecer rosa-dorado, montañas, pinos, robles, cabaña humeante, lago reflectante, muelle y puente | Alta | `#006` | Completada (06/12/2026) |
@@ -272,10 +272,10 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 ---
 
 ### T-026 - Arte + Catálogo · Producción paso a paso de los personajes restantes de la Matriz 9×9
-- **Prioridad:** Alta *(antes de cerrar `#006`, avance incremental por lotes)*
-- **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** Pendiente (3 / 45 listos: `Vulpes-Cervus`, `Procyon-Bubo`, `Procyon-Hydrochoerus`)
-- **Descripción:** Completar progresivamente las **9 especies puras** y los **33 híbridos simétricos restantes** de la Matriz 9×9 siguiendo estrictamente la Biblia de Personajes (bípedos, Soft Pixel Art con túnica inicial de lino y cinturón de cuerda, spritesheet `3×3` `576×576` con eje vertical estable, retrato `256×256` y ficha de 25 pts en `catalog-data.json`), trabajando en lotes controlados con validación visual por cada grupo.
+- **Prioridad:** Alta *(pausada temporalmente al cierre de `#006`; se retomará más adelante en una rama dedicada)*
+- **Rama:** `006-feature-seleccion-y-creacion-de-personajes` *(lote inicial `20/45` entregado)*
+- **Estado:** Pausada el 07/12/2026 (`20 / 45` completos: `9/9` especies puras de referencia ocultas + `11/36` híbridos jugables: Grupo C `Procyon` completo `6/6` + `5/8` Grupo A `Vulpes`). Quedan **25 híbridos jugables** por producir (`3` de Grupo A `Vulpes`, `7` de Grupo B `Felis` y `15` de Grupo D).
+- **Descripción:** Completar progresivamente las **9 especies puras** y los **36 híbridos simétricos** de la Matriz 9×9 siguiendo estrictamente la Biblia de Personajes (bípedos, Soft Pixel Art con túnica inicial de lino y cinturón de cuerda, spritesheet `3×3` `576×576` con eje vertical estable, retrato `256×256` y ficha de 25 pts en `catalog-data.json`), trabajando en lotes controlados con validación visual por cada grupo.
 - **Criterio de cierre:** Las 45 especies/híbridos de la matriz 9×9 con spritesheet, retrato, ficha balanceada en 25 pts y seleccionables desde la Matriz 9×9 del Editor Dev y el creador de personaje.
 
 ---
@@ -298,12 +298,12 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 
 ---
 
-### T-029 - Diseño + UI · Rediseño del selector de especies en "Crea tu Viajero" (para 45 personajes)
-- **Prioridad:** Media *(dejar para el final de `#006`, una vez avanzada la matriz)*
+### T-029 - Diseño + UI · Test del Viajero, 5 cartas revelables y Editor Dev del Test (`#dev-quiz`)
+- **Prioridad:** Media *(etapa `#006`)*
 - **Rama:** `006-feature-seleccion-y-creacion-de-personajes`
-- **Estado:** Pendiente *(definición abierta)*
-- **Descripción:** Evitar filtros por texto o `<select>` aburridos cuando el catálogo escale a 45 especies/híbridos. Rediseñar la experiencia de elección en **Crea tu Viajero** explorando alternativas acogedoras y lúdicas: por ejemplo, un **dado de personaje aleatorio** entre los disponibles y/o un **pequeño Quiz inicial de personalidad** que, a partir de unas breves preguntas narrativas, proponga entre **4 y 5 especies** acordes a la personalidad del jugador.
-- **Criterio de cierre:** Definir con el usuario la dinámica elegida (Quiz de personalidad, dado aleatorio y/o explorador visual) e implementarla en `src/ui/character-creator/` sin perder claridad ni fluidez en escritorio y móvil.
+- **Estado:** Completada el 07/12/2026 — Validada en navegador (13 archivos / 100 tests en verde + build limpio `dist_dev_count = 0`).
+- **Descripción:** Al pulsar **✦ Iniciar aventura**, el jugador ingresa con una transición de oscurecimiento cálido directamente al **Test del Viajero** (5 preguntas narrativas con regreso a pregunta anterior y aviso de confirmación al volver al menú). Al finalizar, descubre **5 cartas boca abajo (`I`–`V`) con flip 3D** una por una junto a su ficha viva animada y sus 8 stats; al voltear las 5 aparece de forma discreta el botón **`Elegir otro personaje`** que abre el menú completo preservado de **Crea tu Viajero** (con scroll y dado `🎲 Azar`). Al elegir una carta del test pasa directo a **Nombre y Género**. Incluye además el **Editor, Analizador de Resultados (`1.024` caminos) y Simulador del Test** exclusivo de desarrollo en **🛠 Desarrollador → 📜 Test del Viajero (`#dev-quiz`, `quiz-data.json`)**.
+- **Criterio de cierre:** Test escalable automáticamente a los futuros 36 híbridos, transiciones de oscurecimiento entre pantallas y preguntas, 5 cartas revelables + menú completo preservado y suite Vitest + build de Producción limpio.
 
 ---
 

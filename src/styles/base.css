@@ -21,3 +21,29 @@ body {
 .hidden {
   display: none !important;
 }
+
+/* Telón cálido de oscurecimiento suave entre pantallas de Kymos */
+.screen-transition-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(52, 34, 30, 0.94) 0%, rgba(20, 13, 16, 0.99) 78%);
+  transition: opacity 230ms ease-in-out;
+}
+
+.screen-transition-curtain.is-blocking {
+  pointer-events: auto;
+}
+
+.screen-transition-curtain.is-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-transition-curtain {
+    transition: none;
+  }
+}

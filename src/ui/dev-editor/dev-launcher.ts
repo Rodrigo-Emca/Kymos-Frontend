@@ -8,6 +8,7 @@ export interface DevLauncherOptions {
   root: HTMLElement;
   onSelectMap: (map: MapDocument, options?: { isNew?: boolean }) => void;
   onOpenCharacters?: () => void;
+  onOpenQuiz?: () => void;
   onExit: () => void;
 }
 
@@ -33,6 +34,7 @@ export class DevLauncherView {
   private readonly repo: DevMapRepository;
   private readonly onSelectMap: (map: MapDocument, options?: { isNew?: boolean }) => void;
   private readonly onOpenCharacters?: () => void;
+  private readonly onOpenQuiz?: () => void;
   private readonly onExit: () => void;
 
   private newMapModal: NewMapModal | null = null;
@@ -50,6 +52,7 @@ export class DevLauncherView {
     this.repo = new DevMapRepository();
     this.onSelectMap = options.onSelectMap;
     this.onOpenCharacters = options.onOpenCharacters;
+    this.onOpenQuiz = options.onOpenQuiz;
     this.onExit = options.onExit;
 
     this.render();
@@ -152,6 +155,15 @@ export class DevLauncherView {
             >
               <span aria-hidden="true">🐾</span>
               <span>Personajes y Stats</span>
+            </button>
+            <button
+              type="button"
+              class="dev-hud-btn dev-btn-accent"
+              data-launcher-quiz
+              title="Editar preguntas, opciones, pesos y ver todos los resultados posibles del Test del Viajero"
+            >
+              <span aria-hidden="true">📜</span>
+              <span>Test del Viajero</span>
             </button>
           </div>
 
@@ -262,6 +274,12 @@ export class DevLauncherView {
       .querySelector<HTMLButtonElement>('[data-launcher-characters]')
       ?.addEventListener('click', () => {
         this.onOpenCharacters?.();
+      });
+
+    this.root
+      .querySelector<HTMLButtonElement>('[data-launcher-quiz]')
+      ?.addEventListener('click', () => {
+        this.onOpenQuiz?.();
       });
 
     const fileInput = this.root.querySelector<HTMLInputElement>('[data-launcher-file-input]');

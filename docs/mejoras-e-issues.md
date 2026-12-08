@@ -23,6 +23,7 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 15 | Ampliación de la Biblioteca de Recursos: investigación y generación Soft Pixel Art de árboles, plantas y objetos varios | Arte / Mejora | No realizada |
 | 16 | Reglas de restricción de colocación por superficie (tierra, agua, orilla y semillas solo en Tierra Arada) | Diseño / Lógica | No realizada |
 | 17 | Animaciones ambientales en juego (viento en árboles/plantas, agua viva y pincel de zonas de efecto) | Arte / Atmósfera *(debatible)* | No realizada |
+| 18 | Estética de libro antiguo / pergamino cálido para menús, test, Libro de Tareas y transiciones | Arte / UI | No realizada |
 
 ---
 
@@ -319,3 +320,20 @@ Para reforzar la estética cálida y viva de Kymos en modo juego (`play`), convi
 
 #### 3. Test / Criterio de verificación
 Comprobar que los efectos corren a 60 FPS en Web/Mobile/PC durante `play`, se congelan instantáneamente en pausa y no se ejecutan en el Editor salvo que se habilite una vista previa manual.
+
+---
+
+### 18 - Estética de libro antiguo / pergamino cálido para menús, test, Libro de Tareas y transiciones
+
+- **Tipo:** Arte / UI
+- **Prioridad:** Media *(a definir al pulir UI y Libro de Tareas)*
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Dado que Kymos utiliza una paleta cálida de marrones, madera, pergamino y tintes literarios, unificar varias pantallas de interfaz (Test del Viajero, fichas de personaje, Libro de Tareas, notas de parche y transiciones) bajo una estética de **libro antiguo** puede reforzar muchísimo la identidad del juego.
+
+#### 2. Solución / Desarrollo propuesto
+Evolucionar paneles y transiciones actuales (que hoy usan oscurecimiento cálido neutro) hacia encuadernación de cuero marrón, hojas de pergamino con marcadores de página, textura sutil de papel y animaciones suaves de paso de página cuando corresponda.
+
+#### 3. Test / Criterio de verificación
+Validación visual en escritorio y móvil garantizando legibilidad, contraste accesible y rendimiento fluido a 60 FPS.

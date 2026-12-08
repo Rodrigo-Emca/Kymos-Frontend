@@ -24,3 +24,4 @@
 * [04 - Biblioteca de recursos, visor HD-2D 3D y editor de mapas.md](./04%20-%20Biblioteca%20de%20recursos%2C%20visor%20HD-2D%203D%20y%20editor%20de%20mapas.md)
 * [05 - Vertical Slice jugable, mundo HD-2D, personaje y navegación.md](./05%20-%20Vertical%20Slice%20jugable%2C%20mundo%20HD-2D%2C%20personaje%20y%20navegaci%C3%B3n.md)
 * [06 - Biblia de personajes y piloto Billboard HD-2D (Vulpes-Cervus).md](./06%20-%20Biblia%20de%20personajes%20y%20piloto%20Billboard%20HD-2D%20(Vulpes-Cervus).md)
+* [07 - Sistema de personajes, Mi Perfil, Pantalla Pixel Art 16-bit y Test del Viajero.md](./07%20-%20Sistema%20de%20personajes%2C%20Mi%20Perfil%2C%20Pantalla%20Pixel%20Art%2016-bit%20y%20Test%20del%20Viajero.md)

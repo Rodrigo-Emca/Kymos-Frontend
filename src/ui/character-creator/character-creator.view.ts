@@ -19,10 +19,15 @@ import {
 } from '../../core/characters';
 import { CharacterSpritePreview, type PreviewDirection } from './sprite-preview';
 
+export type CharacterCreatorMode = 'full' | 'identity-only';
+
 export interface CharacterCreatorViewOptions {
   root: HTMLElement;
   nameRegistry?: CharacterNameRegistry;
   profileStore?: CharacterProfileStore;
+  mode?: CharacterCreatorMode;
+  initialSpeciesId?: string;
+  backLabel?: string;
   onBack: () => void;
   onConfirm: (profile: PlayerCharacterProfile) => void;
 }
@@ -46,11 +51,14 @@ export class CharacterCreatorView {
   private readonly profileStore: CharacterProfileStore;
   private readonly onBack: () => void;
   private readonly onConfirm: (profile: PlayerCharacterProfile) => void;
+  private readonly mode: CharacterCreatorMode;
+  private readonly backLabel: string;
   private readonly playableCharacters: readonly CharacterSpeciesDefinition[];
 
   private readonly nameInputEl: HTMLInputElement;
   private readonly nameFeedbackEl: HTMLElement;
   private readonly randomNameBtnEl: HTMLButtonElement;
+  private readonly randomSpeciesBtnEl: HTMLButtonElement | null;
   private readonly genderButtons: HTMLButtonElement[];
   private readonly speciesCards: HTMLButtonElement[];
   private readonly dirButtons: HTMLButtonElement[];
@@ -82,14 +90,22 @@ export class CharacterCreatorView {
     this.profileStore = options.profileStore ?? new CharacterProfileStore();
     this.onBack = options.onBack;
     this.onConfirm = options.onConfirm;
+    this.mode = options.mode ?? 'full';
+    this.backLabel = options.backLabel ?? 'Volver al título';
     this.playableCharacters = getPlayableCharacters();
-    this.selectedSpecies = getDefaultPlayableCharacter();
+    this.selectedSpecies =
+      (options.initialSpeciesId
+        ? this.playableCharacters.find((item) => item.id === options.initialSpeciesId)
+        : undefined) ?? getDefaultPlayableCharacter();
 
     this.root.innerHTML = this.renderShell();
 
     this.nameInputEl = this.requireElement<HTMLInputElement>('[data-cc-name-input]');
     this.nameFeedbackEl = this.requireElement<HTMLElement>('[data-cc-name-feedback]');
     this.randomNameBtnEl = this.requireElement<HTMLButtonElement>('[data-cc-action="random-name"]');
+    this.randomSpeciesBtnEl = this.root.querySelector<HTMLButtonElement>(
+      '[data-cc-action="random-species"]'
+    );
     this.genderButtons = Array.from(
       this.root.querySelectorAll<HTMLButtonElement>('[data-cc-gender]')
     );
@@ -179,17 +195,71 @@ export class CharacterCreatorView {
       )
       .join('');
 
+    const isIdentityOnly = this.mode === 'identity-only';
+    const kickerText = isIdentityOnly ? '✦ Último paso' : '✦ Catálogo completo';
+    const headingText = isIdentityOnly ? 'Nombra a tu Viajero' : 'Crea tu Viajero';
+
+    const speciesSectionHtml = isIdentityOnly
+      ? `
+          <div class="cc-field cc-chosen-species-field">
+            <div class="cc-label">
+              <span>Especie elegida</span>
+              <span class="cc-label-hint">Resultado del Test del Viajero</span>
+            </div>
+            <div class="cc-chosen-species-card" style="--species-accent: ${this.selectedSpecies.accentColor}">
+              <div class="cc-species-thumb">
+                <img
+                  src="${escapeHtml(this.selectedSpecies.portraitUrl ?? '')}"
+                  alt="${escapeHtml(this.selectedSpecies.latinName)}"
+                  width="82"
+                  height="82"
+                  draggable="false"
+                />
+              </div>
+              <div class="cc-chosen-species-copy">
+                <span class="cc-chosen-species-latin">${escapeHtml(this.selectedSpecies.latinName)}</span>
+                <span class="cc-chosen-species-common">${escapeHtml(this.selectedSpecies.commonName)}</span>
+                <span class="cc-chosen-species-archetype">${escapeHtml(this.selectedSpecies.archetype)}</span>
+              </div>
+              <button type="button" class="cc-mini-btn" data-cc-action="back-inline">
+                Cambiar
+              </button>
+            </div>
+          </div>
+        `
+      : `
+          <div class="cc-field cc-field-species">
+            <div class="cc-label">
+              <span>Especie híbrida</span>
+              <div class="cc-species-label-right">
+                <span class="cc-label-hint">${this.playableCharacters.length} disponibles</span>
+                <button
+                  type="button"
+                  class="cc-mini-btn"
+                  data-cc-action="random-species"
+                  title="Elegir una especie al azar"
+                >
+                  🎲 Azar
+                </button>
+              </div>
+            </div>
+            <div class="cc-species-grid" role="group" aria-label="Selector de especie">
+              ${speciesCardsHtml}
+            </div>
+          </div>
+        `;
+
     return `
       <div class="cc-backdrop">
         <div class="cc-shell">
           <header class="cc-header">
             <button type="button" class="cc-back-btn" data-cc-action="back">
               <span aria-hidden="true">←</span>
-              <span>Volver al título</span>
+              <span>${escapeHtml(this.backLabel)}</span>
             </button>
             <div class="cc-title-block">
-              <span class="cc-kicker">✦ Nueva aventura</span>
-              <h1 class="cc-title">Crea tu Viajero</h1>
+              <span class="cc-kicker">${kickerText}</span>
+              <h1 class="cc-title">${headingText}</h1>
             </div>
             <span class="cc-outfit-badge" title="Todos los viajeros comienzan con la misma túnica básica y podrán equiparse durante la aventura">
               Túnica inicial común
@@ -246,15 +316,7 @@ export class CharacterCreatorView {
                 </div>
               </div>
 
-              <div class="cc-field cc-field-species">
-                <div class="cc-label">
-                  <span>Especie híbrida</span>
-                  <span class="cc-label-hint">${this.playableCharacters.length} disponibles en piloto</span>
-                </div>
-                <div class="cc-species-grid" role="group" aria-label="Selector de especie">
-                  ${speciesCardsHtml}
-                </div>
-              </div>
+              ${speciesSectionHtml}
             </section>
 
             <section class="cc-panel cc-preview-panel" aria-label="Vista previa y atributos base">
@@ -324,6 +386,20 @@ export class CharacterCreatorView {
 
   private bindEvents(): void {
     this.backBtnEl.addEventListener('click', () => this.onBack());
+    this.root
+      .querySelector<HTMLButtonElement>('[data-cc-action="back-inline"]')
+      ?.addEventListener('click', () => this.onBack());
+
+    this.randomSpeciesBtnEl?.addEventListener('click', () => {
+      if (this.playableCharacters.length <= 1) return;
+      const pool = this.playableCharacters.filter((item) => item.id !== this.selectedSpecies.id);
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      if (!picked) return;
+      this.selectedSpecies = picked;
+      this.syncSpeciesUI();
+      const selectedCard = this.speciesCards.find((card) => card.dataset.ccSpecies === picked.id);
+      selectedCard?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
 
     this.nameInputEl.addEventListener('input', () => {
       this.syncPreviewName();

@@ -54,6 +54,34 @@ export {
 export { CharacterProfileStore } from './profile-storage';
 
 export {
+  MAX_QUIZ_RECOMMENDATIONS,
+  MAX_QUIZ_WEIGHT,
+  MIN_QUIZ_RECOMMENDATIONS,
+  MIN_QUIZ_WEIGHT,
+  TRAVELER_QUIZ_QUESTIONS,
+  TRAVELER_QUIZ_RECOMMENDATION_COUNT,
+  analyzeTravelerQuizOutcomes,
+  applyTravelerQuizConfigUpdates,
+  cloneTravelerQuizConfig,
+  computeQuizStatScores,
+  evaluateTravelerQuiz,
+  getTravelerQuizConfig,
+  getTravelerQuizQuestions,
+  validateTravelerQuizConfig,
+  type QuizArchetypeProfile,
+  type QuizEvaluationResult,
+  type QuizOption,
+  type QuizOutcomeAnalysis,
+  type QuizProfileCopy,
+  type QuizProfileOutcomeStats,
+  type QuizQuestion,
+  type QuizSpeciesOutcomeStats,
+  type QuizSpeciesRecommendation,
+  type QuizValidationResult,
+  type TravelerQuizConfig,
+} from './personality-quiz';
+
+export {
   EQUIPMENT_EXTRA_STAT_MAX,
   EQUIPMENT_SLOTS,
   NATURAL_STAT_MAX,
