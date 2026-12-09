@@ -41,6 +41,16 @@
   color: #fde68a;
 }
 
+.dev-world-source-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #bae6fd;
+}
+
 .dev-world-mode-banner {
   padding: 8px 14px;
   border-radius: 10px;
@@ -139,7 +149,7 @@
 
 .dev-world-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
 }
 
@@ -370,6 +380,28 @@
   border: 1px solid var(--panel-border);
 }
 
+.dev-world-metrics-badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(24, 18, 30, 0.88);
+  border: 1px solid var(--panel-border);
+  font-size: 0.74rem;
+  color: rgba(246, 232, 206, 0.88);
+  pointer-events: auto;
+}
+
+.dev-world-metrics-badge strong {
+  color: #fef3c7;
+}
+
 .dev-world-zoom-badge {
   min-width: 44px;
   text-align: center;
@@ -453,6 +485,39 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: rgba(243, 199, 132, 0.85);
+}
+
+.dev-world-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.dev-world-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(132, 204, 22, 0.16);
+  border: 1px solid rgba(163, 230, 53, 0.45);
+  color: #ecfccb;
+}
+
+.dev-world-route-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(20, 15, 24, 0.52);
+  font-size: 0.76rem;
+}
+
+.dev-world-routes-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* Modal de Plano Watabou */

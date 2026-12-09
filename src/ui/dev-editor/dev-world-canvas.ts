@@ -64,12 +64,13 @@ export class DevWorldCanvas {
   private overlayImgEl!: HTMLImageElement;
   private markersEl!: HTMLDivElement;
   private zoomBadgeEl!: HTMLSpanElement;
+  private metricsBadgeEl!: HTMLDivElement;
   private resizeObserver: ResizeObserver | null = null;
 
   private scale = 1;
   private minScale = 0.15;
-  // Sobre Escala 6 (7668×5460), 2.5× equivale a ~17× respecto al mapa completo (más detalle y nitidez que 450% en Escala 3)
-  private readonly maxScale = 2.5;
+  // Sobre Escala 6 (7668×5460), 150% (1.5×) ofrece máximo detalle sin pixelar
+  private readonly maxScale = 1.5;
   private offsetX = 0;
   private offsetY = 0;
   private hasFittedOnce = false;
@@ -133,6 +134,20 @@ export class DevWorldCanvas {
     this.mapHeight = atlas.world.imageHeight || 5460;
     this.stageEl.style.width = `${this.mapWidth}px`;
     this.stageEl.style.height = `${this.mapHeight}px`;
+
+    if (this.metricsBadgeEl) {
+      const wKm = Math.round(atlas.world.widthKm || 5112).toLocaleString('es-AR');
+      const hKm = Math.round(atlas.world.heightKm || 3640).toLocaleString('es-AR');
+      const totalKm2 = Math.round(atlas.world.totalAreaKm2 || 18607680).toLocaleString('es-AR');
+      const landKm2 = Math.round(atlas.world.landAreaKm2 || 3917984).toLocaleString('es-AR');
+      const landPct = atlas.world.totalAreaKm2
+        ? ((atlas.world.landAreaKm2 / atlas.world.totalAreaKm2) * 100).toFixed(1).replace('.', ',')
+        : '21,1';
+      this.metricsBadgeEl.innerHTML =
+        `<span>📐 <strong>${wKm} × ${hKm} km</strong></span>` +
+        `<span>🌐 Total: <strong>${totalKm2} km²</strong></span>` +
+        `<span>🏝 Tierra: <strong>${landKm2} km²</strong> (${landPct}%)</span>`;
+    }
 
     this.updateMinScale();
     if (!this.hasFittedOnce) {
@@ -220,6 +235,7 @@ export class DevWorldCanvas {
           <img class="dev-world-layer-img dev-world-layer-overlay hidden" data-world-overlay-img alt="Capa superpuesta" draggable="false" />
         </div>
         <div class="dev-world-markers" data-world-markers></div>
+        <div class="dev-world-metrics-badge" data-world-metrics-badge></div>
         <div class="dev-world-zoom-controls">
           <button type="button" class="dev-mini-btn" data-zoom-out title="Alejar">−</button>
           <span class="dev-world-zoom-badge" data-zoom-badge>100%</span>
@@ -235,6 +251,7 @@ export class DevWorldCanvas {
     this.overlayImgEl = this.host.querySelector<HTMLImageElement>('[data-world-overlay-img]')!;
     this.markersEl = this.host.querySelector<HTMLDivElement>('[data-world-markers]')!;
     this.zoomBadgeEl = this.host.querySelector<HTMLSpanElement>('[data-zoom-badge]')!;
+    this.metricsBadgeEl = this.host.querySelector<HTMLDivElement>('[data-world-metrics-badge]')!;
   }
 
   private bindEvents(): void {
@@ -276,7 +293,7 @@ export class DevWorldCanvas {
 
     this.viewportEl.addEventListener('pointerdown', (event) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest('.dev-world-zoom-controls')) return;
+      if (target?.closest('.dev-world-zoom-controls') || target?.closest('.dev-world-metrics-badge')) return;
       if (event.button !== 0) return;
 
       this.isDragging = true;
@@ -293,7 +310,7 @@ export class DevWorldCanvas {
     this.viewportEl.addEventListener('click', (event) => {
       if (this.dragMoved) return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest('.dev-world-zoom-controls')) return;
+      if (target?.closest('.dev-world-zoom-controls') || target?.closest('.dev-world-metrics-badge')) return;
 
       if (this.mode === 'place-settlement' || this.mode === 'reposition') {
         const rect = this.viewportEl.getBoundingClientRect();

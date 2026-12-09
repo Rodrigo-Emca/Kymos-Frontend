@@ -28,6 +28,7 @@ import {
 import { TouchJoystickController } from '../../platform/touch-joystick';
 import { WorldViewport, type WorldObjectInteractEvent } from '../../scenes/world';
 import { PlayerProfileDrawer } from './player-profile-drawer';
+import { PlayerWorldMapModal } from './player-world-map.view';
 
 export interface WorldViewOptions {
   root: HTMLElement;
@@ -61,6 +62,7 @@ export class WorldView {
   private readonly cameraSettingsStore: CameraSettingsStore;
   private readonly worldUiSettingsStore: WorldUiSettingsStore;
   private readonly profileDrawer: PlayerProfileDrawer;
+  private readonly worldMapModal: PlayerWorldMapModal;
 
   private readonly mapNameEl: HTMLElement;
   private readonly mapSubEl: HTMLElement;
@@ -143,6 +145,22 @@ export class WorldView {
       profile: this.characterProfile,
       onNotify: (msg) => this.showToast(msg),
     });
+    const worldMapHostEl = this.requireElement<HTMLElement>('[data-world-map-modal-host]');
+    this.worldMapModal = new PlayerWorldMapModal({
+      host: worldMapHostEl,
+      playerId: this.characterProfile?.name ?? 'viajero-local',
+      onVisibilityChange: (open) => {
+        if (open) {
+          this.hideInteractionMenu();
+          this.profileDrawer.close();
+          this.pauseBackdropEl.classList.add('hidden');
+          this.joystickController.reset();
+          this.viewport.setPaused(true);
+        } else if (this.pauseBackdropEl.classList.contains('hidden')) {
+          this.viewport.setPaused(false);
+        }
+      },
+    });
     this.fullscreenBtnEl = this.root.querySelector<HTMLButtonElement>(
       '[data-world-action="fullscreen"]'
     );
@@ -161,6 +179,10 @@ export class WorldView {
         this.zoomReadoutEl.textContent = `${snapshot.zoomPercent}%`;
       },
       onPauseToggle: () => {
+        if (this.worldMapModal.isOpen()) {
+          this.worldMapModal.close();
+          return;
+        }
         if (!this.contextMenuEl.classList.contains('hidden')) {
           this.hideInteractionMenu();
           return;
@@ -191,6 +213,7 @@ export class WorldView {
     );
 
     this.bindHudEvents();
+    window.addEventListener('keydown', this.handleGlobalKeyDown);
     this.syncCameraSettingsInputs();
     this.syncMapSelectOptions();
 
@@ -210,7 +233,9 @@ export class WorldView {
       window.clearTimeout(this.toastTimeout);
     }
     this.unsubscribeFullscreen();
+    window.removeEventListener('keydown', this.handleGlobalKeyDown);
     this.joystickController.destroy();
+    this.worldMapModal.dispose();
     this.profileDrawer.dispose();
     this.viewport.dispose();
     this.root.innerHTML = '';
@@ -297,6 +322,15 @@ export class WorldView {
             <button
               type="button"
               class="world-hud-btn world-hud-btn-icon"
+              data-world-action="world-map"
+              title="Mapa del Mundo (M)"
+              aria-label="Abrir Mapa del Mundo"
+            >
+              <span aria-hidden="true">🗺</span>
+            </button>
+            <button
+              type="button"
+              class="world-hud-btn world-hud-btn-icon"
               data-world-action="fullscreen"
               title="Pantalla completa (F)"
               aria-label="Activar pantalla completa"
@@ -326,8 +360,10 @@ export class WorldView {
 
         <div class="world-profile-host hidden" data-world-profile-host></div>
 
+        <div class="hidden" data-world-map-modal-host></div>
+
         <div class="world-controls-hint" aria-hidden="true">
-          Clic izq. caminar / interactuar · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>Shift</kbd> correr · <kbd>Space</kbd> saltar · <kbd>Q</kbd>/<kbd>E</kbd> girar · Clic der. cámara · <kbd>Esc</kbd> menú
+          Clic izq. caminar / interactuar · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>Shift</kbd> correr · <kbd>Space</kbd> saltar · <kbd>Q</kbd>/<kbd>E</kbd> girar · <kbd>M</kbd> mapa · <kbd>Esc</kbd> menú
         </div>
 
         <div class="world-floating-joystick hidden" data-world-floating-joystick aria-hidden="true">
@@ -462,6 +498,9 @@ export class WorldView {
               <button type="button" class="world-pause-btn world-pause-btn-primary" data-world-action="resume">
                 ✦ Continuar aventura
               </button>
+              <button type="button" class="world-pause-btn" data-world-action="world-map">
+                🗺 Mapa del Mundo (M)
+              </button>
               <button type="button" class="world-pause-btn world-pause-btn-exit" data-world-action="exit-title">
                 ${escapeHtml(this.exitLabel)}
               </button>
@@ -523,6 +562,9 @@ export class WorldView {
         }
         case 'fullscreen':
           void toggleFullscreen(document.documentElement, document, false);
+          break;
+        case 'world-map':
+          void this.worldMapModal.toggle();
           break;
         case 'toggle-profile':
           this.hideInteractionMenu();
@@ -807,6 +849,21 @@ export class WorldView {
 
     this.showToast(action.placeholderMessage ?? `${action.label} · Próximamente`);
   }
+
+  private readonly handleGlobalKeyDown = (event: KeyboardEvent): void => {
+    if (this.disposed) return;
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+    ) {
+      return;
+    }
+    if (event.key.toLowerCase() === 'm' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      void this.worldMapModal.toggle();
+    }
+  };
 
   private setPaused(paused: boolean): void {
     this.viewport.setPaused(paused);

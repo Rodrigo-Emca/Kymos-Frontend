@@ -1,3 +1,4 @@
+import { estimateSettlementAreaKm2 } from './travel';
 import type {
   SettlementFilterOptions,
   SettlementKind,
@@ -8,6 +9,7 @@ import type {
   WorldContinent,
   WorldProgressStats,
   WorldReleaseStatus,
+  WorldRouteType,
   WorldSettlement,
 } from './types';
 
@@ -48,6 +50,7 @@ export const ZONE_CATEGORY_OPTIONS: ReadonlyArray<{
 
 const VALID_STATUSES = new Set<WorldReleaseStatus>(['planificada', 'en_desarrollo', 'disponible']);
 const VALID_KINDS = new Set<SettlementKind>(['capital', 'ciudad', 'pueblo', 'aldea']);
+const VALID_ROUTE_TYPES = new Set<WorldRouteType>(['road_primary', 'road_secondary', 'sea_route']);
 
 export function clampCoord01(value: number): number {
   if (!Number.isFinite(value)) return 0.5;
@@ -60,6 +63,13 @@ export function cloneWorldAtlas(doc: WorldAtlasDocument): WorldAtlasDocument {
 
 export function getReleaseStatusMeta(status: WorldReleaseStatus) {
   return RELEASE_STATUS_OPTIONS.find((item) => item.value === status) ?? RELEASE_STATUS_OPTIONS[2];
+}
+
+export function parseResourcesInput(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item, idx, arr) => item.length > 0 && arr.indexOf(item) === idx);
 }
 
 export function validateWorldAtlas(doc: unknown): { valid: boolean; errors: string[] } {
@@ -86,6 +96,9 @@ export function validateWorldAtlas(doc: unknown): { valid: boolean; errors: stri
   }
   if (!Array.isArray(candidate.settlements)) {
     errors.push('settlements debe ser un arreglo.');
+  }
+  if (candidate.routes !== undefined && !Array.isArray(candidate.routes)) {
+    errors.push('routes debe ser un arreglo.');
   }
   if (!Array.isArray(candidate.settlementPlans)) {
     errors.push('settlementPlans debe ser un arreglo.');
@@ -133,6 +146,25 @@ export function validateWorldAtlas(doc: unknown): { valid: boolean; errors: stri
     }
   }
 
+  if (Array.isArray(candidate.routes)) {
+    const routeIds = new Set<string>();
+    for (const rt of candidate.routes) {
+      if (!rt.id || routeIds.has(rt.id)) {
+        errors.push(`ID de ruta inválido o duplicado: "${rt.id}".`);
+        break;
+      }
+      routeIds.add(rt.id);
+      if (!VALID_ROUTE_TYPES.has(rt.routeType)) {
+        errors.push(`Tipo de ruta inválido en "${rt.id}": "${rt.routeType}".`);
+        break;
+      }
+      if (!Number.isFinite(rt.lengthKm) || rt.lengthKm < 0) {
+        errors.push(`Longitud inválida en ruta "${rt.id}".`);
+        break;
+      }
+    }
+  }
+
   return { valid: errors.length === 0, errors };
 }
 
@@ -166,6 +198,17 @@ export function computeWorldProgressStats(doc: WorldAtlasDocument): WorldProgres
     if (s.name.trim() !== s.originalName.trim()) renamedSettlements += 1;
   }
 
+  const routesByType: Record<WorldRouteType, number> = {
+    road_primary: 0,
+    road_secondary: 0,
+    sea_route: 0,
+  };
+  let totalRoutesKm = 0;
+  for (const rt of doc.routes ?? []) {
+    routesByType[rt.routeType] += 1;
+    totalRoutesKm += rt.lengthKm;
+  }
+
   return {
     totalRegions: doc.regions.length,
     regionsByStatus,
@@ -175,6 +218,9 @@ export function computeWorldProgressStats(doc: WorldAtlasDocument): WorldProgres
     settlementsWithPlayableMap,
     renamedRegions,
     renamedSettlements,
+    totalRoutes: (doc.routes ?? []).length,
+    routesByType,
+    totalRoutesKm: Math.round(totalRoutesKm),
   };
 }
 
@@ -191,7 +237,7 @@ export function filterSettlements(
     if (filter.status && filter.status !== 'todas' && s.status !== filter.status) return false;
     if (filter.onlyWithPlan && !s.planId) return false;
     if (query) {
-      const hay = `${s.name} ${s.originalName} ${s.notes}`.toLowerCase();
+      const hay = `${s.name} ${s.originalName} ${s.history} ${(s.resources ?? []).join(' ')} ${s.relevantData} ${s.notes}`.toLowerCase();
       if (!hay.includes(query)) return false;
     }
     return true;
@@ -211,19 +257,31 @@ export function createCustomSettlement(
 ): WorldSettlement {
   const uniqueSuffix = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
   const region = doc.regions.find((r) => r.id === input.regionId);
+  const kind = input.kind ?? 'aldea';
+  const population = 120;
   return {
     id: `settlement-custom-${uniqueSuffix}`,
     regionId: region ? region.id : (doc.regions[0]?.id ?? 'region-1'),
     name: input.name.trim() || 'Nuevo Pueblo',
     originalName: input.name.trim() || 'Nuevo Pueblo',
-    kind: input.kind ?? 'aldea',
+    kind,
     x: clampCoord01(input.x),
     y: clampCoord01(input.y),
-    population: 120,
+    population,
+    areaKm2: estimateSettlementAreaKm2({
+      kind,
+      population,
+      hasPort: false,
+      hasWalls: false,
+      hasCitadel: false,
+    }),
     hasPort: false,
     hasWalls: false,
     hasCitadel: false,
     status: input.status ?? region?.status ?? 'planificada',
+    history: '',
+    resources: [],
+    relevantData: '',
     notes: '',
     planId: null,
     linkedMapIds: [],
@@ -236,12 +294,18 @@ export function createCustomContinent(input: {
   y: number;
 }): WorldContinent {
   const uniqueSuffix = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  const cleanName = input.name.trim() || 'Nuevo Continente';
   return {
     id: `cont-custom-${uniqueSuffix}`,
-    name: input.name.trim() || 'Nuevo Continente',
+    name: cleanName,
+    originalName: cleanName,
     x: clampCoord01(input.x),
     y: clampCoord01(input.y),
     area: 0,
+    areaKm2: 0,
+    history: '',
+    resources: [],
+    relevantData: '',
     notes: '',
   };
 }

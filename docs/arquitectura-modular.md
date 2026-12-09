@@ -63,10 +63,13 @@ src/
 │   │   ├── pathfinding.ts           # A* 8 direcciones, suavizado y diagnóstico de obstáculos
 │   │   ├── interactions.ts          # Catálogo de menú contextual estilo Los Sims por objeto
 │   │   └── index.ts
-│   ├── world-atlas/                 # Núcleo puro del Atlas del Mundo (continentes, regiones, pueblos y planos Watabou · 0 DOM)
-│   │   ├── types.ts                 # WorldAtlasDocument, WorldRegion, WorldSettlement, SettlementPlan
+│   ├── world-atlas/                 # Núcleo puro del Atlas del Mundo (continentes, regiones, pueblos, rutas y descubrimiento · 0 DOM)
+│   │   ├── types.ts                 # WorldAtlasDocument, WorldRegion, WorldSettlement, WorldRoute, TravelQuote, Discovery
 │   │   ├── operations.ts            # Validación, métricas de liberación, filtros y helpers puros
+│   │   ├── travel.ts                # Superficies urbanas deterministas, formateadores km/km² y motor Dijkstra
+│   │   ├── discovery.ts             # Estado de descubrimiento estilo Genshin (unknown/mentioned/discovered) y bounds
 │   │   └── index.ts
+│   ├── api-config.ts                # Resolución de URL base de Kymos-Backend (VITE_API_URL / dev local)
 │   └── (futuro: farm/, inventory/, quests/, combat/, save/)
 ├── platform/                        # Adaptadores de navegador, móvil y Electron (PC)
 │   ├── fullscreen.ts                # Fullscreen API y detección de orientación móvil
@@ -112,7 +115,8 @@ src/
 │   │   └── sprite-preview.ts        # Visor Canvas 2D animado (Frente/Perfil/Espalda · Quieto/Caminar)
 │   ├── world/                       # HUD jugable, menú de pausa/cámara y menú contextual de objetos/personaje
 │   │   ├── player-profile-drawer.ts # Panel lateral «Mi Perfil» (Paper-Doll, Bolsa paralela, Stats 0–10+5, Bonus)
-│   │   └── world.view.ts            # Orquestador HUD limpio (⛶ + ☰), pausa, cámara, mapas y joystick táctil
+│   │   ├── player-world-map.view.ts # Mapa del Mundo in-game estilo Genshin (niebla, ???, toggle solo-dev)
+│   │   └── world.view.ts            # Orquestador HUD limpio (🗺 + ⛶ + ☰), pausa, cámara, mapas y joystick táctil
 │   ├── dev-editor/                  # Interfaz del Modo Desarrollador (SOLO DEV · excluido de Producción)
 │   │   ├── dev-launcher.ts          # Lanzador Dev: selector de mapas + acceso a Personajes y Stats
 │   │   ├── dev-characters.view.ts   # Inspector/Editor web de personajes, 8 stats y Matriz 9×9 colapsable

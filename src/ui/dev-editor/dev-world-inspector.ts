@@ -1,5 +1,10 @@
 import {
   computeWorldProgressStats,
+  formatAreaKm2,
+  formatDistanceKm,
+  getRoutesForSettlement,
+  getRouteTypeMeta,
+  parseResourcesInput,
   RELEASE_STATUS_OPTIONS,
   SETTLEMENT_KIND_OPTIONS,
   type SettlementKind,
@@ -16,6 +21,7 @@ export interface DevWorldInspectorCallbacks {
   onOpenPlan: (planId: string) => void;
   onDeleteSelected: () => void;
   onApplyRegionStatusToSettlements: (regionId: string, status: WorldReleaseStatus) => void;
+  onStartTravelFrom: (settlementId: string) => void;
 }
 
 function escapeHtml(value: string): string {
@@ -24,6 +30,15 @@ function escapeHtml(value: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function renderResourcesChips(resources: readonly string[]): string {
+  if (!resources || resources.length === 0) {
+    return '<span class="dev-world-hint">Sin recursos registrados aún.</span>';
+  }
+  return resources
+    .map((item) => `<span class="dev-world-chip">${escapeHtml(item)}</span>`)
+    .join('');
 }
 
 export function renderWorldInspector(
@@ -36,11 +51,34 @@ export function renderWorldInspector(
 ): void {
   if (selection.type === 'world') {
     const stats = computeWorldProgressStats(atlas);
+    const landPct = atlas.world.totalAreaKm2
+      ? ((atlas.world.landAreaKm2 / atlas.world.totalAreaKm2) * 100).toFixed(1).replace('.', ',')
+      : '21,1';
+
     host.innerHTML = `
       <div class="dev-world-inspector-body">
         <div class="dev-world-inspector-header">
           <span class="dev-launcher-badge">🌍 Mundo Maestro</span>
           <h2>Propiedades del Mundo</h2>
+        </div>
+
+        <div class="dev-world-stats-grid">
+          <div class="dev-world-stat-card">
+            <strong style="color:#fef3c7">${Math.round(atlas.world.widthKm).toLocaleString('es-AR')} × ${Math.round(atlas.world.heightKm).toLocaleString('es-AR')} km</strong>
+            <span>Ancho × Alto total</span>
+          </div>
+          <div class="dev-world-stat-card">
+            <strong style="color:#93c5fd">${formatAreaKm2(atlas.world.totalAreaKm2)}</strong>
+            <span>Superficie total (mar+tierra)</span>
+          </div>
+          <div class="dev-world-stat-card">
+            <strong style="color:#86efac">${formatAreaKm2(atlas.world.landAreaKm2)}</strong>
+            <span>Tierra firme (${landPct}%)</span>
+          </div>
+          <div class="dev-world-stat-card">
+            <strong style="color:#fdba74">${formatDistanceKm(stats.totalRoutesKm)}</strong>
+            <span>${stats.totalRoutes} rutas (${stats.routesByType.road_primary}P · ${stats.routesByType.road_secondary}S · ${stats.routesByType.sea_route}M)</span>
+          </div>
         </div>
 
         <div class="dev-world-stats-grid">
@@ -71,11 +109,16 @@ export function renderWorldInspector(
           <input id="world-subtitle-input" type="text" data-edit-world-subtitle value="${escapeHtml(atlas.world.subtitle)}" maxlength="120" />
         </div>
         <div class="dev-world-field">
-          <label for="world-notes-input">Notas generales y hoja de ruta</label>
-          <textarea id="world-notes-input" rows="4" data-edit-world-notes>${escapeHtml(atlas.world.notes)}</textarea>
+          <label for="world-history-input">Historia / Lore del Mundo</label>
+          <textarea id="world-history-input" rows="4" data-edit-world-history>${escapeHtml(atlas.world.history ?? '')}</textarea>
+        </div>
+        <div class="dev-world-field">
+          <label for="world-notes-input">Notas internas y hoja de ruta</label>
+          <textarea id="world-notes-input" rows="3" data-edit-world-notes>${escapeHtml(atlas.world.notes)}</textarea>
         </div>
 
         <div class="dev-world-meta-box">
+          <div><strong>Escala calibrada:</strong> ${atlas.world.distanceScaleKmPerPx} km/px (lienzo base ${atlas.world.graphWidth}×${atlas.world.graphHeight})</div>
           <div><strong>Seed Azgaar:</strong> ${escapeHtml(atlas.world.seed)} (v${escapeHtml(atlas.world.azgaarVersion)})</div>
           <div><strong>Resolución capas:</strong> ${atlas.world.imageWidth}×${atlas.world.imageHeight} px (WebP)</div>
           <div><strong>Renombrados:</strong> ${stats.renamedRegions}/${stats.totalRegions} regiones · ${stats.renamedSettlements}/${stats.totalSettlements} pueblos</div>
@@ -91,6 +134,10 @@ export function renderWorldInspector(
       atlas.world.subtitle = (e.target as HTMLInputElement).value;
       callbacks.onMutate({ rerenderSidebar: false });
     });
+    host.querySelector<HTMLTextAreaElement>('[data-edit-world-history]')?.addEventListener('input', (e) => {
+      atlas.world.history = (e.target as HTMLTextAreaElement).value;
+      callbacks.onMutate({ rerenderSidebar: false });
+    });
     host.querySelector<HTMLTextAreaElement>('[data-edit-world-notes]')?.addEventListener('input', (e) => {
       atlas.world.notes = (e.target as HTMLTextAreaElement).value;
       callbacks.onMutate({ rerenderSidebar: false });
@@ -101,6 +148,8 @@ export function renderWorldInspector(
   if (selection.type === 'continent') {
     const cont = atlas.continents.find((c) => c.id === selection.id);
     if (!cont) return;
+    const continentRegions = atlas.regions.filter((r) => r.continentId === cont.id);
+
     host.innerHTML = `
       <div class="dev-world-inspector-body">
         <div class="dev-world-inspector-header">
@@ -108,16 +157,32 @@ export function renderWorldInspector(
           <h2>${escapeHtml(cont.name)}</h2>
         </div>
 
+        <div class="dev-world-meta-box">
+          <div><strong>Superficie (fija):</strong> ${formatAreaKm2(cont.areaKm2)}</div>
+          <div><strong>Regiones en esta masa:</strong> ${continentRegions.length}</div>
+          <div><strong>Coordenadas:</strong> X ${(cont.x * 100).toFixed(1)}% · Y ${(cont.y * 100).toFixed(1)}%</div>
+        </div>
+
         <div class="dev-world-field">
           <label>Nombre del continente</label>
           <input type="text" data-edit-cont-name value="${escapeHtml(cont.name)}" maxlength="64" />
         </div>
         <div class="dev-world-field">
-          <label>Notas / Bioma general</label>
-          <textarea rows="4" data-edit-cont-notes>${escapeHtml(cont.notes)}</textarea>
+          <label>Historia / Lore</label>
+          <textarea rows="3" data-edit-cont-history placeholder="Origen, leyendas, guerras antiguas...">${escapeHtml(cont.history ?? '')}</textarea>
         </div>
-        <div class="dev-world-meta-box">
-          <div><strong>Coordenadas:</strong> X ${(cont.x * 100).toFixed(1)}% · Y ${(cont.y * 100).toFixed(1)}%</div>
+        <div class="dev-world-field">
+          <label>Recursos (separados por comas)</label>
+          <input type="text" data-edit-cont-resources value="${escapeHtml((cont.resources ?? []).join(', '))}" placeholder="Ej. Madera, Hierro, Pesca, Piedra" />
+          <div class="dev-world-chips" data-cont-resources-preview>${renderResourcesChips(cont.resources ?? [])}</div>
+        </div>
+        <div class="dev-world-field">
+          <label>Datos relevantes (clima, peligros, fauna)</label>
+          <textarea rows="2" data-edit-cont-relevant>${escapeHtml(cont.relevantData ?? '')}</textarea>
+        </div>
+        <div class="dev-world-field">
+          <label>Notas internas</label>
+          <textarea rows="2" data-edit-cont-notes>${escapeHtml(cont.notes)}</textarea>
         </div>
         <div class="dev-world-action-row">
           <button type="button" class="dev-mini-btn ${isRepositioning ? 'dev-btn-primary' : ''}" data-action-reposition>
@@ -134,6 +199,20 @@ export function renderWorldInspector(
       if (h2) h2.textContent = cont.name;
       callbacks.onMutate({ rerenderSidebar: true });
     });
+    host.querySelector<HTMLTextAreaElement>('[data-edit-cont-history]')?.addEventListener('input', (e) => {
+      cont.history = (e.target as HTMLTextAreaElement).value;
+      callbacks.onMutate({ rerenderSidebar: false });
+    });
+    host.querySelector<HTMLInputElement>('[data-edit-cont-resources]')?.addEventListener('input', (e) => {
+      cont.resources = parseResourcesInput((e.target as HTMLInputElement).value);
+      const preview = host.querySelector('[data-cont-resources-preview]');
+      if (preview) preview.innerHTML = renderResourcesChips(cont.resources);
+      callbacks.onMutate({ rerenderSidebar: false });
+    });
+    host.querySelector<HTMLTextAreaElement>('[data-edit-cont-relevant]')?.addEventListener('input', (e) => {
+      cont.relevantData = (e.target as HTMLTextAreaElement).value;
+      callbacks.onMutate({ rerenderSidebar: false });
+    });
     host.querySelector<HTMLTextAreaElement>('[data-edit-cont-notes]')?.addEventListener('input', (e) => {
       cont.notes = (e.target as HTMLTextAreaElement).value;
       callbacks.onMutate({ rerenderSidebar: false });
@@ -146,6 +225,7 @@ export function renderWorldInspector(
   if (selection.type === 'region') {
     const region = atlas.regions.find((r) => r.id === selection.id);
     if (!region) return;
+    const continent = atlas.continents.find((c) => c.id === region.continentId);
     const regionSettlements = atlas.settlements.filter((s) => s.regionId === region.id);
     const orderedSettlements = [...regionSettlements].sort((a, b) => {
       if (a.planId && !b.planId) return -1;
@@ -161,6 +241,12 @@ export function renderWorldInspector(
           <span class="dev-launcher-badge">🚩 Región / Territorio</span>
           <h2>${escapeHtml(region.name)}</h2>
           <p class="dev-world-hint">Nombre Azgaar original: <code>${escapeHtml(region.originalName)}</code></p>
+        </div>
+
+        <div class="dev-world-meta-box">
+          <div><strong>Superficie (fija):</strong> ${formatAreaKm2(region.areaKm2)}</div>
+          <div><strong>Continente:</strong> ${escapeHtml(continent?.name ?? 'Sin asignar')}</div>
+          <div><strong>Asentamientos:</strong> ${regionSettlements.length}</div>
         </div>
 
         <div class="dev-world-field">
@@ -189,8 +275,21 @@ export function renderWorldInspector(
         </div>
 
         <div class="dev-world-field">
-          <label>Notas de diseño / Historia / Bioma</label>
-          <textarea rows="3" data-edit-reg-notes>${escapeHtml(region.notes)}</textarea>
+          <label>Historia / Lore de la región</label>
+          <textarea rows="3" data-edit-reg-history placeholder="Historia, facciones, cultura...">${escapeHtml(region.history ?? '')}</textarea>
+        </div>
+        <div class="dev-world-field">
+          <label>Recursos (separados por comas)</label>
+          <input type="text" data-edit-reg-resources value="${escapeHtml((region.resources ?? []).join(', '))}" placeholder="Ej. Trigo, Madera, Cobre, Hierbas" />
+          <div class="dev-world-chips" data-reg-resources-preview>${renderResourcesChips(region.resources ?? [])}</div>
+        </div>
+        <div class="dev-world-field">
+          <label>Datos relevantes (clima, peligros, comercio)</label>
+          <textarea rows="2" data-edit-reg-relevant>${escapeHtml(region.relevantData ?? '')}</textarea>
+        </div>
+        <div class="dev-world-field">
+          <label>Notas de diseño</label>
+          <textarea rows="2" data-edit-reg-notes>${escapeHtml(region.notes)}</textarea>
         </div>
 
         <div class="dev-world-action-row">
@@ -239,6 +338,20 @@ export function renderWorldInspector(
       region.releaseOrder = raw ? Math.max(1, Math.min(99, Number.parseInt(raw, 10) || 1)) : null;
       callbacks.onMutate({ rerenderSidebar: true });
     });
+    host.querySelector<HTMLTextAreaElement>('[data-edit-reg-history]')?.addEventListener('input', (e) => {
+      region.history = (e.target as HTMLTextAreaElement).value;
+      callbacks.onMutate({ rerenderSidebar: false });
+    });
+    host.querySelector<HTMLInputElement>('[data-edit-reg-resources]')?.addEventListener('input', (e) => {
+      region.resources = parseResourcesInput((e.target as HTMLInputElement).value);
+      const preview = host.querySelector('[data-reg-resources-preview]');
+      if (preview) preview.innerHTML = renderResourcesChips(region.resources);
+      callbacks.onMutate({ rerenderSidebar: false });
+    });
+    host.querySelector<HTMLTextAreaElement>('[data-edit-reg-relevant]')?.addEventListener('input', (e) => {
+      region.relevantData = (e.target as HTMLTextAreaElement).value;
+      callbacks.onMutate({ rerenderSidebar: false });
+    });
     host.querySelector<HTMLTextAreaElement>('[data-edit-reg-notes]')?.addEventListener('input', (e) => {
       region.notes = (e.target as HTMLTextAreaElement).value;
       callbacks.onMutate({ rerenderSidebar: false });
@@ -260,6 +373,8 @@ export function renderWorldInspector(
   const s = atlas.settlements.find((item) => item.id === selection.id);
   if (!s) return;
   const linkedMapId = s.linkedMapIds[0] ?? '';
+  const connectedRoutes = getRoutesForSettlement(atlas, s.id);
+  const settlementNameById = new Map(atlas.settlements.map((item) => [item.id, item.name]));
 
   host.innerHTML = `
     <div class="dev-world-inspector-body">
@@ -267,6 +382,11 @@ export function renderWorldInspector(
         <span class="dev-launcher-badge">🏘 Asentamiento / Localidad</span>
         <h2>${escapeHtml(s.name)}</h2>
         <p class="dev-world-hint">Nombre Azgaar original: <code>${escapeHtml(s.originalName)}</code></p>
+      </div>
+
+      <div class="dev-world-meta-box">
+        <div><strong>Superficie urbana (fija):</strong> ${formatAreaKm2(s.areaKm2)}</div>
+        <div><strong>Rutas conectadas:</strong> ${connectedRoutes.length}</div>
       </div>
 
       <div class="dev-world-field">
@@ -320,6 +440,20 @@ export function renderWorldInspector(
       </div>
 
       <div class="dev-world-field">
+        <label>Historia / Lore</label>
+        <textarea rows="3" data-edit-set-history placeholder="Origen, leyendas, eventos locales...">${escapeHtml(s.history ?? '')}</textarea>
+      </div>
+      <div class="dev-world-field">
+        <label>Recursos (separados por comas)</label>
+        <input type="text" data-edit-set-resources value="${escapeHtml((s.resources ?? []).join(', '))}" placeholder="Ej. Trigo, Madera, Pesca, Hierro" />
+        <div class="dev-world-chips" data-set-resources-preview>${renderResourcesChips(s.resources ?? [])}</div>
+      </div>
+      <div class="dev-world-field">
+        <label>Datos relevantes (servicios, gremios, peligros)</label>
+        <textarea rows="2" data-edit-set-relevant>${escapeHtml(s.relevantData ?? '')}</textarea>
+      </div>
+
+      <div class="dev-world-field">
         <label>Plano estructural (Watabou / futuro generador)</label>
         <div class="dev-world-inline-row">
           <select data-edit-set-plan>
@@ -353,8 +487,38 @@ export function renderWorldInspector(
       </div>
 
       <div class="dev-world-field">
-        <label>Notas / Lore / Puntos de interés</label>
-        <textarea rows="3" data-edit-set-notes>${escapeHtml(s.notes)}</textarea>
+        <label>Notas internas</label>
+        <textarea rows="2" data-edit-set-notes>${escapeHtml(s.notes)}</textarea>
+      </div>
+
+      <div class="dev-world-section-sep">Rutas y Caminos (${connectedRoutes.length})</div>
+      <div class="dev-world-action-row">
+        <button type="button" class="dev-mini-btn dev-btn-primary" data-action-travel-from>🧭 Simular viaje desde aquí</button>
+      </div>
+      <div class="dev-world-mini-list">
+        ${
+          connectedRoutes.length === 0
+            ? '<div class="dev-world-hint">Sin caminos directos registrados (aislado o acceso fuera de ruta).</div>'
+            : connectedRoutes
+                .slice(0, 12)
+                .map((rt) => {
+                  const meta = getRouteTypeMeta(rt.routeType);
+                  const otherIds = rt.connectedSettlementIds.filter((id) => id !== s.id);
+                  const peerNames = otherIds
+                    .slice(0, 2)
+                    .map((id) => settlementNameById.get(id) ?? id)
+                    .join(', ');
+                  const moreCount = otherIds.length > 2 ? ` +${otherIds.length - 2}` : '';
+                  return `
+                    <div class="dev-world-route-row">
+                      <span class="dev-world-dot" style="background:${meta.color}"></span>
+                      <span class="dev-world-list-name" title="${escapeHtml(peerNames)}">${escapeHtml(meta.shortLabel)}${peerNames ? ` → ${escapeHtml(peerNames)}${moreCount}` : ''}</span>
+                      <span class="dev-world-list-tag">${formatDistanceKm(rt.lengthKm)}</span>
+                    </div>
+                  `;
+                })
+                .join('')
+        }
       </div>
 
       <div class="dev-world-action-row">
@@ -400,6 +564,20 @@ export function renderWorldInspector(
     s.hasCitadel = (e.target as HTMLInputElement).checked;
     callbacks.onMutate({ rerenderSidebar: false });
   });
+  host.querySelector<HTMLTextAreaElement>('[data-edit-set-history]')?.addEventListener('input', (e) => {
+    s.history = (e.target as HTMLTextAreaElement).value;
+    callbacks.onMutate({ rerenderSidebar: false });
+  });
+  host.querySelector<HTMLInputElement>('[data-edit-set-resources]')?.addEventListener('input', (e) => {
+    s.resources = parseResourcesInput((e.target as HTMLInputElement).value);
+    const preview = host.querySelector('[data-set-resources-preview]');
+    if (preview) preview.innerHTML = renderResourcesChips(s.resources);
+    callbacks.onMutate({ rerenderSidebar: false });
+  });
+  host.querySelector<HTMLTextAreaElement>('[data-edit-set-relevant]')?.addEventListener('input', (e) => {
+    s.relevantData = (e.target as HTMLTextAreaElement).value;
+    callbacks.onMutate({ rerenderSidebar: false });
+  });
   host.querySelector<HTMLSelectElement>('[data-edit-set-plan]')?.addEventListener('change', (e) => {
     const val = (e.target as HTMLSelectElement).value;
     s.planId = val || null;
@@ -418,6 +596,9 @@ export function renderWorldInspector(
   host.querySelector<HTMLTextAreaElement>('[data-edit-set-notes]')?.addEventListener('input', (e) => {
     s.notes = (e.target as HTMLTextAreaElement).value;
     callbacks.onMutate({ rerenderSidebar: false });
+  });
+  host.querySelector<HTMLButtonElement>('[data-action-travel-from]')?.addEventListener('click', () => {
+    callbacks.onStartTravelFrom(s.id);
   });
   host.querySelector<HTMLButtonElement>('[data-action-reposition]')?.addEventListener('click', callbacks.onStartReposition);
   host.querySelector<HTMLButtonElement>('[data-action-delete]')?.addEventListener('click', callbacks.onDeleteSelected);

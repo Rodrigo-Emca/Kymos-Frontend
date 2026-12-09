@@ -9,6 +9,11 @@ export type SettlementZoneCategory =
   | 'referencia'
   | 'evento';
 
+export type WorldRouteType = 'road_primary' | 'road_secondary' | 'sea_route';
+
+/** Punto normalizado de una ruta: [xNorm (0..1), yNorm (0..1), azgaarCellId] */
+export type WorldRoutePoint = [number, number, number];
+
 export interface WorldLayerEntry {
   id: string;
   label: string;
@@ -19,6 +24,7 @@ export interface WorldLayerEntry {
 export interface WorldMetadata {
   name: string;
   subtitle: string;
+  history: string;
   notes: string;
   azgaarVersion: string;
   seed: string;
@@ -26,19 +32,30 @@ export interface WorldMetadata {
   imageHeight: number;
   graphWidth: number;
   graphHeight: number;
+  distanceScaleKmPerPx: number;
+  widthKm: number;
+  heightKm: number;
+  totalAreaKm2: number;
+  landAreaKm2: number;
 }
 
 export interface WorldContinent {
   id: string;
   name: string;
+  originalName: string;
   x: number;
   y: number;
   area: number;
+  areaKm2: number;
+  history: string;
+  resources: string[];
+  relevantData: string;
   notes: string;
 }
 
 export interface WorldRegion {
   id: string;
+  continentId: string | null;
   azgaarStateId: number | null;
   name: string;
   originalName: string;
@@ -47,9 +64,13 @@ export interface WorldRegion {
   x: number;
   y: number;
   area: number;
+  areaKm2: number;
   capitalSettlementId: string | null;
   status: WorldReleaseStatus;
   releaseOrder: number | null;
+  history: string;
+  resources: string[];
+  relevantData: string;
   notes: string;
 }
 
@@ -62,13 +83,31 @@ export interface WorldSettlement {
   x: number;
   y: number;
   population: number;
+  areaKm2: number;
   hasPort: boolean;
   hasWalls: boolean;
   hasCitadel: boolean;
   status: WorldReleaseStatus;
+  history: string;
+  resources: string[];
+  relevantData: string;
   notes: string;
   planId: string | null;
   linkedMapIds: string[];
+}
+
+export interface WorldRoute {
+  id: string;
+  azgaarRouteId: number | null;
+  routeType: WorldRouteType;
+  lengthKm: number;
+  fromSettlementId: string | null;
+  toSettlementId: string | null;
+  connectedSettlementIds: string[];
+  points: WorldRoutePoint[];
+  isEnabled: boolean;
+  costMultiplier: number;
+  notes: string;
 }
 
 export interface SettlementPlanZone {
@@ -99,6 +138,7 @@ export interface WorldAtlasDocument {
   continents: WorldContinent[];
   regions: WorldRegion[];
   settlements: WorldSettlement[];
+  routes: WorldRoute[];
   settlementPlans: SettlementPlan[];
 }
 
@@ -111,6 +151,9 @@ export interface WorldProgressStats {
   settlementsWithPlayableMap: number;
   renamedRegions: number;
   renamedSettlements: number;
+  totalRoutes: number;
+  routesByType: Record<WorldRouteType, number>;
+  totalRoutesKm: number;
 }
 
 export interface SettlementFilterOptions {
@@ -119,4 +162,35 @@ export interface SettlementFilterOptions {
   kinds?: readonly SettlementKind[];
   status?: WorldReleaseStatus | 'todas';
   onlyWithPlan?: boolean;
+}
+
+export interface TravelSegment {
+  routeId: string;
+  routeType: WorldRouteType;
+  fromNodeId: string;
+  toNodeId: string;
+  fromSettlementId: string | null;
+  toSettlementId: string | null;
+  distanceKm: number;
+  estimatedCostGold: number;
+}
+
+export interface TravelQuote {
+  reachable: boolean;
+  fromSettlementId: string;
+  toSettlementId: string;
+  totalDistanceKm: number;
+  estimatedCostGold: number;
+  distanceByType: Record<WorldRouteType, number>;
+  visitedSettlementIds: string[];
+  segments: TravelSegment[];
+}
+
+export type PlayerSettlementVisibility = 'discovered' | 'mentioned' | 'unknown';
+
+export interface PlayerWorldDiscoveryState {
+  currentSettlementId: string | null;
+  unlockedRegionIds: string[];
+  discoveredSettlementIds: string[];
+  mentionedSettlementIds: string[];
 }

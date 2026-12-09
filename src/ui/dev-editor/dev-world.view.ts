@@ -20,7 +20,12 @@ import {
 } from './dev-world-canvas';
 import { renderWorldInspector } from './dev-world-inspector';
 import { DevWorldPlanModal } from './dev-world-plan-modal';
-import { DevWorldRepository, downloadWorldAtlasJson } from './dev-world-repository';
+import {
+  DevWorldRepository,
+  downloadWorldAtlasJson,
+  type WorldAtlasSource,
+} from './dev-world-repository';
+import { renderDevRoutesPanel, type DevRoutesPanelState } from './dev-world-routes-panel';
 
 export interface DevWorldViewOptions {
   root: HTMLElement;
@@ -28,7 +33,7 @@ export interface DevWorldViewOptions {
   onExitToTitle: () => void;
 }
 
-type SidebarTab = 'regions' | 'settlements' | 'continents' | 'plans';
+type SidebarTab = 'regions' | 'settlements' | 'continents' | 'routes' | 'plans';
 
 function escapeHtml(value: string): string {
   return value
@@ -51,9 +56,17 @@ export class DevWorldView {
   private readonly mapRepo = new DevMapRepository();
 
   private atlas: WorldAtlasDocument | null = null;
+  private atlasSource: WorldAtlasSource = 'static';
   private playableMaps: SavedMapDiskSummary[] = [];
   private canvas: DevWorldCanvas | null = null;
   private planModal: DevWorldPlanModal | null = null;
+  private travelState: DevRoutesPanelState = {
+    fromId: '',
+    toId: '',
+    allowSea: true,
+    quote: null,
+    loading: false,
+  };
 
   private activeBaseLayerId = 'biomas';
   private activeOverlayLayerId = 'estados-fronteras';
@@ -112,15 +125,18 @@ export class DevWorldView {
   }
 
   private async loadInitialData(): Promise<void> {
-    const [atlas, maps] = await Promise.all([this.repo.loadAtlas(), this.mapRepo.listMaps()]);
+    const [loaded, maps] = await Promise.all([
+      this.repo.loadAtlasWithSource(),
+      this.mapRepo.listMaps(),
+    ]);
     if (this.disposed) return;
 
     this.playableMaps = maps;
-    if (!atlas) {
+    if (!loaded) {
       this.root.innerHTML = `
         <div class="dev-world-screen">
           <div class="dev-char-alert">
-            No se encontró <code>public/world/world-atlas.json</code>. Ejecuta <code>node scripts/import-azgaar-map.mjs</code>.
+            No se encontró <code>public/world/world-atlas.json</code> ni respuesta de <code>Kymos-Backend</code>. Ejecuta <code>node scripts/import-azgaar-map.mjs</code>.
           </div>
           <button type="button" class="dev-hud-btn" data-world-back>← Volver a Desarrollo</button>
         </div>
@@ -131,7 +147,16 @@ export class DevWorldView {
       return;
     }
 
-    this.atlas = atlas;
+    this.atlas = loaded.atlas;
+    this.atlasSource = loaded.source;
+    const starter =
+      this.atlas.settlements.find((s) => Boolean(s.planId)) ?? this.atlas.settlements[0];
+    const second =
+      this.atlas.settlements.find((s) => s.id !== starter?.id && s.kind === 'capital') ??
+      this.atlas.settlements[1];
+    this.travelState.fromId = starter?.id ?? '';
+    this.travelState.toId = second?.id ?? '';
+
     this.mountShell();
     this.syncCanvasLayers();
     this.syncCanvasMarkers();
@@ -154,9 +179,10 @@ export class DevWorldView {
             <div class="dev-chars-heading">
               <div class="dev-world-title-row">
                 <h1 data-world-title>${escapeHtml(atlas.world.name)}</h1>
+                <span class="dev-world-source-badge" data-world-source-badge>${this.atlasSource === 'database' ? '🗄 Supabase (dev)' : '📄 JSON local'}</span>
                 <span class="dev-world-dirty-badge hidden" data-world-dirty>● Sin guardar</span>
               </div>
-              <span class="dev-world-subtitle">Editor del Mundo · Regiones progresivas, nombres editables y planos Watabou</span>
+              <span class="dev-world-subtitle">Editor del Mundo · ${Math.round(atlas.world.widthKm).toLocaleString('es-AR')} × ${Math.round(atlas.world.heightKm).toLocaleString('es-AR')} km · ${atlas.regions.length} regiones · ${atlas.routes?.length ?? 0} rutas</span>
             </div>
           </div>
 
@@ -233,6 +259,7 @@ export class DevWorldView {
                 <button type="button" class="dev-world-tab is-active" data-tab="regions">Regiones</button>
                 <button type="button" class="dev-world-tab" data-tab="settlements">Pueblos</button>
                 <button type="button" class="dev-world-tab" data-tab="continents">Cont.</button>
+                <button type="button" class="dev-world-tab" data-tab="routes">Rutas</button>
                 <button type="button" class="dev-world-tab" data-tab="plans">Planos</button>
               </div>
               <input
@@ -605,6 +632,26 @@ export class DevWorldView {
       return;
     }
 
+    if (this.sidebarTab === 'routes') {
+      renderDevRoutesPanel(this.sidebarListEl, atlas, this.travelState, {
+        onChangeFrom: (id) => {
+          this.travelState.fromId = id;
+          this.travelState.quote = null;
+        },
+        onChangeTo: (id) => {
+          this.travelState.toId = id;
+          this.travelState.quote = null;
+        },
+        onToggleSea: (allowSea) => {
+          this.travelState.allowSea = allowSea;
+          this.travelState.quote = null;
+        },
+        onCalculate: () => void this.calculateTravelQuote(),
+        onFocusSettlement: (id) => this.selectEntity({ type: 'settlement', id }, true),
+      });
+      return;
+    }
+
     // Plans tab
     this.sidebarListEl.innerHTML = atlas.settlementPlans
       .map(
@@ -660,8 +707,37 @@ export class DevWorldView {
           this.renderSidebarList();
           this.showToast('ok', `Estado actualizado en ${count} asentamientos de la región.`);
         },
+        onStartTravelFrom: (settlementId) => {
+          this.travelState.fromId = settlementId;
+          this.travelState.quote = null;
+          this.switchSidebarTab('routes');
+        },
       }
     );
+  }
+
+  private switchSidebarTab(tab: SidebarTab): void {
+    this.sidebarTab = tab;
+    this.root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.tab === tab);
+    });
+    this.renderSidebarList();
+  }
+
+  private async calculateTravelQuote(): Promise<void> {
+    if (!this.atlas || !this.travelState.fromId || !this.travelState.toId) return;
+    this.travelState.loading = true;
+    this.renderSidebarList();
+    const quote = await this.repo.quoteTravel(
+      this.atlas,
+      this.travelState.fromId,
+      this.travelState.toId,
+      this.travelState.allowSea
+    );
+    if (this.disposed) return;
+    this.travelState.loading = false;
+    this.travelState.quote = quote;
+    this.renderSidebarList();
   }
 
   private openPlan(planId: string): void {
@@ -705,12 +781,21 @@ export class DevWorldView {
 
     this.atlas = outcome.atlas;
     this.dirtyBadgeEl?.classList.add('hidden');
-    this.showToast(
-      'ok',
-      outcome.persistedToDisk
-        ? 'Cambios guardados en public/world/world-atlas.json.'
-        : 'Cambios aplicados en memoria (sin middleware dev activo).'
-    );
+    const sourceBadge = this.root.querySelector('[data-world-source-badge]');
+    if (outcome.persistedToDatabase && sourceBadge) {
+      this.atlasSource = 'database';
+      sourceBadge.textContent = '🗄 Supabase (dev)';
+    }
+
+    const msg =
+      outcome.persistedToDatabase && outcome.persistedToDisk
+        ? 'Cambios guardados en Supabase (dev) y respaldados en world-atlas.json.'
+        : outcome.persistedToDatabase
+          ? 'Cambios guardados en Supabase (dev).'
+          : outcome.persistedToDisk
+            ? 'Cambios guardados en world-atlas.json (Backend offline).'
+            : 'Cambios aplicados en memoria (sin backend ni middleware dev activo).';
+    this.showToast('ok', msg);
   }
 
   private showToast(kind: 'ok' | 'error' | 'info', message: string): void {

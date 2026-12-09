@@ -38,6 +38,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-030 | Versionado + UI · Sistema de Notas de Parche / Novedades de versión in-game para notificar nuevas funciones y ajustes excepcionales de balanceo/stats | Media | Pre-Producción | Pendiente |
 | T-031 | Personaje In-Game · Menú contextual al hacer clic en el Personaje ("Mi Perfil" estilo Paper-Doll, Bolsa paralela, Stats `0–10` + `5`, Actividades y zoom `125%–250%` elástico) | Alta | `#006` | Completada (06/12/2026) |
 | T-032 | Pantalla Principal · Rediseño 100 % Pixel Art 16-bit (`480×270`) con atardecer rosa-dorado, montañas, pinos, robles, cabaña humeante, lago reflectante, muelle y puente | Alta | `#006` | Completada (06/12/2026) |
+| T-033 | Mundo Maestro · Editor del Mundo Escala 6 WebP (`#dev-world`), métricas exactas (`km²`/rutas), sync Supabase `dev` y Mapa del Jugador estilo *Genshin Impact* (`M`) | Alta | `#008` | Completada (08/12/2026) |
 
 ---
 
@@ -337,3 +338,12 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 - **Estado:** Completada el 06/12/2026 — Validada en navegador (93/93 tests + build limpio `51.22 kB`, `dist_dev_count = 0`).
 - **Descripción:** Reemplazar la pantalla inicial vectorial oscura por un paisaje vivo 100 % Pixel Art 16-bit en resolución nativa `480×270` (`image-rendering: pixelated`): cielo con dithering Bayer 2×2 en atardecer rosa-dorado, nubes luminosas, cordillera alpina, colinas de pinos, árboles pixelados meciéndose suavemente con la brisa, cabaña acogedora con chimenea humeante, huerta, lago reflectante, muelle con farolito, sendero continuo con puente arqueado y luciérnagas, con menú centrado y chip del personaje guardado en *Continuar viaje* (sin parallax de mouse).
 - **Criterio de cierre:** Escena pixel art nítida y coherente con el estilo actual del juego, menú centrado legible y pruebas + build en verde.
+
+---
+
+### T-033 - Mundo Maestro · Editor del Mundo Escala 6 WebP, Métricas Reales, Sync Supabase y Mapa del Jugador
+- **Prioridad:** Alta *(etapa `#008`)*
+- **Rama:** `008-feature-editor-y-mapa-del-mundo`
+- **Estado:** Completada el 08/12/2026 — Validada con `107/107` tests en Frontend, `10/10` tests en Backend, seed real en Supabase (`dev`) y build de producción limpio (`1.70s`).
+- **Descripción:** Integrar las 13 capas Azgaar Escala 6 (`7668×5460` WebP) y el plano Watabou del Pueblo Inicial, implementar el Editor del Mundo (`#dev-world`, zoom máximo `150%`, ficha visible `5.112 × 3.640 km`, superficies en `km²`/`ha`, Historia/Recursos/Datos relevantes, 641 rutas con simulador Dijkstra y persistencia sincronizada contra Supabase `dev`), y agregar el Mapa del Mundo in-game (`🗺`, tecla `M`, menú de pausa) con niebla de exploración estilo *Genshin Impact* (`???` + contornos tierra/agua) y toggle exclusivo dev.
+- **Criterio de cierre:** Editor funcional conectado a Supabase `dev`, Mapa del Jugador accesible desde HUD y pausa con niebla progresiva y tests/build en verde.
