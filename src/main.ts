@@ -10,6 +10,7 @@ import type { DevCharactersView } from './ui/dev-editor/dev-characters.view';
 import type { DevEditorView } from './ui/dev-editor/dev-editor.view';
 import type { DevLauncherView } from './ui/dev-editor/dev-launcher';
 import type { DevQuizView } from './ui/dev-editor/dev-quiz.view';
+import type { DevWorldView } from './ui/dev-editor/dev-world.view';
 import { initTitleMenu } from './ui/title-menu/title-menu.controller';
 import type { WorldView } from './ui/world/world.view';
 
@@ -20,7 +21,8 @@ type AppView =
   | 'dev-launcher'
   | 'dev-editor'
   | 'dev-characters'
-  | 'dev-quiz';
+  | 'dev-quiz'
+  | 'dev-world';
 
 function bootstrap(): void {
   const titleScreen = document.getElementById('title-screen');
@@ -106,7 +108,8 @@ function bootstrap(): void {
       if (
         window.location.hash === '#dev' ||
         window.location.hash === '#dev-characters' ||
-        window.location.hash === '#dev-quiz'
+        window.location.hash === '#dev-quiz' ||
+        window.location.hash === '#dev-world'
       ) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
@@ -253,6 +256,7 @@ function bootstrap(): void {
     let devEditorView: DevEditorView | null = null;
     let devCharactersView: DevCharactersView | null = null;
     let devQuizView: DevQuizView | null = null;
+    let devWorldView: DevWorldView | null = null;
     let isLoadingDevModule = false;
 
     const disposeDevViews = (): void => {
@@ -271,6 +275,10 @@ function bootstrap(): void {
       if (devQuizView) {
         devQuizView.dispose();
         devQuizView = null;
+      }
+      if (devWorldView) {
+        devWorldView.dispose();
+        devWorldView = null;
       }
     };
     disposeDevViewsRef = disposeDevViews;
@@ -402,6 +410,45 @@ function bootstrap(): void {
       }
     };
 
+    const showDevWorldView = async (): Promise<void> => {
+      if (!devEditorRoot || isLoadingDevModule) return;
+      isLoadingDevModule = true;
+      disposeCharacterCreatorView();
+      disposeWorldView();
+      disposeDevViews();
+      titleScene?.stop();
+      titleScreen?.classList.add('hidden');
+      devEditorRoot.classList.remove('hidden');
+      activeView = 'dev-world';
+
+      try {
+        await Promise.all([
+          import('./styles/dev-editor.css'),
+          import('./styles/dev-characters.css'),
+          import('./styles/dev-world.css'),
+        ]);
+        const { DevWorldView: DevWorldViewClass } = await import('./ui/dev-editor/dev-world.view');
+        if (activeView !== 'dev-world') return;
+        devWorldView = new DevWorldViewClass({
+          root: devEditorRoot,
+          onBackToLauncher: () => {
+            void showDevLauncherView();
+          },
+          onExitToTitle: showTitleView,
+        });
+
+        if (window.location.hash !== '#dev-world') {
+          window.history.replaceState(
+            null,
+            '',
+            `${window.location.pathname}${window.location.search}#dev-world`
+          );
+        }
+      } finally {
+        isLoadingDevModule = false;
+      }
+    };
+
     const showDevLauncherView = async (): Promise<void> => {
       if (!devEditorRoot || isLoadingDevModule) return;
       isLoadingDevModule = true;
@@ -430,6 +477,9 @@ function bootstrap(): void {
           onOpenQuiz: () => {
             void showDevQuizView();
           },
+          onOpenWorld: () => {
+            void showDevWorldView();
+          },
           onExit: showTitleView,
         });
 
@@ -454,6 +504,8 @@ function bootstrap(): void {
       void showDevCharactersView();
     } else if (window.location.hash === '#dev-quiz') {
       void showDevQuizView();
+    } else if (window.location.hash === '#dev-world') {
+      void showDevWorldView();
     } else if (window.location.hash === '#dev') {
       void showDevLauncherView();
     } else {
@@ -468,7 +520,8 @@ function bootstrap(): void {
   if (
     window.location.hash === '#dev' ||
     window.location.hash === '#dev-characters' ||
-    window.location.hash === '#dev-quiz'
+    window.location.hash === '#dev-quiz' ||
+    window.location.hash === '#dev-world'
   ) {
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }

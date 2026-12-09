@@ -63,6 +63,10 @@ src/
 │   │   ├── pathfinding.ts           # A* 8 direcciones, suavizado y diagnóstico de obstáculos
 │   │   ├── interactions.ts          # Catálogo de menú contextual estilo Los Sims por objeto
 │   │   └── index.ts
+│   ├── world-atlas/                 # Núcleo puro del Atlas del Mundo (continentes, regiones, pueblos y planos Watabou · 0 DOM)
+│   │   ├── types.ts                 # WorldAtlasDocument, WorldRegion, WorldSettlement, SettlementPlan
+│   │   ├── operations.ts            # Validación, métricas de liberación, filtros y helpers puros
+│   │   └── index.ts
 │   └── (futuro: farm/, inventory/, quests/, combat/, save/)
 ├── platform/                        # Adaptadores de navegador, móvil y Electron (PC)
 │   ├── fullscreen.ts                # Fullscreen API y detección de orientación móvil
@@ -120,6 +124,11 @@ src/
 │   │   ├── maps-modal.ts            # Gestor multimapa (abrir, renombrar, duplicar, exportar/importar .json)
 │   │   ├── new-map-modal.ts         # Asistente modal "Nuevo Mapa"
 │   │   ├── confirm-modal.ts         # Modal compacto de confirmación al borrar objetos/mapas
+│   │   ├── dev-world-repository.ts  # Persistencia solo-dev hacia public/world/world-atlas.json (/__dev/world)
+│   │   ├── dev-world-canvas.ts      # Visor pan/zoom del Mapa Mundi con mezcla de capas WebP y pines
+│   │   ├── dev-world-inspector.ts   # Inspector editable de Mundo, Continentes, Regiones y Asentamientos
+│   │   ├── dev-world-plan-modal.ts  # Visor/anotador de planos Watabou (WebP + siluetas GeoJSON + zonas)
+│   │   ├── dev-world.view.ts        # Orquestador de la vista «Mundo y Regiones» (SOLO DEV)
 │   │   └── dev-editor.view.ts       # Orquestador del HUD flexible, atajos y visor Three.js
 │   └── (futuro: storage-panel.ts, hud/, quest-book/, dialog/, auth/, settings/)
 └── styles/                          # Hojas de estilo separadas por responsabilidad
@@ -129,7 +138,8 @@ src/
     ├── character-creator.css        # Estilos de la pantalla de creación y selección de personaje
     ├── world-hud.css                # Estilos del HUD jugable, pausa, cámara y menú contextual
     ├── dev-editor.css               # Estilos del Modo Desarrollador, Biblioteca y modales
-    └── dev-characters.css           # Estilos del Editor Dev de Personajes, Stats y Matriz 9×9 (SOLO DEV)
+    ├── dev-characters.css           # Estilos del Editor Dev de Personajes, Stats y Matriz 9×9 (SOLO DEV)
+    └── dev-world.css                # Estilos del Editor Dev del Mundo, Regiones y Planos Watabou (SOLO DEV)
 ```
 
 ---

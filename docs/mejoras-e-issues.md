@@ -24,6 +24,7 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 16 | Reglas de restricción de colocación por superficie (tierra, agua, orilla y semillas solo en Tierra Arada) | Diseño / Lógica | No realizada |
 | 17 | Animaciones ambientales en juego (viento en árboles/plantas, agua viva y pincel de zonas de efecto) | Arte / Atmósfera *(debatible)* | No realizada |
 | 18 | Estética de libro antiguo / pergamino cálido para menús, test, Libro de Tareas y transiciones | Arte / UI | No realizada |
+| 19 | Generador / editor propio de planos detallados para pueblos y ciudades (evolución sobre referencias Watabou) | Herramientas / Diseño | No realizada |
 
 ---
 
@@ -337,3 +338,20 @@ Evolucionar paneles y transiciones actuales (que hoy usan oscurecimiento cálido
 
 #### 3. Test / Criterio de verificación
 Validación visual en escritorio y móvil garantizando legibilidad, contraste accesible y rendimiento fluido a 60 FPS.
+
+---
+
+### 19 - Generador / editor propio de planos detallados para pueblos y ciudades (evolución sobre referencias Watabou)
+
+- **Tipo:** Herramientas / Diseño *(anotado en rama `#008`)*
+- **Prioridad:** Media *(a definir en etapas posteriores)*
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Los planos exportados desde **Watabou** resultan excelentes como referencia inicial para definir la estructura general de pueblos y ciudades (río, puentes, barrios, parcelas y densidad), pero presentan mucho menor nivel de detalle visual y flexibilidad que el mapa mundi de Azgaar y el estilo propio de Kymos.
+
+#### 2. Solución / Desarrollo propuesto
+Construir un generador y/o editor propio dentro del Modo Desarrollador de Kymos que permita crear planos de pueblos y ciudades más detallados, coherentes con el estilo gráfico de Kymos y conectados directamente con las parcelas y escenas del Editor de Mapas por tiles (`public/maps/`), reemplazando progresivamente las referencias iniciales de Watabou.
+
+#### 3. Test / Criterio de verificación
+Poder generar o editar un plano de localidad en Kymos con edificios, calles, parcelas y puntos de interés con exportación JSON propia y vinculación 1-a-1 con las zonas jugables de `world-atlas.json`.
