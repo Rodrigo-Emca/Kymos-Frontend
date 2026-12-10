@@ -39,9 +39,10 @@
 
 ---
 
-## Para continuar mañana en `#008`
-- Revisar en navegador el Editor del Mundo (`http://localhost:5173/#dev-world`) y el Mapa del Jugador (`M` en partida) y aplicar las mejoras / nuevas capacidades que defina el usuario antes de cerrar `#008`.
-- **Pendiente para antes del pasaje futuro a `develop`/`main`:** aplicar `sql/001_world_atlas.sql` y `seed-world.js` en `develop` / `public` cuando corresponda, y activar `gestionar-versiones` (SemVer + `CHANGELOG.md` + notas de versión).
+## Para continuar tras `#008`
+- **Personajes pendientes (`T-026`):** queda explícitamente anotado que aún faltan completar **25 híbridos jugables** de la Matriz 9×9 (`20/45` completados: `9/9` especies puras ocultas + `11/36` híbridos jugables). Se retomará más adelante en una **rama dedicada**.
+- **Siguiente rama (`#009`):** Pulido UX Web/Móvil (`T-035` botón global Fullscreen `⛶`, `T-036` mover `🛠 Desarrollador` dentro de `⚙ Ajustes`) + **Menú General In-Game estilo *Hogwarts Legacy* en Pixel Art / Libro Antiguo** (`T-037`).
+- **Pendiente para antes del futuro pasaje a `develop`/`main` (`v0.2.0`):** aplicar `sql/001_world_atlas.sql` y `seed-world.js` en `develop` / `public` cuando corresponda, y activar `gestionar-versiones` (SemVer + `CHANGELOG.md` + notas de versión).
 
 ---
 
