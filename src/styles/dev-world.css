@@ -65,7 +65,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr) 315px;
+  grid-template-columns: 286px minmax(0, 1fr) 315px;
   gap: 12px;
 }
 
@@ -148,19 +148,23 @@
 }
 
 .dev-world-tabs {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 .dev-world-tab {
-  padding: 5px 4px;
+  flex: 1 1 auto;
+  min-width: max-content;
+  padding: 5px 9px;
   border-radius: 7px;
   border: 1px solid rgba(243, 199, 132, 0.22);
   background: rgba(24, 18, 28, 0.7);
   color: rgba(246, 232, 206, 0.78);
   font-size: 0.74rem;
   font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
   cursor: pointer;
 }
 

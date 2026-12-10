@@ -25,6 +25,10 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 17 | Animaciones ambientales en juego (viento en árboles/plantas, agua viva y pincel de zonas de efecto) | Arte / Atmósfera *(debatible)* | No realizada |
 | 18 | Estética de libro antiguo / pergamino cálido para menús, test, Libro de Tareas y transiciones | Arte / UI | No realizada |
 | 19 | Generador / editor propio de planos detallados para pueblos y ciudades (evolución sobre referencias Watabou) | Herramientas / Diseño | No realizada |
+| 20 | Botón global de Pantalla Completa (`⛶`) en esquina superior derecha en todas las pantallas (Web y Móvil) | UX / Multiplataforma | No realizada |
+| 21 | Mover acceso `🛠 Desarrollador` dentro del panel `⚙ Ajustes` (conservando exclusión en `develop`/`main`/Producción) | UI / Arquitectura | No realizada |
+| 22 | Menú General In-Game estilo *Hogwarts Legacy* en Pixel Art / Libro Antiguo integrando el Mapa del Mundo | Arte / UI | No realizada |
+| 23 | Mapa del Jugador inmersivo a pantalla completa estilo *Genshin* con barra lateral, filtros anti-spoiler y hasta 25 marcadores personales | Gameplay / UI | Realizada el 09/12/2026 en `08 - Editor del Mundo, Métricas Reales, Rutas de Viaje y Mapa del Jugador` |
 
 ---
 
@@ -355,3 +359,71 @@ Construir un generador y/o editor propio dentro del Modo Desarrollador de Kymos 
 
 #### 3. Test / Criterio de verificación
 Poder generar o editar un plano de localidad en Kymos con edificios, calles, parcelas y puntos de interés con exportación JSON propia y vinculación 1-a-1 con las zonas jugables de `world-atlas.json`.
+
+---
+
+### 20 - Botón global de Pantalla Completa (`⛶`) en esquina superior derecha en todas las pantallas (Web y Móvil)
+
+- **Tipo:** UX / Multiplataforma *(registrada también como tarea `T-035`)*
+- **Prioridad:** Alta
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Dado que Kymos se jugará principalmente en navegador web y celular, actualmente el botón de pantalla completa no está presente de forma uniforme en todas las pantallas (falta en Test del Viajero, Creador de Personaje, Mapa del Mundo y vistas auxiliares).
+
+#### 2. Solución / Desarrollo propuesto
+Montar un componente/botón flotante o slot global en la esquina superior derecha reutilizando `src/platform/fullscreen.ts`, visible y coherente en todas las pantallas sin chocar con botones de cierre (`✕`) ni HUD.
+
+#### 3. Test / Criterio de verificación
+Recorrer todas las pantallas en escritorio y viewport móvil verificando acceso inmediato a pantalla completa y sincronización del icono al alternar con clic o tecla `F`.
+
+---
+
+### 21 - Mover acceso `🛠 Desarrollador` dentro del panel `⚙ Ajustes` (conservando exclusión en `develop`/`main`/Producción)
+
+- **Tipo:** UI / Arquitectura *(registrada también como tarea `T-036`)*
+- **Prioridad:** Media
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Mantener el botón `🛠 Desarrollador` visible en la barra superior de la pantalla inicial ensucia el encabezado del juego. Conviene agruparlo dentro de `⚙ Ajustes` (donde se centralizarán futuras opciones del juego), garantizando que siga sin llegar a `develop`, `main` ni a compilaciones de Producción.
+
+#### 2. Solución / Desarrollo propuesto
+Eliminar el botón `#btn-dev-mode` de la barra superior de `index.html` e inyectar condicionalmente la entrada «Modo Desarrollador» dentro del modal/panel de `Ajustes` únicamente cuando `import.meta.env.DEV` esté activo (y/o bandera local de desarrollo), verificando tree-shaking total en `dist/`.
+
+#### 3. Test / Criterio de verificación
+Verificar en `npm run dev` que aparece dentro de `Ajustes` y abre el hub dev, y en `npm run build` que desaparece completamente del DOM y del bundle (`dist/` sin chunks dev).
+
+---
+
+### 22 - Menú General In-Game estilo *Hogwarts Legacy* en Pixel Art / Libro Antiguo integrando el Mapa del Mundo
+
+- **Tipo:** Arte / UI *(registrada también como tarea `T-037`, articulada con mejora `#18`)*
+- **Prioridad:** Media
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Actualmente las pantallas del jugador en partida (Mapa, Mi Perfil, Bolsa, Pausa) se abren de forma aislada. Integrarlas en un Menú General unificado —inspirado en el libro guía de *Hogwarts Legacy* (`referencias/Test/Hogwarts legacy ejemplo1.png` y `Hogwarts legacy ejemplo2.png`) pero reinterpretado en **Soft Pixel Art**— potenciará enormemente la inmersión y coherencia del juego.
+
+#### 2. Solución / Desarrollo propuesto
+Diseñar un Menú General a pantalla completa con portada/hub radial estilo libro antiguo y barra de navegación superior (`Equipo`, `Inventario`, `Talentos/Actividades`, `Colecciones`, `Mapa`, `Misiones`, `Correo`, `Ajustes`), donde el Mapa del Mundo inmersivo viva como una pestaña de primer nivel accesible también directo con `M`.
+
+#### 3. Test / Criterio de verificación
+Navegación fluida entre todas las pestañas en escritorio y móvil, apertura directa a Mapa con `M` y cierre limpio al juego con `Esc` / `M` / `✕`.
+
+---
+
+### 23 - Mapa del Jugador inmersivo a pantalla completa estilo *Genshin* con barra lateral, filtros anti-spoiler y hasta 25 marcadores personales
+
+- **Tipo:** Gameplay / UI *(registrada también como tarea `T-034`, realizada en `#008`)*
+- **Prioridad:** Alta
+- **Estado:** Realizada el 09/12/2026 en `08 - Editor del Mundo, Métricas Reales, Rutas de Viaje y Mapa del Jugador`
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Abrir el mapa como modal con márgenes reduce la inmersión y el espacio útil (`referencias/Test/MapaJugadorCompleta.png` / `MapaJugadorOculto.png`). Además, el jugador necesita poder anotar hallazgos (lugares importantes, criaturas, plantas, tesoros, mazmorras) y filtrar vistas útiles sin arruinar la exploración (`referencias/Test/MapaGenshinIdeal.png`).
+
+#### 2. Solución / Desarrollo propuesto
+Convertir `PlayerWorldMapModal` en una vista inmersiva `100vw × 100vh` (cierre con `M`, `Esc` o `✕` arriba a la derecha), con barra lateral izquierda colapsable, filtro visual colorido apropiado para exploración, reducción de ruido en etiquetas `???`, y CRUD de hasta `25` marcadores personales (título `≤ 25` caracteres, categorías con ícono) guardados en `localStorage` y `player_world_discovery` (`~2–3 KB` por jugador).
+
+#### 3. Test / Criterio de verificación
+Tests unitarios del núcleo de marcadores (límite 25, truncado/validación de 25 caracteres, categorías y serialización) + validación visual inmersiva en navegador.

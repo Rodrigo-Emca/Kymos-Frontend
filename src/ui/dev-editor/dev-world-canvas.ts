@@ -1,5 +1,6 @@
 import {
   getReleaseStatusMeta,
+  WORLD_MAP_MAX_ZOOM,
   type SettlementKind,
   type WorldAtlasDocument,
   type WorldContinent,
@@ -69,8 +70,8 @@ export class DevWorldCanvas {
 
   private scale = 1;
   private minScale = 0.15;
-  // Sobre Escala 6 (7668×5460), 150% (1.5×) ofrece máximo detalle sin pixelar
-  private readonly maxScale = 1.5;
+  // Sobre Escala 6 (7668×5460), 115% (1.15×) es el punto máximo sin pérdida de nitidez ni pixelación
+  private readonly maxScale = WORLD_MAP_MAX_ZOOM;
   private offsetX = 0;
   private offsetY = 0;
   private hasFittedOnce = false;

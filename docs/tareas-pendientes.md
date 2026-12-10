@@ -39,6 +39,10 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-031 | Personaje In-Game · Menú contextual al hacer clic en el Personaje ("Mi Perfil" estilo Paper-Doll, Bolsa paralela, Stats `0–10` + `5`, Actividades y zoom `125%–250%` elástico) | Alta | `#006` | Completada (06/12/2026) |
 | T-032 | Pantalla Principal · Rediseño 100 % Pixel Art 16-bit (`480×270`) con atardecer rosa-dorado, montañas, pinos, robles, cabaña humeante, lago reflectante, muelle y puente | Alta | `#006` | Completada (06/12/2026) |
 | T-033 | Mundo Maestro · Editor del Mundo Escala 6 WebP (`#dev-world`), métricas exactas (`km²`/rutas), sync Supabase `dev` y Mapa del Jugador estilo *Genshin Impact* (`M`) | Alta | `#008` | Completada (08/12/2026) |
+| T-034 | Mapa del Jugador Inmersivo (`M`) a pantalla completa estilo *Genshin*, barra lateral con filtros anti-spoiler, hasta 25 marcadores propios (`≤25` chars) y fix de pestañas en `#dev-world` | Alta | `#008` | Completada (09/12/2026) |
+| T-035 | UI Global · Botón de Pantalla Completa (`⛶`) fijo en esquina superior derecha en todas las pantallas (Web y Móvil) | Alta | Pendiente | Pendiente |
+| T-036 | Menú Inicial · Mover botón `🛠 Desarrollador` dentro del panel `⚙ Ajustes` (conservando exclusión estricta en `develop`/`main`/Producción) | Media | Pendiente | Pendiente |
+| T-037 | Menú General In-Game estilo *Hogwarts Legacy* en Pixel Art / Libro Antiguo (hub radial + barra superior integrando Mapa, Perfil, Inventario, Misiones y Ajustes) | Media | Pendiente | Pendiente |
 
 ---
 
@@ -347,3 +351,39 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 - **Estado:** Completada el 08/12/2026 — Validada con `107/107` tests en Frontend, `10/10` tests en Backend, seed real en Supabase (`dev`) y build de producción limpio (`1.70s`).
 - **Descripción:** Integrar las 13 capas Azgaar Escala 6 (`7668×5460` WebP) y el plano Watabou del Pueblo Inicial, implementar el Editor del Mundo (`#dev-world`, zoom máximo `150%`, ficha visible `5.112 × 3.640 km`, superficies en `km²`/`ha`, Historia/Recursos/Datos relevantes, 641 rutas con simulador Dijkstra y persistencia sincronizada contra Supabase `dev`), y agregar el Mapa del Mundo in-game (`🗺`, tecla `M`, menú de pausa) con niebla de exploración estilo *Genshin Impact* (`???` + contornos tierra/agua) y toggle exclusivo dev.
 - **Criterio de cierre:** Editor funcional conectado a Supabase `dev`, Mapa del Jugador accesible desde HUD y pausa con niebla progresiva y tests/build en verde.
+
+---
+
+### T-034 - Mapa del Jugador Inmersivo a Pantalla Completa, Marcadores Propios (25), Filtros Anti-Spoiler y Fix Pestañas `#dev-world`
+- **Prioridad:** Alta *(etapa `#008` — ampliación de experiencia del Mapa y pulido del Editor)*
+- **Rama:** `008-feature-editor-y-mapa-del-mundo`
+- **Estado:** Completada el 09/12/2026 — Validada con `108/108` tests en Frontend, `10/10` tests en Backend, migración aplicada en Supabase `dev` y build de Producción limpio (`dist_dev_count = 0`).
+- **Descripción:** Evolucionar el Mapa del Jugador (`M`) de modal centrado a **pantalla completa inmersiva (`100vw × 100vh`)** estilo mapa interactivo de *Genshin Impact* (`referencias/Test/MapaGenshinIdeal.png`), cerrable con `M`, `Esc` o botón `✕` en esquina superior derecha. Incorporar barra lateral colapsable con información del mapa, filtros acotados que no spoileen la exploración (ciudades/pueblos descubiertos, rutas reveladas y categorías de marcadores propios) y **sistema de marcadores personalizados del jugador** (límite `25` marcadores, título de hasta `25` caracteres, categorías: lugar importante, criatura, planta/recurso, tesoro, mazmorra) persistidos en local + Supabase (`player_world_discovery`). Incluye además la corrección visual de las 5 pestañas solapadas en `#dev-world` (`B-004`, `referencias/Test/Corregir botones.png`).
+- **Criterio de cierre:** Mapa in-game inmersivo a pantalla completa validado en navegador, CRUD de hasta 25 marcadores con tope y validación de 25 caracteres, filtros anti-spoiler funcionando sin saturar de carteles `???`, pestañas de `#dev-world` alineadas sin solapamiento, y tests + build en verde.
+
+---
+
+### T-035 - UI Global · Botón de Pantalla Completa (`⛶`) en Esquina Superior Derecha en Todas las Pantallas
+- **Prioridad:** Alta *(usabilidad Web y Móvil)*
+- **Rama:** Por asignar
+- **Estado:** Pendiente
+- **Descripción:** Como Kymos se jugará principalmente desde navegador web y celular, unificar un botón discreto y accesible de **Pantalla Completa (`⛶`)** fijo en la **esquina superior derecha** de **todas las pantallas** (pantalla inicial, Test del Viajero, Creador de Personaje, mundo jugable, Mapa del Mundo y vistas de desarrollo), sincronizado con `src/platform/fullscreen.ts` y el atajo `F`.
+- **Criterio de cierre:** Botón visible y funcional sin solapar controles propios en cada vista en escritorio y móvil, actualizando su estado visual al entrar/salir de fullscreen.
+
+---
+
+### T-036 - Menú Inicial · Mover `🛠 Desarrollador` Dentro de `⚙ Ajustes` (Solo Entorno Local Dev)
+- **Prioridad:** Media *(limpieza del menú inicial y preparación del panel de Ajustes)*
+- **Rama:** Por asignar
+- **Estado:** Pendiente
+- **Descripción:** Retirar el botón `🛠 Desarrollador` de la barra superior de la pantalla inicial y ubicarlo dentro del panel **`⚙ Ajustes`** (donde progresivamente vivirán las configuraciones del juego), manteniendo estrictamente la regla de exclusión para que **no pase a `develop`, `main` ni compilaciones de Producción** (`import.meta.env.DEV` / gate local).
+- **Criterio de cierre:** Botón `Desarrollador` accesible únicamente desde `Ajustes` en entorno local de desarrollo y 100 % ausente en builds de producción (`dist_dev_count = 0`).
+
+---
+
+### T-037 - Menú General In-Game Estilo *Hogwarts Legacy* en Pixel Art / Libro Antiguo
+- **Prioridad:** Media *(arquitectura de UI de partida — etapa posterior)*
+- **Rama:** Por asignar
+- **Estado:** Pendiente
+- **Descripción:** Unificar las pantallas del jugador en partida (Mapa del Mundo, Mi Perfil / Equipamiento, Inventario / Bolsa, Libro de Misiones, Colecciones, Talentos/Actividades, Correo y Ajustes) bajo un **Menú General inmersivo a pantalla completa** inspirado en el libro guía de *Hogwarts Legacy* (`referencias/Test/Hogwarts legacy ejemplo1.png` y `Hogwarts legacy ejemplo2.png`), adaptado íntegramente a la identidad **Soft Pixel Art / libro antiguo cálido** de Kymos (hub radial inicial + barra superior de pestañas para saltar entre secciones sin salir del libro).
+- **Criterio de cierre:** Navegación completa entre pestañas (incluyendo el Mapa del Mundo inmersivo como sección integrada) con soporte mouse, teclado y táctil a 60 FPS.

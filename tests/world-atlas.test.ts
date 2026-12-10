@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  addPlayerMarker,
   clampCoord01,
   cloneWorldAtlas,
   computeRegionsBounds,
@@ -19,9 +20,16 @@ import {
   formatAreaKm2,
   getRoutesForSettlement,
   getSettlementVisibility,
+  MAX_MARKER_TITLE_LENGTH,
+  MAX_PLAYER_MARKERS,
   mentionSettlement,
+  normalizeMarkerTitle,
   parseResourcesInput,
+  removePlayerMarker,
+  sanitizePlayerMarkers,
+  updatePlayerMarker,
   validateWorldAtlas,
+  WORLD_MAP_MAX_ZOOM,
   type WorldAtlasDocument,
 } from '../src/core/world-atlas';
 
@@ -178,5 +186,79 @@ describe('world-atlas core', () => {
     const zone = createPlanZone({ name: 'Herrería', category: 'comercio', x: 0.55, y: 0.48 });
     expect(zone.category).toBe('comercio');
     expect(clampCoord01(Number.NaN)).toBe(0.5);
+  });
+
+  it('gestiona marcadores personales del jugador con tope de 25, título ≤ 25 chars y zoom calibrado a 115%', () => {
+    expect(WORLD_MAP_MAX_ZOOM).toBe(1.15);
+    expect(MAX_PLAYER_MARKERS).toBe(25);
+    expect(MAX_MARKER_TITLE_LENGTH).toBe(25);
+
+    const atlas = loadRealAtlas();
+    let state = createInitialDiscoveryState(atlas);
+    expect(state.customMarkers).toEqual([]);
+
+    // Rechaza título vacío
+    const emptyRes = addPlayerMarker(state, {
+      x: 0.25,
+      y: 0.35,
+      category: 'treasure',
+      title: '   ',
+    });
+    expect(emptyRes.ok).toBe(false);
+
+    // Recorta título a 25 caracteres y acota coordenadas 0..1
+    const firstRes = addPlayerMarker(state, {
+      x: 1.4,
+      y: -0.2,
+      category: 'creature',
+      title: '  Lobo   plateado del bosque del norte antiguo  ',
+    });
+    expect(firstRes.ok).toBe(true);
+    if (firstRes.ok) {
+      state = firstRes.state;
+      expect(firstRes.marker.x).toBe(1);
+      expect(firstRes.marker.y).toBe(0);
+      expect(firstRes.marker.title.length).toBe(25);
+      expect(firstRes.marker.title).toBe(normalizeMarkerTitle('Lobo plateado del bosque del norte antiguo'));
+
+      // Editar y eliminar
+      state = updatePlayerMarker(state, firstRes.marker.id, {
+        category: 'dungeon',
+        title: 'Cueva del Norte',
+      });
+      expect(state.customMarkers[0].category).toBe('dungeon');
+      expect(state.customMarkers[0].title).toBe('Cueva del Norte');
+
+      state = removePlayerMarker(state, firstRes.marker.id);
+      expect(state.customMarkers).toHaveLength(0);
+    }
+
+    // Límite estricto de 25 marcadores
+    for (let i = 1; i <= 25; i++) {
+      const added = addPlayerMarker(state, {
+        x: 0.1 + i * 0.01,
+        y: 0.2,
+        category: 'resource',
+        title: `Hierba ${i}`,
+      });
+      expect(added.ok).toBe(true);
+      if (added.ok) state = added.state;
+    }
+    expect(state.customMarkers).toHaveLength(25);
+
+    const overLimit = addPlayerMarker(state, {
+      x: 0.5,
+      y: 0.5,
+      category: 'note',
+      title: 'Marcador 26',
+    });
+    expect(overLimit).toEqual({ ok: false, reason: 'limit' });
+
+    // Sanitización de payload corrupto o con más de 25 elementos
+    const sanitized = sanitizePlayerMarkers([
+      ...state.customMarkers,
+      { id: 'extra', x: 0.5, y: 0.5, category: 'invalid', title: 'Sobrante' },
+    ]);
+    expect(sanitized).toHaveLength(25);
   });
 });

@@ -179,8 +179,7 @@ export class WorldView {
         this.zoomReadoutEl.textContent = `${snapshot.zoomPercent}%`;
       },
       onPauseToggle: () => {
-        if (this.worldMapModal.isOpen()) {
-          this.worldMapModal.close();
+        if (this.worldMapModal.handleEscape()) {
           return;
         }
         if (!this.contextMenuEl.classList.contains('hidden')) {

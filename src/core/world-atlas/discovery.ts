@@ -48,6 +48,7 @@ export function createInitialDiscoveryState(doc: WorldAtlasDocument): PlayerWorl
     unlockedRegionIds,
     discoveredSettlementIds: starter ? [starter.id] : [],
     mentionedSettlementIds: [],
+    customMarkers: [],
   };
 }
 

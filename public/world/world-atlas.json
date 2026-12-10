@@ -1771,7 +1771,7 @@
       "notes": "Aldea rural inicial con río, puente y 8 parcelas agrícolas (plano Watabou de referencia). Aquí se ubicará la granja del jugador.",
       "planId": "pueblo-inicial",
       "linkedMapIds": [
-        "parcela-inicial-del-valle-copia"
+        "parcela-inicial-del-valle"
       ]
     },
     {
@@ -50638,7 +50638,7 @@
           "category": "granja",
           "x": 0.34,
           "y": 0.72,
-          "linkedMapId": "parcela-inicial-del-valle-copia",
+          "linkedMapId": "parcela-inicial-del-valle",
           "notes": "Parcela agrícola junto al río y el bosque sur, ideal para el inicio del personaje."
         },
         {

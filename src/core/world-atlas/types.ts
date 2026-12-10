@@ -188,9 +188,27 @@ export interface TravelQuote {
 
 export type PlayerSettlementVisibility = 'discovered' | 'mentioned' | 'unknown';
 
+export type PlayerMapMarkerCategory =
+  | 'important'
+  | 'creature'
+  | 'resource'
+  | 'treasure'
+  | 'dungeon'
+  | 'note';
+
+export interface PlayerMapMarker {
+  id: string;
+  x: number;
+  y: number;
+  category: PlayerMapMarkerCategory;
+  title: string;
+  createdAt: string;
+}
+
 export interface PlayerWorldDiscoveryState {
   currentSettlementId: string | null;
   unlockedRegionIds: string[];
   discoveredSettlementIds: string[];
   mentionedSettlementIds: string[];
+  customMarkers: PlayerMapMarker[];
 }

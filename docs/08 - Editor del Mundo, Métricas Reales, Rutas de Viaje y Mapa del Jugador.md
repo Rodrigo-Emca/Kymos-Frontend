@@ -1,7 +1,7 @@
 # 08 - Editor del Mundo, Métricas Reales, Rutas de Viaje y Mapa del Jugador
 
-**Fecha:** 08/12/2026  
-**Rama:** `008-feature-editor-y-mapa-del-mundo` *(etapa en curso — checkpoint Fases A–F)*
+**Fecha:** 08/12/2026 *(ampliado el 09/12/2026)*  
+**Rama:** `008-feature-editor-y-mapa-del-mundo` *(etapa en curso — Fases A–G)*
 
 ---
 
@@ -30,17 +30,21 @@ Se necesitaba incorporar una etapa completa de **creación y edición del mundo 
 * **[`dev-world-inspector.ts`](../src/ui/dev-editor/dev-world-inspector.ts) y [`dev-world-routes-panel.ts`](../src/ui/dev-editor/dev-world-routes-panel.ts):** superficies fijas en `km²`/`ha`, edición de Historia/Lore, Recursos (chips) y Datos relevantes, listado de rutas conectadas por pueblo y pestaña **Rutas** con simulador de viaje Dijkstra.
 * **[`dev-world-plan-modal.ts`](../src/ui/dev-editor/dev-world-plan-modal.ts):** visor interactivo del plano Watabou del *Pueblo Inicial* con overlay GeoJSON y zonas vinculables a mapas jugables.
 
-### Mapa del Mundo In-Game para el Jugador (`src/ui/world/`)
-* **[`player-world-map.view.ts`](../src/ui/world/player-world-map.view.ts) y [`src/styles/player-world-map.css`](../src/styles/player-world-map.css):**
-  * **Vista Jugador (Testing / Producción / simulación en Dev):** enfocada en las regiones habilitadas, capa base oscurecida mostrando contornos limpios de tierra y agua, máscara radial SVG que ilumina áreas descubiertas, etiquetas `???` para lugares sin descubrir ni mencionar, ficha de historia/recursos/distancia estimada y persistencia local + sync con `/api/world/discovery/:playerId`.
-  * **Toggle exclusivo Dev (`import.meta.env.DEV`):** alterna en un clic entre *Vista Jugador (Versión actual)* y *Mapa completo (Dev)*, con botones de prueba para simular mención y descubrimiento de áreas.
-* **[`world.view.ts`](../src/ui/world/world.view.ts):** botón **`🗺`** en HUD junto a `⛶` y `☰`, atajo **`M`** y entrada **«🗺 Mapa del Mundo (M)»** en el menú de pausa.
+### Mapa del Mundo In-Game para el Jugador (`src/ui/world/`, actualizado 09/12/2026)
+* **[`src/core/world-atlas/markers.ts`](../src/core/world-atlas/markers.ts):** núcleo puro de marcadores personales del jugador (`MAX_PLAYER_MARKERS = 25`, `MAX_MARKER_TITLE_LENGTH = 25`, 6 categorías: *Lugar importante*, *Criatura*, *Planta / Recurso*, *Tesoro*, *Mazmorra*, *Nota*) y zoom máximo calibrado **`WORLD_MAP_MAX_ZOOM = 1.15`** (`115%`, validado empíricamente sobre `mundo-altura.png` `7668×5460` como punto límite antes de pérdida de nitidez).
+* **[`player-world-map-sidebar.ts`](../src/ui/world/player-world-map-sidebar.ts), [`player-world-map.view.ts`](../src/ui/world/player-world-map.view.ts) y [`src/styles/player-world-map.css`](../src/styles/player-world-map.css):**
+  * **Pantalla completa inmersiva (`100vw × 100vh`):** sin bordes de modal, cierre mediante `M`, `Esc` (cancelando primero colocación de marcador si está activa) o botón **`✕`** en esquina superior derecha.
+  * **Capa visual del jugador:** relieve topográfico colorido (**`mundo-altura.webp`**) revelado bajo niebla oscura limpia (`mundo-base.webp`), con **caminos vectoriales SVG** recortados por la misma máscara de exploración (cero spoilers).
+  * **Barra lateral colapsable estilo *Genshin Impact*:** filtros anti-spoiler (*Ciudades y pueblos*, *Caminos revelados*, *Indicios en la niebla* como puntos discretos `?` desactivados por defecto para evitar saturación de carteles), gestor de hasta **25 marcadores personales** con filtro por categoría y ficha contextual flotante para lugares y marcadores.
+  * **Toggle exclusivo Dev (`import.meta.env.DEV`):** alterna en un clic entre *Vista Jugador* y *Mapa completo (Dev)*, con botones de prueba para simular mención y descubrimiento de áreas.
+* **[`world.view.ts`](../src/ui/world/world.view.ts):** botón **`🗺`** en HUD junto a `⛶` y `☰`, atajo **`M`**, `Esc` escalonado y entrada **«🗺 Mapa del Mundo (M)»** en el menú de pausa.
+* **Fix Editor del Mundo (`B-004`):** corrección de las 5 pestañas solapadas en `src/styles/dev-world.css` y ajuste de zoom máximo a `115%` en `dev-world-canvas.ts`.
 
 ---
 
 ## 3. Test
 
 * **Tests unitarios (`npm --prefix Kymos-Frontend test`):**
-  * `14/14` archivos pasados · **`107/107` tests en verde** (incluyendo `7` tests de `tests/world-atlas.test.ts`: dimensiones `5.112 × 3.640 km`, áreas de continentes/regiones/asentamientos, integridad referencial `regionId`, `641` rutas, cotización Dijkstra y flujo `unknown -> mentioned -> discovered`).
+  * `14/14` archivos pasados · **`108/108` tests en verde** (incluyendo `8` tests en `tests/world-atlas.test.ts` cubriendo dimensiones `5.112 × 3.640 km`, áreas, `641` rutas, Dijkstra, descubrimiento `unknown -> mentioned -> discovered`, zoom calibrado `115%`, CRUD de marcadores, tope estricto de `25` marcadores y recorte a `25` caracteres).
 * **Build de producción (`npm --prefix Kymos-Frontend run build`):**
-  * `tsc --noEmit && vite build --base=./` completado sin errores en `1.70s` (los módulos de `dev-editor/` permanecen 100 % excluidos de `dist/`).
+  * `tsc --noEmit && vite build --base=./` completado sin errores en `1.85s` (`dist_dev_count = 0`: los módulos de `dev-editor/` permanecen 100 % excluidos de `dist/`).

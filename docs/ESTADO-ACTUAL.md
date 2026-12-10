@@ -1,8 +1,8 @@
 # Estado Actual y Punto de Reanudación — Kymos
 
-> **Última actualización:** 08/12/2026  
-> **Rama activa (espejo en ambos repos):** `008-feature-editor-y-mapa-del-mundo` *(etapa `#008` **en curso / abierta** — continuaremos mañana con ajustes y ampliaciones)*  
-> **Repositorios:** `Kymos-Frontend` (rama `#008`, checkpoint Fases A–F commiteado) · `Kymos-Backend` (rama espejo `#008`, Fases B–C commiteadas y seed aplicado en `DB_SCHEMA=dev`)  
+> **Última actualización:** 09/12/2026  
+> **Rama activa (espejo en ambos repos):** `008-feature-editor-y-mapa-del-mundo` *(etapa `#008` en validación final en navegador)*  
+> **Repositorios:** `Kymos-Frontend` (rama `#008`) · `Kymos-Backend` (rama espejo `#008`, migración + `custom_markers` aplicados en `DB_SCHEMA=dev`)  
 > **Reglas activas del usuario:**
 > - No hacer `git push` ni pasajes a `develop`/`main` de forma automática (solo cuando el usuario lo indique).
 > - **El Modo Desarrollador (`src/ui/dev-editor/`, `/#dev`, `/#dev-characters`, `/#dev-quiz`, `/#dev-world`, botón `🛠 Desarrollador`) NO pasa a Producción** (`import.meta.env.DEV`, verificado sin chunks dev en `dist/`).
@@ -17,7 +17,7 @@
 - **Dimensiones reales calibradas (`4 km/px` sobre `1278×910`):**
   - Ancho: **`5.112 km`** · Alto: **`3.640 km`** · Superficie total: **`18.607.680 km²`** · Tierra firme: **`3.917.984 km²` (`21,1%`)**.
   - **`6` continentes**, **`35` regiones**, **`615` asentamientos** (con superficie urbana determinista en `km²`/`ha`) y **`641` rutas** (`24` principales, `410` secundarias, `207` marítimas · `101.465 km` totales).
-- **Plano de referencia del Pueblo Inicial (Watabou `Cowgarden`):** `pueblo-inicial.webp` + `pueblo-inicial.json` con zonas anotadas (incluyendo *Granja del Jugador* vinculada a `parcela-inicial-del-valle-copia`). Anotado como mejora `#19` en `mejoras-e-issues.md` crear un generador propio más detallado a futuro.
+- **Plano de referencia del Pueblo Inicial (Watabou `Cowgarden`):** `pueblo-inicial.webp` + `pueblo-inicial.json` con zonas anotadas (incluyendo *Granja del Jugador* vinculada a `parcela-inicial-del-valle`). Anotado como mejora `#19` en `mejoras-e-issues.md` crear un generador propio más detallado a futuro.
 
 ### 2. Base de Datos Supabase PostgreSQL y API Modular (`Kymos-Backend`)
 - Pool `pg` con soporte estricto de `DB_SCHEMA` en `src/db/pool.js` (`T-002` completada).
@@ -25,15 +25,17 @@
 - Seeder idempotente `scripts/seed-world.js` ejecutado únicamente sobre **`DB_SCHEMA=dev`**: `{ continents: 6, regions: 35, settlements: 615, routes: 641, plans: 1 }`.
 - API `src/modules/world/`: `GET /api/world?scope=dev|playable`, `PUT /api/world`, `GET /api/world/routes`, `GET /api/world/travel/quote` (motor Dijkstra tierra+mar), `PATCH /api/world/*`, `GET/PUT /api/world/discovery/:playerId`.
 
-### 3. Editor del Mundo Dev (`#dev-world`) y Mapa del Jugador In-Game (`M`)
-- **Editor del Mundo (`#dev-world`):** zoom máximo limitado a **`150%`**, ficha visible con dimensiones globales, conexión en vivo contra **Supabase (`dev`)** + respaldo local `world-atlas.json`, edición de **Historia / Lore**, **Recursos** y **Datos relevantes**, listado de rutas por pueblo y pestaña **Rutas** con simulador de viaje en `km`.
-- **Mapa del Mundo en partida (`🗺` en HUD, tecla `M`, y menú de pausa):**
-  - **Vista Jugador (estilo *Genshin Impact*):** enfocado en la región habilitada, mapa oscurecido dejando ver contornos tierra/agua, máscara radial SVG para zonas descubiertas y etiquetas **`???`** para lugares no descubiertos ni mencionados.
-  - **Toggle solo-dev (`import.meta.env.DEV`):** alterna entre *Vista Jugador (Versión actual)* y *Mapa completo (Dev)*, con botones para simular mención y descubrimiento.
+### 3. Editor del Mundo Dev (`#dev-world`) y Mapa del Jugador Inmersivo (`M`)
+- **Editor del Mundo (`#dev-world`):** zoom máximo calibrado a **`115%`** (punto límite verificado sin pixelación en `7668×5460`), pestañas laterales corregidas sin solapamiento (`B-004`), ficha visible con dimensiones globales, conexión en vivo contra **Supabase (`dev`)** + respaldo local `world-atlas.json`, edición de **Historia / Lore**, **Recursos** y **Datos relevantes**, listado de rutas por pueblo y pestaña **Rutas** con simulador de viaje en `km`.
+- **Mapa del Mundo en partida (`🗺` en HUD, tecla `M`, y menú de pausa — `T-034` / `T-009`):**
+  - **Pantalla completa inmersiva (`100vw × 100vh`)** estilo *Genshin Impact*, cierre con `M`, `Esc` o botón `✕` en esquina superior derecha.
+  - **Capa visual del jugador:** relieve topográfico colorido (**`mundo-altura.webp`**) bajo niebla oscura limpia (`mundo-base.webp`) + caminos vectoriales SVG recortados por la misma niebla.
+  - **Barra lateral colapsable:** filtros anti-spoiler (*Ciudades y pueblos*, *Caminos revelados*, *Indicios `?` en la niebla* apagados por defecto) y **hasta 25 marcadores personales** (`≤ 25` chars, 6 categorías) sincronizados con `localStorage` y Supabase (`player_world_discovery.custom_markers`).
+  - **Toggle solo-dev (`import.meta.env.DEV`):** alterna entre *Vista Jugador* y *Mapa completo (Dev)*, con botones para simular mención y descubrimiento.
 
 ### 4. Calidad verificada al checkpoint
-- **`Kymos-Backend`:** `10/10` tests en memoria (`npm test`), `npm run check` en verde y smoke test real contra Supabase `dev` OK.
-- **`Kymos-Frontend`:** `14/14` archivos · `107/107` tests en verde (`npm test`) y `npm run build` limpio (`1.75s`).
+- **`Kymos-Backend`:** `10/10` tests en memoria (`npm test`), `npm run check` en verde y migración `custom_markers` aplicada en Supabase `dev`.
+- **`Kymos-Frontend`:** `14/14` archivos · `108/108` tests en verde (`npm test`) y `npm run build` limpio (`dist_dev_count = 0`).
 
 ---
 
