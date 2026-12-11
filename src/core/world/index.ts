@@ -7,6 +7,22 @@ export {
   type WorldCollisionMap,
 } from './collision';
 export {
+  GAME_MENU_SECTIONS,
+  computeGuideProgress,
+  cycleGameMenuSection,
+  getGameMenuSectionMeta,
+  type ComputeGuideProgressInput,
+  type GameMenuHubSlot,
+  type GameMenuMode,
+  type GameMenuSectionId,
+  type GameMenuSectionMeta,
+  type GuideChallengeItem,
+  type GuideCollectionCard,
+  type GuideMailItem,
+  type GuideProgressSnapshot,
+  type GuideQuestItem,
+} from './game-menu';
+export {
   buildObjectInteractionMenu,
   isInteractiveWorldAsset,
   type ObjectActionKind,

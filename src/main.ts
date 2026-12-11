@@ -5,12 +5,14 @@ import { CharacterProfileStore, type PlayerCharacterProfile } from './core/chara
 import type { MapDocument } from './core/map-editor';
 import { KymosTitleScene } from './scenes/title';
 import type { CharacterOnboardingController } from './ui/character-creator/character-onboarding.controller';
+import { mountGlobalFullscreenButton } from './ui/common/global-fullscreen-button';
 import { runScreenTransition } from './ui/common/screen-transition';
 import type { DevCharactersView } from './ui/dev-editor/dev-characters.view';
 import type { DevEditorView } from './ui/dev-editor/dev-editor.view';
 import type { DevLauncherView } from './ui/dev-editor/dev-launcher';
 import type { DevQuizView } from './ui/dev-editor/dev-quiz.view';
 import type { DevWorldView } from './ui/dev-editor/dev-world.view';
+import { TitleSettingsModal } from './ui/title-menu/settings-modal';
 import { initTitleMenu } from './ui/title-menu/title-menu.controller';
 import type { WorldView } from './ui/world/world.view';
 
@@ -29,8 +31,10 @@ function bootstrap(): void {
   const characterCreatorRoot = document.getElementById('character-creator-root');
   const worldRoot = document.getElementById('world-root');
   const devEditorRoot = document.getElementById('dev-editor-root');
-  const devModeBtn = document.getElementById('btn-dev-mode');
   const titleCanvas = document.getElementById('title-scene-canvas');
+
+  // Botón global ⛶ en esquina superior derecha en TODAS las pantallas (T-035)
+  mountGlobalFullscreenButton();
 
   const profileStore = new CharacterProfileStore();
   const titleScene =
@@ -71,6 +75,8 @@ function bootstrap(): void {
   let isLoadingCreator = false;
   let isLoadingWorld = false;
   let disposeDevViewsRef: () => void = () => {};
+  let openDevLauncherRef: (() => void) | undefined;
+  let titleSettingsModal: TitleSettingsModal | null = null;
 
   const disposeCharacterCreatorView = (): void => {
     if (characterCreatorView) {
@@ -130,6 +136,7 @@ function bootstrap(): void {
     isLoadingWorld = true;
 
     const mountWorld = async (): Promise<void> => {
+      titleSettingsModal?.close();
       disposeCharacterCreatorView();
       disposeDevViewsRef();
       disposeWorldView();
@@ -191,6 +198,7 @@ function bootstrap(): void {
     isLoadingCreator = true;
 
     const mountCreator = async (): Promise<void> => {
+      titleSettingsModal?.close();
       disposeDevViewsRef();
       disposeWorldView();
       disposeCharacterCreatorView();
@@ -231,8 +239,8 @@ function bootstrap(): void {
     }
   };
 
-  initTitleMenu({
-    isActive: () => activeView === 'title',
+  const titleMenuHandle = initTitleMenu({
+    isActive: () => activeView === 'title' && !titleSettingsModal?.isOpen(),
     onAction: (action) => {
       if (action === 'nueva-partida') {
         void showCharacterCreatorView();
@@ -244,6 +252,16 @@ function bootstrap(): void {
           void showWorldView(saved);
           return true;
         }
+      }
+      if (action === 'ajustes') {
+        if (!titleSettingsModal) {
+          titleSettingsModal = new TitleSettingsModal({
+            onOpenDevMode: openDevLauncherRef,
+            onNotify: (msg) => titleMenuHandle.showToast(msg),
+          });
+        }
+        titleSettingsModal.open();
+        return true;
       }
       return false;
     },
@@ -495,10 +513,9 @@ function bootstrap(): void {
       }
     };
 
-    devModeBtn?.classList.remove('hidden');
-    devModeBtn?.addEventListener('click', () => {
+    openDevLauncherRef = () => {
       void showDevLauncherView();
-    });
+    };
 
     if (window.location.hash === '#dev-characters') {
       void showDevCharactersView();
@@ -514,8 +531,7 @@ function bootstrap(): void {
     return;
   }
 
-  // En Producción: eliminamos del DOM cualquier rastro del Modo Desarrollador e ignoramos #dev / #dev-characters / #dev-quiz
-  devModeBtn?.remove();
+  // En Producción: eliminamos del DOM cualquier rastro del Modo Desarrollador e ignoramos #dev / #dev-characters / #dev-quiz / #dev-world
   devEditorRoot?.remove();
   if (
     window.location.hash === '#dev' ||

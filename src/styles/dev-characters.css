@@ -19,7 +19,7 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 10px 14px;
+  padding: 10px 60px 10px 14px;
   border-radius: 14px;
   background: rgba(38, 28, 34, 0.88);
   border: 1.5px solid var(--panel-border);

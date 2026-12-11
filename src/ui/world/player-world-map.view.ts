@@ -36,6 +36,12 @@ const DISCOVERY_STORAGE_KEY = 'kymos.player.world-discovery.v1';
 export interface PlayerWorldMapModalOptions {
   host: HTMLElement;
   playerId: string;
+  /**
+   * Cuando se monta dentro del Menú General («Guía del Viajero», `T-037`),
+   * ocupa `position: absolute; inset: 0;` debajo de la barra superior del libro
+   * y omite el botón duplicado `✕`.
+   */
+  embeddedInMenu?: boolean;
   onVisibilityChange?: (open: boolean) => void;
 }
 
@@ -95,6 +101,7 @@ function persistDiscoveryLocal(state: PlayerWorldDiscoveryState): void {
 export class PlayerWorldMapModal {
   private readonly host: HTMLElement;
   private readonly playerId: string;
+  private readonly embeddedInMenu: boolean;
   private readonly onVisibilityChange?: (open: boolean) => void;
 
   private atlas: WorldAtlasDocument | null = null;
@@ -148,11 +155,54 @@ export class PlayerWorldMapModal {
   constructor(options: PlayerWorldMapModalOptions) {
     this.host = options.host;
     this.playerId = options.playerId || 'local-traveler';
+    this.embeddedInMenu = Boolean(options.embeddedInMenu);
     this.onVisibilityChange = options.onVisibilityChange;
   }
 
   public isOpen(): boolean {
     return this.openState;
+  }
+
+  /**
+   * Devuelve un resumen ligero del progreso de exploración y marcadores
+   * (incluso antes de abrir el mapa por primera vez, leyendo `localStorage`).
+   */
+  public getDiscoverySummary(): { discoveredCount: number; markersCount: number } {
+    if (this.discovery) {
+      return {
+        discoveredCount: Math.max(1, this.discovery.discoveredSettlementIds.length),
+        markersCount: this.discovery.customMarkers.length,
+      };
+    }
+    try {
+      const raw = window.localStorage.getItem(DISCOVERY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<PlayerWorldDiscoveryState>;
+        const discoveredCount = Array.isArray(parsed.discoveredSettlementIds)
+          ? Math.max(1, parsed.discoveredSettlementIds.length)
+          : 1;
+        const markersCount = sanitizePlayerMarkers(parsed.customMarkers).length;
+        return { discoveredCount, markersCount };
+      }
+    } catch {
+      // Fallback
+    }
+    return { discoveredCount: 1, markersCount: 0 };
+  }
+
+  /**
+   * Cancela únicamente una colocación o borrador de marcador activo sin cerrar el mapa.
+   */
+  public cancelActivePlacement(): boolean {
+    if (!this.openState) return false;
+    if (this.placingMarker || this.pendingDraft) {
+      this.placingMarker = false;
+      this.pendingDraft = null;
+      if (this.selection?.type === 'draft') this.selection = null;
+      this.refreshInteractiveUi();
+      return true;
+    }
+    return false;
   }
 
   public async toggle(): Promise<void> {
@@ -187,8 +237,11 @@ export class PlayerWorldMapModal {
     this.onVisibilityChange?.(true);
 
     if (!this.atlas) {
+      const rootClass = this.embeddedInMenu
+        ? 'player-map-fullscreen is-embedded'
+        : 'player-map-fullscreen';
       this.host.innerHTML = `
-        <div class="player-map-fullscreen">
+        <div class="${rootClass}">
           <div class="player-map-loading">Desplegando mapa del mundo...</div>
         </div>
       `;
@@ -196,10 +249,14 @@ export class PlayerWorldMapModal {
       if (this.disposed || !this.openState) return;
       if (!this.atlas) {
         this.host.innerHTML = `
-          <div class="player-map-fullscreen">
+          <div class="${rootClass}">
             <div class="player-map-loading">
               <p>No se pudo cargar el Atlas del Mundo en este momento.</p>
-              <button type="button" class="player-map-action-btn" data-player-map-close>Cerrar</button>
+              ${
+                this.embeddedInMenu
+                  ? ''
+                  : '<button type="button" class="player-map-action-btn" data-player-map-close>Cerrar</button>'
+              }
             </div>
           </div>
         `;
@@ -343,8 +400,23 @@ export class PlayerWorldMapModal {
 
     this.detachViewportListeners();
 
+    const rootClass = this.embeddedInMenu
+      ? 'player-map-fullscreen is-embedded'
+      : 'player-map-fullscreen';
+    const closeBtnHtml = this.embeddedInMenu
+      ? ''
+      : `
+          <button
+            type="button"
+            class="pmap-close-x"
+            data-player-map-close
+            title="Volver al juego (M / Esc)"
+            aria-label="Cerrar mapa y volver al juego"
+          >✕</button>
+        `;
+
     this.host.innerHTML = `
-      <div class="player-map-fullscreen" role="region" aria-label="Mapa del Mundo de Kymos">
+      <div class="${rootClass}" role="region" aria-label="Mapa del Mundo de Kymos">
         <div class="player-map-viewport ${this.placingMarker ? 'is-placing' : ''}" data-pmap-viewport>
           <div class="player-map-stage" data-pmap-stage style="width:${this.mapWidth}px;height:${this.mapHeight}px;">
             ${stageMediaHtml}
@@ -365,13 +437,7 @@ export class PlayerWorldMapModal {
 
         <div class="pmap-top-right-bar">
           ${devToggleHtml}
-          <button
-            type="button"
-            class="pmap-close-x"
-            data-player-map-close
-            title="Volver al juego (M / Esc)"
-            aria-label="Cerrar mapa y volver al juego"
-          >✕</button>
+          ${closeBtnHtml}
         </div>
 
         <div class="pmap-place-banner ${this.placingMarker ? '' : 'hidden'}" data-pmap-place-banner>

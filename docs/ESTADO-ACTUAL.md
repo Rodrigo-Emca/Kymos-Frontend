@@ -1,8 +1,8 @@
 # Estado Actual y Punto de Reanudación — Kymos
 
-> **Última actualización:** 09/12/2026  
-> **Rama activa (espejo en ambos repos):** `008-feature-editor-y-mapa-del-mundo` *(etapa `#008` en validación final en navegador)*  
-> **Repositorios:** `Kymos-Frontend` (rama `#008`) · `Kymos-Backend` (rama espejo `#008`, migración + `custom_markers` aplicados en `DB_SCHEMA=dev`)  
+> **Última actualización:** 11/12/2026  
+> **Rama activa (espejo en ambos repos):** `009-mejora-ux-global-y-menu-general` *(nacida desde `#008`, validada en navegador y commiteada)*  
+> **Repositorios:** `Kymos-Frontend` (rama `#009` · `#008` ya subida a `origin`) · `Kymos-Backend` (rama espejo `#009` · `#008` ya subida a `origin`, migración + `custom_markers` aplicados en `DB_SCHEMA=dev`)  
 > **Reglas activas del usuario:**
 > - No hacer `git push` ni pasajes a `develop`/`main` de forma automática (solo cuando el usuario lo indique).
 > - **El Modo Desarrollador (`src/ui/dev-editor/`, `/#dev`, `/#dev-characters`, `/#dev-quiz`, `/#dev-world`, botón `🛠 Desarrollador`) NO pasa a Producción** (`import.meta.env.DEV`, verificado sin chunks dev en `dist/`).
@@ -33,20 +33,26 @@
   - **Barra lateral colapsable:** filtros anti-spoiler (*Ciudades y pueblos*, *Caminos revelados*, *Indicios `?` en la niebla* apagados por defecto) y **hasta 25 marcadores personales** (`≤ 25` chars, 6 categorías) sincronizados con `localStorage` y Supabase (`player_world_discovery.custom_markers`).
   - **Toggle solo-dev (`import.meta.env.DEV`):** alterna entre *Vista Jugador* y *Mapa completo (Dev)*, con botones para simular mención y descubrimiento.
 
-### 4. Calidad verificada al checkpoint
+### 4. Mejora `#009` — UX Global, Ajustes Dev y Menú General «Guía del Viajero» (`T-035`, `T-036`, `T-037`)
+- **Botón global Fullscreen (`T-035`):** `global-fullscreen-button.ts` montado arriba a la derecha en **todas las pantallas** con atajo `F` y márgenes coordinados sin solapamientos.
+- **Panel `⚙ Ajustes` en pantalla inicial (`T-036`):** modal con Audio, Cámara, HUD y Pantalla; el acceso `🛠 Desarrollador` vive ahora únicamente dentro de `Ajustes` en entorno local `import.meta.env.DEV` (`dist_dev_count = 0`).
+- **Menú General In-Game («Guía del Viajero», `T-037`):** portada radial en cuero antiguo estilo *Hogwarts Legacy* en Pixel Art (`Esc` / `📖`) + barra superior con `Q`/`E` para recorrer 9 secciones (*Equipo* `P`, *Inventario* `I`, *Actividades*, *Colecciones*, *Desafíos*, *Mapa del Mundo* `M` embebido nativamente, *Misiones* `J`, *Correo* y *Ajustes*).
+
+### 5. Calidad verificada al checkpoint
 - **`Kymos-Backend`:** `10/10` tests en memoria (`npm test`), `npm run check` en verde y migración `custom_markers` aplicada en Supabase `dev`.
-- **`Kymos-Frontend`:** `14/14` archivos · `108/108` tests en verde (`npm test`) y `npm run build` limpio (`dist_dev_count = 0`).
+- **`Kymos-Frontend`:** `15/15` archivos · **`111/111` tests en verde** (`npm test`) y `npm run build` limpio (`dist_dev_count = 0`).
 
 ---
 
-## Para continuar tras `#008`
+## Para continuar tras `#009`
+- **Mejoras inmediatas registradas (`#24`, `#25`, `#26` en `mejoras-e-issues.md`):** paneo libre del Mapa del Jugador con botón de recentrar, rediseño del libro «Guía del Viajero» a mayor tamaño/acabado antiguo con índice lateral de pestañas sobresalientes y Diario de Misiones en 2 páginas por Capítulos continentales (dejando pendiente confirmar la evolución de Desafíos a Árbol de Tecnologías).
 - **Personajes pendientes (`T-026`):** queda explícitamente anotado que aún faltan completar **25 híbridos jugables** de la Matriz 9×9 (`20/45` completados: `9/9` especies puras ocultas + `11/36` híbridos jugables). Se retomará más adelante en una **rama dedicada**.
-- **Siguiente rama (`#009`):** Pulido UX Web/Móvil (`T-035` botón global Fullscreen `⛶`, `T-036` mover `🛠 Desarrollador` dentro de `⚙ Ajustes`) + **Menú General In-Game estilo *Hogwarts Legacy* en Pixel Art / Libro Antiguo** (`T-037`).
 - **Pendiente para antes del futuro pasaje a `develop`/`main` (`v0.2.0`):** aplicar `sql/001_world_atlas.sql` y `seed-world.js` en `develop` / `public` cuando corresponda, y activar `gestionar-versiones` (SemVer + `CHANGELOG.md` + notas de versión).
 
 ---
 
 ## Referencias rápidas
+- Hito Frontend `#009` (en curso): [09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero.md](./09%20-%20UX%20Global%20Fullscreen%2C%20Ajustes%20Dev%20y%20Men%C3%BA%20General%20Gu%C3%ADa%20del%20Viajero.md)
 - Hito Frontend `#008` (en curso): [08 - Editor del Mundo, Métricas Reales, Rutas de Viaje y Mapa del Jugador.md](./08%20-%20Editor%20del%20Mundo%2C%20M%C3%A9tricas%20Reales%2C%20Rutas%20de%20Viaje%20y%20Mapa%20del%20Jugador.md)
 - Hito Backend `#008` (en curso): [../../Kymos-Backend/docs/04 - Atlas del Mundo en Supabase, Rutas en km y API de Viajes.md](../../Kymos-Backend/docs/04%20-%20Atlas%20del%20Mundo%20en%20Supabase%2C%20Rutas%20en%20km%20y%20API%20de%20Viajes.md)
 - Tablero de tareas Frontend: [tareas-pendientes.md](./tareas-pendientes.md)

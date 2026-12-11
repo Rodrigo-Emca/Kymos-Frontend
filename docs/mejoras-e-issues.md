@@ -25,10 +25,13 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 17 | Animaciones ambientales en juego (viento en árboles/plantas, agua viva y pincel de zonas de efecto) | Arte / Atmósfera *(debatible)* | No realizada |
 | 18 | Estética de libro antiguo / pergamino cálido para menús, test, Libro de Tareas y transiciones | Arte / UI | No realizada |
 | 19 | Generador / editor propio de planos detallados para pueblos y ciudades (evolución sobre referencias Watabou) | Herramientas / Diseño | No realizada |
-| 20 | Botón global de Pantalla Completa (`⛶`) en esquina superior derecha en todas las pantallas (Web y Móvil) | UX / Multiplataforma | No realizada |
-| 21 | Mover acceso `🛠 Desarrollador` dentro del panel `⚙ Ajustes` (conservando exclusión en `develop`/`main`/Producción) | UI / Arquitectura | No realizada |
-| 22 | Menú General In-Game estilo *Hogwarts Legacy* en Pixel Art / Libro Antiguo integrando el Mapa del Mundo | Arte / UI | No realizada |
+| 20 | Botón global de Pantalla Completa (`⛶`) en esquina superior derecha en todas las pantallas (Web y Móvil) | UX / Multiplataforma | Realizada el 09/12/2026 en `09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero` |
+| 21 | Mover acceso `🛠 Desarrollador` dentro del panel `⚙ Ajustes` (conservando exclusión en `develop`/`main`/Producción) | UI / Arquitectura | Realizada el 09/12/2026 en `09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero` |
+| 22 | Menú General In-Game estilo *Hogwarts Legacy* en Pixel Art / Libro Antiguo integrando el Mapa del Mundo | Arte / UI | Realizada el 09/12/2026 en `09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero` |
 | 23 | Mapa del Jugador inmersivo a pantalla completa estilo *Genshin* con barra lateral, filtros anti-spoiler y hasta 25 marcadores personales | Gameplay / UI | Realizada el 09/12/2026 en `08 - Editor del Mundo, Métricas Reales, Rutas de Viaje y Mapa del Jugador` |
+| 24 | Paneo libre con mouse por todo el Mapa del Jugador (incluyendo zonas con niebla) y botón «Recentrar al origen» | Gameplay / UX | No realizada |
+| 25 | Libro de la «Guía del Viajero» a mayor tamaño/altura, diseño antiguo más desgastado e índice lateral con pestañas sobresalientes (*thumb index*) | Arte / UI | No realizada |
+| 26 | Diario de Misiones en 2 páginas por Capítulos (1 por continente), reubicación de Hitos y nueva sección de Árbol de Tecnologías / Habilidades | Diseño / Gameplay / UI | No realizada *(a definir diseño final antes de unificar Desafíos)* |
 
 ---
 
@@ -364,9 +367,9 @@ Poder generar o editar un plano de localidad en Kymos con edificios, calles, par
 
 ### 20 - Botón global de Pantalla Completa (`⛶`) en esquina superior derecha en todas las pantallas (Web y Móvil)
 
-- **Tipo:** UX / Multiplataforma *(registrada también como tarea `T-035`)*
+- **Tipo:** UX / Multiplataforma *(registrada también como tarea `T-035`, realizada en `#009`)*
 - **Prioridad:** Alta
-- **Estado:** No realizada
+- **Estado:** Realizada el 09/12/2026 en `09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero`
 
 #### 1. Problema / Mejora que dispara este desarrollo
 Dado que Kymos se jugará principalmente en navegador web y celular, actualmente el botón de pantalla completa no está presente de forma uniforme en todas las pantallas (falta en Test del Viajero, Creador de Personaje, Mapa del Mundo y vistas auxiliares).
@@ -381,9 +384,9 @@ Recorrer todas las pantallas en escritorio y viewport móvil verificando acceso 
 
 ### 21 - Mover acceso `🛠 Desarrollador` dentro del panel `⚙ Ajustes` (conservando exclusión en `develop`/`main`/Producción)
 
-- **Tipo:** UI / Arquitectura *(registrada también como tarea `T-036`)*
+- **Tipo:** UI / Arquitectura *(registrada también como tarea `T-036`, realizada en `#009`)*
 - **Prioridad:** Media
-- **Estado:** No realizada
+- **Estado:** Realizada el 09/12/2026 en `09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero`
 
 #### 1. Problema / Mejora que dispara este desarrollo
 Mantener el botón `🛠 Desarrollador` visible en la barra superior de la pantalla inicial ensucia el encabezado del juego. Conviene agruparlo dentro de `⚙ Ajustes` (donde se centralizarán futuras opciones del juego), garantizando que siga sin llegar a `develop`, `main` ni a compilaciones de Producción.
@@ -398,9 +401,9 @@ Verificar en `npm run dev` que aparece dentro de `Ajustes` y abre el hub dev, y 
 
 ### 22 - Menú General In-Game estilo *Hogwarts Legacy* en Pixel Art / Libro Antiguo integrando el Mapa del Mundo
 
-- **Tipo:** Arte / UI *(registrada también como tarea `T-037`, articulada con mejora `#18`)*
+- **Tipo:** Arte / UI *(registrada también como tarea `T-037`, realizada en `#009`, articulada con mejora `#18`)*
 - **Prioridad:** Media
-- **Estado:** No realizada
+- **Estado:** Realizada el 09/12/2026 en `09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero`
 
 #### 1. Problema / Mejora que dispara este desarrollo
 Actualmente las pantallas del jugador en partida (Mapa, Mi Perfil, Bolsa, Pausa) se abren de forma aislada. Integrarlas en un Menú General unificado —inspirado en el libro guía de *Hogwarts Legacy* (`referencias/Test/Hogwarts legacy ejemplo1.png` y `Hogwarts legacy ejemplo2.png`) pero reinterpretado en **Soft Pixel Art**— potenciará enormemente la inmersión y coherencia del juego.
@@ -427,3 +430,62 @@ Convertir `PlayerWorldMapModal` en una vista inmersiva `100vw × 100vh` (cierre 
 
 #### 3. Test / Criterio de verificación
 Tests unitarios del núcleo de marcadores (límite 25, truncado/validación de 25 caracteres, categorías y serialización) + validación visual inmersiva en navegador.
+
+---
+
+### 24 - Paneo libre con mouse por todo el Mapa del Jugador (incluyendo zonas con niebla) y botón «Recentrar al origen»
+
+- **Tipo:** Gameplay / UX
+- **Prioridad:** Alta *(mejora inmediata sobre el Mapa del Jugador)*
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Actualmente en `PlayerWorldMapModal` (`src/ui/world/player-world-map.view.ts`), tanto `minScale` como `clampOffsets()` restringen la cámara al rectángulo `activeBounds` de las regiones jugables iniciales (`referencias/Test/Captura de pantalla 2026-12-11 202900.png`: el zoom queda anclado en `75%` sobre la región inicial). En consecuencia, aunque el jugador puede acercar el zoom y ya existe un botón `Centrar` abajo a la derecha, el mapa queda estático en su encuadre inicial y no permite desplazarse con el mouse ni alejarse para dimensionar el resto del mundo cubierto por niebla/oscurecido. Si bien la ubicación inicial definitiva y cuánto territorio se revela al empezar se definirán mucho más adelante, resulta muy valioso (tanto para pruebas como para sensación de escala) poder recorrer libremente el mapa completo oscurecido.
+
+#### 2. Solución / Desarrollo propuesto
+- Separar en `src/ui/world/player-world-map.view.ts` el **encuadre inicial** (centrado en la posición/región inicial del jugador) de los **límites de paneo de la cámara**, permitiendo arrastrar con el mouse (y alejar la vista) por todo el lienzo del atlas (`0..1 × 0..1`) manteniendo ocultas/oscurecidas las zonas no descubiertas.
+- Incorporar un botón visible y claro de **«Recentrar al origen»** (evolucionando o complementando el control actual `⌖`) para devolver inmediatamente la cámara al punto inicial / posición actual del jugador.
+
+#### 3. Test / Criterio de verificación
+Abrir el Mapa del Jugador (`M`) en Vista Jugador, arrastrar libremente con el mouse hacia zonas cubiertas por niebla fuera de la región inicial, confirmar que no se revelan datos/spoilers de lugares inexplorados y verificar que pulsar «Recentrar» devuelve la cámara al punto de origen.
+
+---
+
+### 25 - Libro de la «Guía del Viajero» a mayor tamaño/altura, diseño antiguo más desgastado e índice lateral con pestañas sobresalientes (*thumb index*)
+
+- **Tipo:** Arte / UI *(evolución sobre `#18` y `#22`)*
+- **Prioridad:** Media
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Algunas secciones de la «Guía del Viajero» —en particular **Equipo** e **Inventario** (`referencias/Test/Captura de pantalla 2026-12-11 202844.png`, donde casi la mitad inferior de la pantalla queda vacía debajo del libro)— desaprovechan mucho espacio vertical (mientras que **Actividades** y **Colecciones** aprovechan mejor el área). Además, el formato de libro abierto puede ganar mucho en inmersión con mayor altura útil, un acabado más antiguo/degradado (menos plano) y una navegación física integrada al propio libro mediante pestañas laterales (`referencias/Test/Captura de pantalla 2026-12-11 203755.png`).
+
+#### 2. Solución / Desarrollo propuesto
+- **Aprovechamiento de pantalla y proporciones (`src/styles/game-menu.css` y `src/ui/world/game-menu-sections.ts`):** incrementar la altura/tamaño del libro abierto para aprovechar mejor el viewport y reorganizar las vistas de **Equipo** e **Inventario** evitando zonas muertas inferiores.
+- **Acabado antiguo más profundo:** reforzar texturas de pergamino envejecido, bordes suavemente desgastados/degradados, pliegue central con sombra de lomo y encuadernación más orgánica.
+- **Índice lateral con pestañas sobresalientes (*thumb index* / separadores laterales):** añadir a un costado del libro pestañas/solapas que sobresalgan de las páginas (similar a los índices laterales de biblias o cuadernos de campo, con solapas salientes), referenciando al resto de las secciones de la Guía (desde Equipo poder tocar Inventario, Actividades, Colecciones, Mapa, Misiones, Correo, Ajustes, etc.) para navegar directamente entre vistas.
+
+#### 3. Test / Criterio de verificación
+Revisar visualmente todas las secciones de la Guía del Viajero en escritorio y móvil confirmando que Equipo e Inventario ocupan equilibradamente la altura del libro, que el diseño antiguo mantiene alto contraste de lectura y que las pestañas laterales sobresalientes permiten navegar sin solaparse con el botón global Fullscreen ni con los controles internos.
+
+---
+
+### 26 - Diario de Misiones en 2 páginas por Capítulos (1 por continente), reubicación de Hitos y nueva sección de Árbol de Tecnologías / Habilidades
+
+- **Tipo:** Diseño / Gameplay / UI
+- **Prioridad:** Media *(no unir Desafíos y Misiones aún hasta confirmar alcance)*
+- **Estado:** No realizada
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Actualmente **Desafíos** y **Misiones** ocupan dos secciones separadas en la Guía del Viajero (heredadas de la referencia visual de *Hogwarts Legacy*, donde Desafíos mide porcentaje global de hitos y Misiones lista encargos). Sin embargo, hitos como *«Llegada al Valle»* o *«Preparado para el Camino»* pueden convivir de forma más natural como una subsección especial dentro del Diario de Misiones, liberando el espacio actual de *Desafíos* para un **Árbol de Tecnologías / Habilidades** donde el jugador invierta puntos ganados en misiones. A la vez, la vista de Misiones requiere una estructura editorial escalable de libro abierto en dos páginas.
+
+#### 2. Solución / Desarrollo propuesto
+- **Reorganización de Desafíos → Hitos + Árbol de Tecnologías:**
+  - Mover los hitos de progreso (*Llegada al Valle*, *Preparado para el Camino*, etc.) a una subsección dedicada dentro del Diario de Misiones (cuando se confirme el diseño).
+  - Reemplazar la sección actual de *Desafíos* por páginas de libro dedicadas a un **Árbol de Tecnologías / Habilidades**, alimentado por puntos obtenidos al completar misiones para desbloquear y mejorar habilidades del personaje.
+- **Nuevo Diario de Misiones en formato libro de 2 páginas (`src/core/world/game-menu.ts`, `src/ui/world/game-menu-sections.ts`):**
+  - **Página izquierda (Índice de Capítulos y Misiones):** subsecciones navegables por **Capítulos** —creando tantos capítulos de muestra como los **6 continentes** del mapa maestro para visualizar cómo luciría una versión final— más subsección de Hitos/Secundarias. Cada capítulo muestra su encabezado (`Capítulo 1: <subtítulo>`) y debajo la lista clicable de sus misiones como subtítulos.
+  - **Página derecha (Detalle de Misión):** encabezado estructurado del estilo `Capítulo 1 · Misión 17: La búsqueda del tridente`, acompañado de ilustración/imagen de apoyo, narrativa, instrucciones/objetivos paso a paso, recompensas (incluyendo puntos de habilidad/tecnología) y cualquier dato útil para el jugador.
+
+#### 3. Test / Criterio de verificación
+Validar pruebas unitarias del modelo de capítulos/misiones (6 capítulos continentales + subsecciones) y verificar en navegador que seleccionar cualquier misión en la página izquierda actualiza inmediatamente la ficha completa en la página derecha, manteniendo preparado el enlace de recompensas hacia el futuro Árbol de Tecnologías.

@@ -26,3 +26,4 @@
 * [06 - Biblia de personajes y piloto Billboard HD-2D (Vulpes-Cervus).md](./06%20-%20Biblia%20de%20personajes%20y%20piloto%20Billboard%20HD-2D%20(Vulpes-Cervus).md)
 * [07 - Sistema de personajes, Mi Perfil, Pantalla Pixel Art 16-bit y Test del Viajero.md](./07%20-%20Sistema%20de%20personajes%2C%20Mi%20Perfil%2C%20Pantalla%20Pixel%20Art%2016-bit%20y%20Test%20del%20Viajero.md)
 * [08 - Editor del Mundo, Métricas Reales, Rutas de Viaje y Mapa del Jugador.md](./08%20-%20Editor%20del%20Mundo%2C%20M%C3%A9tricas%20Reales%2C%20Rutas%20de%20Viaje%20y%20Mapa%20del%20Jugador.md)
+* [09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero.md](./09%20-%20UX%20Global%20Fullscreen%2C%20Ajustes%20Dev%20y%20Men%C3%BA%20General%20Gu%C3%ADa%20del%20Viajero.md)
