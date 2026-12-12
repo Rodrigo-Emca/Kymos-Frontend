@@ -1,8 +1,8 @@
 # Estado Actual y Punto de Reanudación — Kymos
 
 > **Última actualización:** 11/12/2026  
-> **Rama activa (espejo en ambos repos):** `develop` *(integrado `#008`–`#011` como **`v0.2.0`**, en pruebas sobre `DB_SCHEMA=develop` antes de promover a `main`)*  
-> **Repositorios:** `Kymos-Frontend` (`develop` `v0.2.0`) · `Kymos-Backend` (`develop` `v0.2.0`, migración + seed aplicados en `DB_SCHEMA=develop`)  
+> **Rama activa (espejo en ambos repos):** `main` *(release **`v0.2.0`** promovido desde `develop` con tag anotado `v0.2.0`)*  
+> **Repositorios:** `Kymos-Frontend` (`main` `v0.2.0`, `dist_dev_files = 0`) · `Kymos-Backend` (`main` `v0.2.0`, migración + seed aplicados en `dev`, `develop` y `public`)  
 > **Reglas activas del usuario:**
 > - No hacer `git push` ni pasajes a `develop`/`main` de forma automática (solo cuando el usuario lo indique).
 > - **El Modo Desarrollador (`src/ui/dev-editor/`, `/#dev`, `/#dev-characters`, `/#dev-quiz`, `/#dev-world`, botón `🛠 Desarrollador`) NO pasa a Producción** (`import.meta.env.DEV`, verificado sin chunks dev en `dist/`).
@@ -57,7 +57,7 @@
 ## Para continuar tras `#011`
 - Definir la parte 2 de `#26` (mover Hitos a Misiones y reemplazar `Desafíos` por el Árbol de Tecnologías / Habilidades).
 - **Personajes pendientes (`T-026`):** queda explícitamente anotado que aún faltan completar **25 híbridos jugables** de la Matriz 9×9 (`20/45` completados: `9/9` especies puras ocultas + `11/36` híbridos jugables). Se retomará más adelante en una **rama dedicada**.
-- **Pendiente para antes del futuro pasaje a `develop`/`main` (`v0.2.0`):** aplicar `sql/001_world_atlas.sql` y `seed-world.js` en `develop` / `public` cuando corresponda, y activar `gestionar-versiones` (SemVer + `CHANGELOG.md` + notas de versión).
+- **Versión `v0.2.0` publicada en `develop` y `main`:** migración `sql/001_world_atlas.sql` y `seed-world.js` aplicados en los tres schemas de Supabase (`dev`, `develop` y `public`), `CHANGELOG.md` y `package.json` sincronizados en `0.2.0` y tag `v0.2.0` creado en ambos repos.
 
 ---
 
