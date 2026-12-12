@@ -127,8 +127,31 @@ export function renderGameMenuHub(ctx: GameMenuRenderContext): string {
   const hubStageCls =
     ctx.pageTransition === 'fade' ? 'gmenu-hub-stage gmenu-transition-fade-in' : 'gmenu-hub-stage';
 
+  const isDefaultTitleExit = ctx.exitLabel === 'Volver a la pantalla inicial';
+  const hubExitText = isDefaultTitleExit ? 'Salir de la partida' : ctx.exitLabel;
+
   return `
     <div class="${hubStageCls}">
+      <div class="gmenu-hub-top-actions">
+        <button
+          type="button"
+          class="gmenu-top-exit-btn"
+          data-gmenu-action="exit-title"
+          title="${escapeMenuHtml(hubExitText)}"
+          aria-label="${escapeMenuHtml(hubExitText)}"
+        >
+          <span aria-hidden="true">🚪</span>
+          <span>${escapeMenuHtml(hubExitText)}</span>
+        </button>
+        <button
+          type="button"
+          class="gmenu-top-close-btn"
+          data-gmenu-action="close"
+          title="Volver al valle (Esc)"
+          aria-label="Cerrar Guía del Viajero"
+        >✕</button>
+      </div>
+
       <div class="gmenu-hub-book-cover" role="navigation" aria-label="Portada de la Guía del Viajero">
         <div class="gmenu-book-rays" aria-hidden="true"></div>
         <div class="gmenu-book-spine" aria-hidden="true"></div>
@@ -197,9 +220,17 @@ export function renderGameMenuHub(ctx: GameMenuRenderContext): string {
 }
 
 /**
- * Barra superior del libro abierto (inspirada en Hogwarts Legacy: [Portada] [Q] 9 pestañas [E] [✕]).
+ * Barra superior del libro abierto (inspirada en Hogwarts Legacy: [Portada] [Q] 9 pestañas [E] [Salir] [✕]).
  */
-export function renderGameMenuTopbar(activeSection: GameMenuSectionId): string {
+export function renderGameMenuTopbar(
+  activeSection: GameMenuSectionId,
+  exitLabel = 'Salir de la partida'
+): string {
+  const isDefaultTitleExit =
+    exitLabel === 'Volver a la pantalla inicial' || exitLabel === 'Salir de la partida';
+  const exitTooltip = isDefaultTitleExit ? 'Salir de la partida al menú principal' : exitLabel;
+  const exitShortLabel = isDefaultTitleExit ? 'Salir' : 'Volver';
+
   const tabsHtml = GAME_MENU_SECTIONS.map(
     (sec) => `
       <button
@@ -248,6 +279,16 @@ export function renderGameMenuTopbar(activeSection: GameMenuSectionId): string {
           title="Sección siguiente (E)"
           aria-label="Sección siguiente"
         >E</button>
+        <button
+          type="button"
+          class="gmenu-top-exit-btn"
+          data-gmenu-action="exit-title"
+          title="${escapeMenuHtml(exitTooltip)}"
+          aria-label="${escapeMenuHtml(exitTooltip)}"
+        >
+          <span aria-hidden="true">🚪</span>
+          <span>${escapeMenuHtml(exitShortLabel)}</span>
+        </button>
         <button
           type="button"
           class="gmenu-top-close-btn"

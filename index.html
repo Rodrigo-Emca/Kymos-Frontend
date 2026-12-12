@@ -30,10 +30,20 @@
 
       <!-- Barra superior discreta (el botón global ⛶ vive fijo arriba a la derecha en todas las pantallas) -->
       <header class="top-bar">
-        <span class="version-pill">
-          <span class="version-dot" aria-hidden="true"></span>
-          <span>Kymos · v0.1.0</span>
-        </span>
+        <div class="top-bar-left">
+          <button
+            type="button"
+            id="app-version-pill"
+            class="version-pill version-pill-btn"
+            title="Ver Notas de la Versión y avisos de actualización"
+            aria-label="Notas de la versión de Kymos"
+          >
+            <span class="version-dot" aria-hidden="true"></span>
+            <span id="app-version-label">Kymos</span>
+            <span class="version-pill-tag" aria-hidden="true">Novedades</span>
+            <span id="version-unread-badge" class="version-unread-badge hidden" aria-hidden="true">NUEVO</span>
+          </button>
+        </div>
       </header>
 
       <!-- Centro: marca y menú principal sobre el paisaje vivo del valle -->
@@ -64,32 +74,42 @@
           <p class="brand-subtitle">Un valle tranquilo de granja, magia e historias</p>
         </div>
 
+        <!-- Notificación de Notas de la Versión / Aviso de Mantenimiento programado (#28 / T-030) -->
+        <div
+          id="title-release-banner"
+          class="title-release-banner hidden"
+          role="status"
+          aria-live="polite"
+        ></div>
+
         <nav class="menu-panel" aria-label="Menú principal de Kymos">
           <span class="corner-dot corner-tl" aria-hidden="true"></span>
           <span class="corner-dot corner-tr" aria-hidden="true"></span>
           <span class="corner-dot corner-bl" aria-hidden="true"></span>
           <span class="corner-dot corner-br" aria-hidden="true"></span>
 
-          <button
-            type="button"
-            class="menu-btn menu-btn-primary"
-            data-menu-action="nueva-partida"
-          >
-            <span class="menu-btn-marker" aria-hidden="true">✦</span>
-            <span class="menu-btn-text">Iniciar aventura</span>
-          </button>
+          <div id="menu-play-actions" class="menu-play-actions">
+            <button
+              type="button"
+              class="menu-btn menu-btn-primary"
+              data-menu-action="nueva-partida"
+            >
+              <span class="menu-btn-marker" aria-hidden="true">✦</span>
+              <span class="menu-btn-text">Iniciar aventura</span>
+            </button>
 
-          <button
-            type="button"
-            class="menu-btn menu-btn-continue"
-            data-menu-action="continuar"
-          >
-            <span class="menu-btn-continue-main">
-              <span class="menu-btn-marker" aria-hidden="true">▸</span>
-              <span class="menu-btn-text">Continuar viaje</span>
-            </span>
-            <span id="continue-traveler-chip" class="continue-traveler-chip hidden"></span>
-          </button>
+            <button
+              type="button"
+              class="menu-btn menu-btn-continue"
+              data-menu-action="continuar"
+            >
+              <span class="menu-btn-continue-main">
+                <span class="menu-btn-marker" aria-hidden="true">▸</span>
+                <span class="menu-btn-text">Continuar viaje</span>
+              </span>
+              <span id="continue-traveler-chip" class="continue-traveler-chip hidden"></span>
+            </button>
+          </div>
 
           <button
             type="button"

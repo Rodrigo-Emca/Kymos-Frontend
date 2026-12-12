@@ -1,8 +1,8 @@
 # Estado Actual y Punto de Reanudación — Kymos
 
 > **Última actualización:** 11/12/2026  
-> **Rama activa (espejo en ambos repos):** `main` *(release **`v0.2.0`** promovido desde `develop` con tag anotado `v0.2.0`)*  
-> **Repositorios:** `Kymos-Frontend` (`main` `v0.2.0`, `dist_dev_files = 0`) · `Kymos-Backend` (`main` `v0.2.0`, migración + seed aplicados en `dev`, `develop` y `public`)  
+> **Rama activa (espejo en ambos repos):** `012-bugfix-menu-principal-version-y-libro` *(nacida desde `develop` tras el release `v0.2.0` en `main`)*  
+> **Repositorios:** `Kymos-Frontend` (rama `#012` · `main` y `develop` en `v0.2.0`) · `Kymos-Backend` (rama espejo `#012` · `main` y `develop` en `v0.2.0`, schemas `dev`/`develop`/`public` migrados)  
 > **Reglas activas del usuario:**
 > - No hacer `git push` ni pasajes a `develop`/`main` de forma automática (solo cuando el usuario lo indique).
 > - **El Modo Desarrollador (`src/ui/dev-editor/`, `/#dev`, `/#dev-characters`, `/#dev-quiz`, `/#dev-world`, botón `🛠 Desarrollador`) NO pasa a Producción** (`import.meta.env.DEV`, verificado sin chunks dev en `dist/`).
@@ -48,21 +48,29 @@
 - **Renderizador `<canvas>` 60 FPS + zoom `75%–125%` (inicio `100%`) + loader:** arrastre y zoom fluidos mediante render por recorte visible con capa oscura pre-horneada y `requestAnimationFrame`, pliegue central translúcido e indicador de carga en dos fases.
 - **Franja inferior de herramientas:** filtros (`Pueblos`, `Caminos`, `Indicios` — los tres tildados por defecto) a la izquierda y marcadores (`+ Marcador`, 6 categorías filtrables y popover `📋 X/25`) a la derecha.
 
-### 7. Calidad verificada al checkpoint
-- **`Kymos-Backend`:** `10/10` tests en memoria (`npm test`), `npm run check` en verde y migración `custom_markers` aplicada en Supabase `dev`.
-- **`Kymos-Frontend`:** `15/15` archivos · **`113/113` tests en verde** (`npm test`) y `npm run build` limpio (`dist_dev_count = 0`).
+### 7. Mejora `#012` — Fixes Post-Release `v0.2.0`, Menú Principal Inteligente, Notas de Versión y Salida del Libro (`B-005`, `B-006`, `#04`, `#28`, `#29`, `#30`)
+- **Botón `✕` (`B-005`) y «Salir de la partida» (`#30` / `T-039`):** botón `✕` igualado a `40×40px` / `border-radius: 11px` junto a `⛶`; acceso directo **`🚪 Salir de la partida`** añadido tanto en la Portada radial (`Esc`) como en la barra superior de todas las secciones del libro.
+- **Versión automatizada (`B-006` / `#04`):** `src/config/app-version.ts` lee `package.json` automáticamente para el badge superior (`Kymos · vX.Y.Z`), `Acerca` y Notas de la Versión.
+- **Menú principal inteligente (`#29` / `T-038`):** sin partida, `Continuar viaje` aparece deshabilitado; con partida, `Continuar viaje` sube al 1.er lugar y el 2.º pasa a `Iniciar nueva aventura` con modal de confirmación advirtiendo el borrado permanente (regla 1 partida por jugador/email).
+- **Notas de la Versión y Mantenimiento ART (`#28` / `T-030`):** badge clicable con indicador `NUEVO`, banner dinámico en menú principal, modal de novedades y evaluación de ventana horaria en hora Argentina (`America/Argentina/Buenos_Aires`) que mantiene el menú visible pero bloquea Iniciar/Continuar con **«Actualización de versión en progreso»**.
+
+### 8. Calidad verificada al checkpoint
+- **`Kymos-Backend`:** `10/10` tests en memoria (`npm test`), `npm run check` en verde y schemas `dev`/`develop`/`public` migrados en Supabase.
+- **`Kymos-Frontend`:** `17/17` archivos · **`127/127` tests en verde** (`npm test`) y `npm run build` limpio (`dist_dev_files = 0`).
 
 ---
 
-## Para continuar tras `#011`
-- Definir la parte 2 de `#26` (mover Hitos a Misiones y reemplazar `Desafíos` por el Árbol de Tecnologías / Habilidades).
+## En curso en `#012` (`012-bugfix-menu-principal-version-y-libro`)
+- **Pendiente de validación en navegador y commit de `#012`:** probar en `http://localhost:5173/` (y vista previa dev `?maintenance=upcoming` / `?maintenance=active`) antes de commitear `#012`.
+- **Pendiente de `#26` Parte 2:** definir evolución de *Desafíos* → *Árbol de Tecnologías / Habilidades* e Hitos dentro de Misiones.
 - **Personajes pendientes (`T-026`):** queda explícitamente anotado que aún faltan completar **25 híbridos jugables** de la Matriz 9×9 (`20/45` completados: `9/9` especies puras ocultas + `11/36` híbridos jugables). Se retomará más adelante en una **rama dedicada**.
 - **Versión `v0.2.0` publicada en `develop` y `main`:** migración `sql/001_world_atlas.sql` y `seed-world.js` aplicados en los tres schemas de Supabase (`dev`, `develop` y `public`), `CHANGELOG.md` y `package.json` sincronizados en `0.2.0` y tag `v0.2.0` creado en ambos repos.
 
 ---
 
 ## Referencias rápidas
-- Hito Frontend `#011` (en curso): [11 - Atlas Integrado en el Libro Guía del Viajero.md](./11%20-%20Atlas%20Integrado%20en%20el%20Libro%20Gu%C3%ADa%20del%20Viajero.md)
+- Hito Frontend `#012` (en curso): [12 - Fixes Post-Release, Menú Principal Inteligente, Notas de Versión y Salida del Libro.md](./12%20-%20Fixes%20Post-Release%2C%20Men%C3%BA%20Principal%20Inteligente%2C%20Notas%20de%20Versi%C3%B3n%20y%20Salida%20del%20Libro.md)
+- Hito Frontend `#011`: [11 - Atlas Integrado en el Libro Guía del Viajero.md](./11%20-%20Atlas%20Integrado%20en%20el%20Libro%20Gu%C3%ADa%20del%20Viajero.md)
 - Hito Frontend `#010`: [10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones.md](./10%20-%20Mapa%20Libre%20del%20Jugador%2C%20Libro%20Antiguo%20con%20%C3%8Dndice%20Lateral%20y%20Diario%20de%20Misiones.md)
 - Hito Frontend `#009`: [09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero.md](./09%20-%20UX%20Global%20Fullscreen%2C%20Ajustes%20Dev%20y%20Men%C3%BA%20General%20Gu%C3%ADa%20del%20Viajero.md)
 - Hito Frontend `#008` (en curso): [08 - Editor del Mundo, Métricas Reales, Rutas de Viaje y Mapa del Jugador.md](./08%20-%20Editor%20del%20Mundo%2C%20M%C3%A9tricas%20Reales%2C%20Rutas%20de%20Viaje%20y%20Mapa%20del%20Jugador.md)
