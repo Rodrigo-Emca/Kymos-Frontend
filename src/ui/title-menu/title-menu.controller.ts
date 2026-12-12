@@ -1,42 +1,12 @@
 import type { TitleMenuAction } from '../../core/types';
-import {
-  isFullscreenActive,
-  isFullscreenSupported,
-  onFullscreenChange,
-  toggleFullscreen,
-} from '../../platform/fullscreen';
 
 const MENU_MESSAGES: Record<TitleMenuAction, string> = {
   'nueva-partida': 'Próximamente · Aquí comenzará tu primer viaje por el valle de Kymos',
   continuar: 'Próximamente · Guardado local y sincronización en la nube',
   cuenta: 'Próximamente · Acceso con Google y Email vía Supabase Auth',
-  ajustes: 'Próximamente · Audio, controles y preferencias visuales',
+  ajustes: 'Ajustes de audio, cámara y preferencias',
   acerca: 'Kymos v0.1.0 · Un mundo tranquilo de granja, magia y relatos literarios',
 };
-
-function setupFullscreenButton(fullscreenBtn: HTMLButtonElement): void {
-  if (!isFullscreenSupported()) {
-    fullscreenBtn.classList.add('hidden');
-    return;
-  }
-
-  const syncLabel = (active: boolean): void => {
-    const label = fullscreenBtn.querySelector('.top-pill-label');
-    if (label) {
-      label.textContent = active ? 'Salir pantalla completa' : 'Pantalla completa';
-    }
-    fullscreenBtn.setAttribute(
-      'aria-label',
-      active ? 'Salir de pantalla completa' : 'Activar pantalla completa'
-    );
-  };
-
-  syncLabel(isFullscreenActive());
-  onFullscreenChange(syncLabel);
-  fullscreenBtn.addEventListener('click', () => {
-    void toggleFullscreen(document.documentElement, document, false);
-  });
-}
 
 export interface TitleMenuOptions {
   isActive?: () => boolean;
@@ -56,10 +26,6 @@ export interface TitleMenuHandle {
  */
 export function initTitleMenu(options: TitleMenuOptions = {}): TitleMenuHandle {
   const isActive = options.isActive ?? (() => true);
-  const fullscreenBtn = document.getElementById('btn-fullscreen');
-  if (fullscreenBtn instanceof HTMLButtonElement) {
-    setupFullscreenButton(fullscreenBtn);
-  }
 
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-menu-action]'));
   const toastEl = document.getElementById('menu-toast');
@@ -107,11 +73,6 @@ export function initTitleMenu(options: TitleMenuOptions = {}): TitleMenuHandle {
       event.preventDefault();
       setSelected(selectedIndex - 1);
       buttons[selectedIndex]?.focus();
-    } else if (event.key === 'f' || event.key === 'F') {
-      if (isFullscreenSupported()) {
-        event.preventDefault();
-        void toggleFullscreen(document.documentElement, document, false);
-      }
     }
   });
 

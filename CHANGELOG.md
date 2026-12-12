@@ -6,7 +6,25 @@ Todos los cambios relevantes de este repositorio se documentan en este archivo s
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+> **Tipo de versión:** Actualización (`MINOR`) · Sincronizada con `Kymos-Backend v0.2.0`.
+
 ### Agregado
+- **Atlas Integrado en el Libro «Guía del Viajero» y Render 60 FPS (`#011`, `docs/11 - Atlas Integrado en el Libro Guía del Viajero.md`):**
+  - El Mapa del Mundo vive ahora dentro de las dos páginas fijas del libro abierto con pliegue central translúcido, lengüetas izquierdas de iconos y efecto 3D de paso de página.
+  - Renderizador `<canvas>` del tamaño exacto del recuadro visible (`src/ui/world/player-world-map-renderer.ts`) con capa oscurecida pre-horneada, `requestAnimationFrame` y dimensiones cacheadas para paneo/zoom fluidos a 60 FPS.
+  - Zoom calibrado (`75%–125%`, inicio en `100%` sobre el pueblo inicial con botón **`⌖ Origen`**), indicador de carga visible en dos fases (consulta JSON + decodificación WebP) y franja inferior con filtros (`Pueblos`, `Caminos`, `Indicios` tildados por defecto) + herramientas de 25 marcadores personales.
+- **Libro Antiguo «Guía del Viajero» con Lengüetas, Paso de Página 3D y Diario de Misiones en 6 Capítulos (`#010`, `docs/10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones.md`):**
+  - Rediseño del libro abierto a pantalla completa sin scroll vertical externo (`height: 100%`), encuadernación de cuero envejecido, pergamino degradado y lengüetas izquierdas solo con iconos grandes (`56×50px`).
+  - Todas las vistas no-mapa (`Equipo`, `Inventario`, `Actividades`, `Colecciones`, `Desafíos`, `Misiones`, `Correo`, `Ajustes`) unificadas en el libro de 2 páginas con **efecto 3D de paso de página** (`perspective` + `rotateY`) y transición cálida hacia/desde la Portada.
+  - **Diario de Misiones en 2 páginas (`src/core/world/game-menu-quests.ts`):** índice izquierdo con **6 Capítulos** (uno por cada continente del atlas maestro) y página derecha con `Capítulo X · Misión Y`, viñeta ilustrada SVG por continente, relato, instrucciones paso a paso y recompensas.
+- **UX Global Fullscreen, Panel de Ajustes y Menú General In-Game (`#009`, `docs/09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero.md`):**
+  - Botón global de Pantalla Completa (`⛶` / tecla `F`) fijo en esquina superior derecha en todas las pantallas (`T-035`).
+  - Modal **`⚙ Ajustes`** en la pantalla inicial (Audio, Cámara/HUD y Pantalla), moviendo **`🛠 Desarrollador`** estrictamente dentro de `Ajustes` solo bajo `import.meta.env.DEV` (`T-036`, cero rastros en Producción).
+  - Portada radial en cuero antiguo de la **Guía del Viajero** (`Esc` / `📖`, `Q`/`E`, `M`, `P`, `I`, `J` · `T-037`).
+- **Editor del Mundo Escala 6 WebP, Métricas Reales, Rutas y Mapa del Jugador (`#008`, `docs/08 - Editor del Mundo, Métricas Reales, Rutas de Viaje y Mapa del Jugador.md`):**
+  - 13 capas Azgaar Escala 6 (`7668×5460` WebP), plano Watabou de referencia del Pueblo Inicial, métricas reales (`5.112 × 3.640 km`, 6 continentes, 35 regiones, 615 asentamientos, 641 rutas), Editor del Mundo Solo DEV (`#dev-world`) sincronizado contra Supabase y Mapa del Jugador con niebla progresiva y hasta 25 marcadores personales (`T-033`, `T-034`, fix `B-004`).
 - **Sistema de Personajes, «Mi Perfil», Pantalla Principal 16-bit y Test del Viajero (`#006`, `docs/07 - Sistema de personajes, Mi Perfil, Pantalla Pixel Art 16-bit y Test del Viajero.md`):**
   - **Catálogo Soft Pixel Art (`20/45` iniciales; `T-019`, `T-020`, `T-026`):** 9 especies puras de referencia (`playable: false`) y 11 híbridos jugables (`playable: true`: Grupo C `Procyon` completo y 5/8 de Grupo A `Vulpes`) con túnica inicial común, spritesheets `576×576`, retratos `256×256`, `faceRig` y presupuesto fijo de 25 pts en 8 atributos.
   - **Personaje in-game y «Mi Perfil» (`T-022`, `T-024`, `T-025`, `T-028`, `T-031`):** billboard direccional HD-2D sincronizado a `Q`/`E`, salto corto cosmético con `Space` + polvo, animaciones *idle* expresivas (`sleep`, `whistle`, `play`) con gestos faciales pixel art, etiqueta opcional de nombre, menú contextual sobre el personaje, panel lateral **Mi Perfil** (Paper-Doll, Bolsa paralela, stats `0–10 (+5)`, Actividades/Bonus) y cámara `125%–250%` con rebote elástico desde `100%`.

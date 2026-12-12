@@ -1,46 +1,72 @@
 # Estado Actual y Punto de Reanudación — Kymos
 
-> **Última actualización:** 07/12/2026  
-> **Rama activa (espejo en ambos repos):** `006-feature-seleccion-y-creacion-de-personajes` *(etapa `#006` cerrada y lista para integrar a `develop` y `main`)*  
-> **Repositorios:** `Kymos-Frontend` (`#006` completo y pusheado) · `Kymos-Backend` (rama espejo `#006` con `T-007` registrada y pusheada)  
+> **Última actualización:** 11/12/2026  
+> **Rama activa (espejo en ambos repos):** `main` *(release **`v0.2.0`** promovido desde `develop` con tag anotado `v0.2.0`)*  
+> **Repositorios:** `Kymos-Frontend` (`main` `v0.2.0`, `dist_dev_files = 0`) · `Kymos-Backend` (`main` `v0.2.0`, migración + seed aplicados en `dev`, `develop` y `public`)  
 > **Reglas activas del usuario:**
 > - No hacer `git push` ni pasajes a `develop`/`main` de forma automática (solo cuando el usuario lo indique).
-> - **El Modo Desarrollador (`src/ui/dev-editor/`, `/#dev`, `/#dev-characters`, `/#dev-quiz`, botón `🛠 Desarrollador`) NO pasa a Producción** (`import.meta.env.DEV`, verificado `dist_dev_count = 0`).
+> - **El Modo Desarrollador (`src/ui/dev-editor/`, `/#dev`, `/#dev-characters`, `/#dev-quiz`, `/#dev-world`, botón `🛠 Desarrollador`) NO pasa a Producción** (`import.meta.env.DEV`, verificado sin chunks dev en `dist/`).
+> - Copias de seguridad PNG originales permanecen fuera de Git en `referencias/mundo/png-backup/`.
 
 ---
 
-## Resumen de cierre de la etapa `#006`
+## Checkpoint actual de la etapa `#008` (Fases A–F completadas · Etapa abierta)
 
-- **Catálogo de personajes Soft Pixel Art (`20 / 45` listos; `T-026` pausada para retomar más adelante):**
-  - **9 / 9 especies puras de referencia** (`Vulpes`, `Felis`, `Procyon`, `Bubo`, `Hydrochoerus`, `Ursus`, `Meles`, `Castor`, `Cervus`) con spritesheet `576×576`, retrato `256×256`, `faceRig` calibrado y `playable: false` (ocultas en *Iniciar aventura*, editables y testeables en Modo Desarrollador).
-  - **11 / 36 híbridos jugables** (`playable: true`): Grupo C `Procyon` completo (`6/6`) + `5/8` de Grupo A `Vulpes` (`Vulpes-Cervus`, `Vulpes-Felis`, `Vulpes-Procyon`, `Vulpes-Bubo`, `Vulpes-Hydrochoerus`).
-  - Quedan **25 híbridos** pendientes para una futura tanda de arte (`3` de Grupo A `Vulpes`, `7` de Grupo B `Felis` y `15` de Grupo D).
-- **Pantalla Principal 100 % Pixel Art 16-bit (`T-032` completada):**
-  - Escena nativa `480×270` (`src/scenes/title/`) en atardecer rosa-dorado con dithering Bayer 2×2, montañas, pinos, robles, cabaña humeante, huerta, lago reflectante, muelle con farolito, puente y luciérnagas; menú centrado con chip del viajero guardado en *Continuar viaje* y sin parallax de mouse.
-- **Test del Viajero, 5 Cartas Revelables y Transiciones (`T-029` completada):**
-  - Al pulsar **✦ Iniciar aventura**, transición cálida de oscurecimiento (`src/ui/common/screen-transition.ts`) hacia el **Test del Viajero** (5 preguntas con transición entre preguntas, regreso a pregunta anterior y aviso de confirmación al volver al menú).
-  - Resultados en **5 cartas boca abajo (`I`–`V`) con flip 3D** + ficha viva animada y 8 stats debajo; al voltear las 5 aparece el botón discreto **`Elegir otro personaje`** que abre el menú completo preservado de **Crea tu Viajero** (con scroll y dado `🎲 Azar`). Al elegir una de las 5 cartas pasa directo a **Nombre y Género**.
-  - **100 % compatible hacia adelante:** al sumar los 25 híbridos restantes, el test los incorpora automáticamente sin tocar código.
-- **Vida in-game y «Mi Perfil» (`T-019`–`T-025`, `T-027`, `T-028`, `T-031` completadas):**
-  - Spritesheet direccional sincronizado con cámara `Q`/`E`, salto cosmético (`Space`) + polvo, animaciones de inactividad expresivas (`sleep`/`whistle`/`play` con gestos faciales automáticos), etiqueta opcional de nombre sobre el personaje, menú contextual del personaje + panel lateral **Mi Perfil** (Paper-Doll, Bolsa paralela, stats `0–10 (+5)`, Actividades/Bonus) y zoom `125%–250%` elástico desde `100%`.
-- **Herramientas Exclusivas de Desarrollo (Solo DEV · `import.meta.env.DEV`):**
-  - **Editor de Mapas (`#dev`)**, **Editor de Personajes, Stats, Filtros y Matriz 9×9 (`#dev-characters`)** con botón `▶ Probar en el mapa`, y nuevo **Editor, Analizador de Resultados (`1.024` caminos) y Simulador del Test del Viajero (`#dev-quiz`, `quiz-data.json`)**.
-- **Calidad verificada:** **`13` archivos / `100` tests en verde** (`npm test`) y **`npm run build`** limpio (`dist/dev-* = 0`, `dist/concepts = False`).
+### 1. Mapa Mundi Maestro (Escala 6 WebP) + Plano Watabou Inicial
+- **13 capas WebP Escala 6 (`7668×5460`)** en `public/world/layers/` (`16,64 MB` totales frente a `117,41 MB` en PNG, calidad `0.90`): `biomas`, `relieve`, `estados-fronteras`, `fronteras`, `estados`, `base`, `rutas`, `altura`, `culturas`, `religiones`, `temperatura`, `precipitacion`, `mercados`.
+- **Dimensiones reales calibradas (`4 km/px` sobre `1278×910`):**
+  - Ancho: **`5.112 km`** · Alto: **`3.640 km`** · Superficie total: **`18.607.680 km²`** · Tierra firme: **`3.917.984 km²` (`21,1%`)**.
+  - **`6` continentes**, **`35` regiones**, **`615` asentamientos** (con superficie urbana determinista en `km²`/`ha`) y **`641` rutas** (`24` principales, `410` secundarias, `207` marítimas · `101.465 km` totales).
+- **Plano de referencia del Pueblo Inicial (Watabou `Cowgarden`):** `pueblo-inicial.webp` + `pueblo-inicial.json` con zonas anotadas (incluyendo *Granja del Jugador* vinculada a `parcela-inicial-del-valle`). Anotado como mejora `#19` en `mejoras-e-issues.md` crear un generador propio más detallado a futuro.
+
+### 2. Base de Datos Supabase PostgreSQL y API Modular (`Kymos-Backend`)
+- Pool `pg` con soporte estricto de `DB_SCHEMA` en `src/db/pool.js` (`T-002` completada).
+- Migración idempotente `sql/001_world_atlas.sql` con **RLS habilitado** (`world_config`, `world_continents`, `world_regions`, `world_settlement_plans`, `world_settlements`, `world_routes`, `player_world_discovery`).
+- Seeder idempotente `scripts/seed-world.js` ejecutado únicamente sobre **`DB_SCHEMA=dev`**: `{ continents: 6, regions: 35, settlements: 615, routes: 641, plans: 1 }`.
+- API `src/modules/world/`: `GET /api/world?scope=dev|playable`, `PUT /api/world`, `GET /api/world/routes`, `GET /api/world/travel/quote` (motor Dijkstra tierra+mar), `PATCH /api/world/*`, `GET/PUT /api/world/discovery/:playerId`.
+
+### 3. Editor del Mundo Dev (`#dev-world`) y Mapa del Jugador Inmersivo (`M`)
+- **Editor del Mundo (`#dev-world`):** zoom máximo calibrado a **`115%`** (punto límite verificado sin pixelación en `7668×5460`), pestañas laterales corregidas sin solapamiento (`B-004`), ficha visible con dimensiones globales, conexión en vivo contra **Supabase (`dev`)** + respaldo local `world-atlas.json`, edición de **Historia / Lore**, **Recursos** y **Datos relevantes**, listado de rutas por pueblo y pestaña **Rutas** con simulador de viaje en `km`.
+- **Mapa del Mundo en partida (`🗺` en HUD, tecla `M`, y menú de pausa — `T-034` / `T-009`):**
+  - **Pantalla completa inmersiva (`100vw × 100vh`)** estilo *Genshin Impact*, cierre con `M`, `Esc` o botón `✕` en esquina superior derecha.
+  - **Capa visual del jugador:** relieve topográfico colorido (**`mundo-altura.webp`**) bajo niebla oscura limpia (`mundo-base.webp`) + caminos vectoriales SVG recortados por la misma niebla.
+  - **Barra lateral colapsable:** filtros anti-spoiler (*Ciudades y pueblos*, *Caminos revelados*, *Indicios `?` en la niebla* apagados por defecto) y **hasta 25 marcadores personales** (`≤ 25` chars, 6 categorías) sincronizados con `localStorage` y Supabase (`player_world_discovery.custom_markers`).
+  - **Toggle solo-dev (`import.meta.env.DEV`):** alterna entre *Vista Jugador* y *Mapa completo (Dev)*, con botones para simular mención y descubrimiento.
+
+### 4. Mejora `#009` — UX Global, Ajustes Dev y Menú General «Guía del Viajero» (`T-035`, `T-036`, `T-037`)
+- **Botón global Fullscreen (`T-035`):** `global-fullscreen-button.ts` montado arriba a la derecha en **todas las pantallas** con atajo `F` y márgenes coordinados sin solapamientos.
+- **Panel `⚙ Ajustes` en pantalla inicial (`T-036`):** modal con Audio, Cámara, HUD y Pantalla; el acceso `🛠 Desarrollador` vive ahora únicamente dentro de `Ajustes` en entorno local `import.meta.env.DEV` (`dist_dev_count = 0`).
+- **Menú General In-Game («Guía del Viajero», `T-037`):** portada radial en cuero antiguo estilo *Hogwarts Legacy* en Pixel Art (`Esc` / `📖`) + barra superior con `Q`/`E` para recorrer 9 secciones (*Equipo* `P`, *Inventario* `I`, *Actividades*, *Colecciones*, *Desafíos*, *Mapa del Mundo* `M` embebido nativamente, *Misiones* `J`, *Correo* y *Ajustes*).
+
+### 5. Mejora `#010` — Mapa Libre, Libro Antiguo con Índice Lateral y Diario de Misiones (`#24`, `#25`, `#26` Parte 1)
+- **Mapa del Jugador libre (`#24`):** paneo libre con mouse sobre todo el atlas oscurecido bajo niebla manteniendo el rango de zoom original (`~75%–115%`) + botón **`⌖ Origen`** para volver al asentamiento inicial del jugador.
+- **Libro antiguo «Guía del Viajero» (`#25`):** mayor altura/tamaño llenando el viewport (todas las secciones no-mapa —incluyendo `Equipo`, `Inventario`, `Actividades` y `Colecciones`— dentro del libro de 2 páginas sin huecos vacíos), encuadernación de cuero, pergamino degradado/envejecido, **lengüetas laterales izquierdas sobresalientes solo con iconos grandes** y **efecto 3D de paso de página** al pasar de sección (+ transición cálida de oscurecimiento/iluminación hacia Portada/Mapa).
+- **Diario de Misiones en 2 páginas (`#26` Parte 1):** página izquierda con **6 Capítulos** (uno por cada continente del atlas) y sus misiones clicables; página derecha con `Capítulo X · Misión Y: <Título>`, viñeta ilustrada SVG por continente, relato, instrucciones paso a paso y recompensas. **Desafíos** permanece separado hasta confirmar su evolución a Árbol de Tecnologías.
+
+### 6. Mejora `#011` — Atlas Integrado en las Páginas del Libro y Render 60 FPS (`#27`)
+- **Mapa embebido en la plantilla fija del libro:** el Mapa del Mundo ahora vive dentro de las 2 páginas del libro abierto (con las mismas lengüetas izquierdas de iconos, cero scroll vertical y **efecto 3D de paso de página** al entrar/salir desde cualquier sección).
+- **Renderizador `<canvas>` 60 FPS + zoom `75%–125%` (inicio `100%`) + loader:** arrastre y zoom fluidos mediante render por recorte visible con capa oscura pre-horneada y `requestAnimationFrame`, pliegue central translúcido e indicador de carga en dos fases.
+- **Franja inferior de herramientas:** filtros (`Pueblos`, `Caminos`, `Indicios` — los tres tildados por defecto) a la izquierda y marcadores (`+ Marcador`, 6 categorías filtrables y popover `📋 X/25`) a la derecha.
+
+### 7. Calidad verificada al checkpoint
+- **`Kymos-Backend`:** `10/10` tests en memoria (`npm test`), `npm run check` en verde y migración `custom_markers` aplicada en Supabase `dev`.
+- **`Kymos-Frontend`:** `15/15` archivos · **`113/113` tests en verde** (`npm test`) y `npm run build` limpio (`dist_dev_count = 0`).
 
 ---
 
-## Próximos frentes sugeridos (post-`#006`)
-
-1. **Publicación inicial en Vercel:** tras integrar `#006` → `develop` → `main`, `Kymos-Frontend` compila y publica limpio en Producción (`npm run build` → `dist/`).
-2. **Backend + Supabase (`Kymos-Backend` `T-002`..`T-007` y `Kymos-Frontend` `T-002`, `T-007`):** login Google/Email, unicidad global de nombres y guardado en nube.
-3. **Granja / Libro de Tareas (`T-005`, `T-006`)** o **Editor de Mapas avanzado (`T-015`, `T-017`)**.
-4. **Retomar `T-026` (25 híbridos restantes):** cuando se reactive la producción de sprites, el catálogo, la Matriz 9×9 y el Test del Viajero ya están listos para recibirlos al instante.
+## Para continuar tras `#011`
+- Definir la parte 2 de `#26` (mover Hitos a Misiones y reemplazar `Desafíos` por el Árbol de Tecnologías / Habilidades).
+- **Personajes pendientes (`T-026`):** queda explícitamente anotado que aún faltan completar **25 híbridos jugables** de la Matriz 9×9 (`20/45` completados: `9/9` especies puras ocultas + `11/36` híbridos jugables). Se retomará más adelante en una **rama dedicada**.
+- **Versión `v0.2.0` publicada en `develop` y `main`:** migración `sql/001_world_atlas.sql` y `seed-world.js` aplicados en los tres schemas de Supabase (`dev`, `develop` y `public`), `CHANGELOG.md` y `package.json` sincronizados en `0.2.0` y tag `v0.2.0` creado en ambos repos.
 
 ---
 
 ## Referencias rápidas
-- Cierre del hito `#006`: [07 - Sistema de personajes, Mi Perfil, Pantalla Pixel Art 16-bit y Test del Viajero.md](./07%20-%20Sistema%20de%20personajes%2C%20Mi%20Perfil%2C%20Pantalla%20Pixel%20Art%2016-bit%20y%20Test%20del%20Viajero.md)
-- Biblia de personajes: [biblia-de-personajes.md](./biblia-de-personajes.md)
+- Hito Frontend `#011` (en curso): [11 - Atlas Integrado en el Libro Guía del Viajero.md](./11%20-%20Atlas%20Integrado%20en%20el%20Libro%20Gu%C3%ADa%20del%20Viajero.md)
+- Hito Frontend `#010`: [10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones.md](./10%20-%20Mapa%20Libre%20del%20Jugador%2C%20Libro%20Antiguo%20con%20%C3%8Dndice%20Lateral%20y%20Diario%20de%20Misiones.md)
+- Hito Frontend `#009`: [09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero.md](./09%20-%20UX%20Global%20Fullscreen%2C%20Ajustes%20Dev%20y%20Men%C3%BA%20General%20Gu%C3%ADa%20del%20Viajero.md)
+- Hito Frontend `#008` (en curso): [08 - Editor del Mundo, Métricas Reales, Rutas de Viaje y Mapa del Jugador.md](./08%20-%20Editor%20del%20Mundo%2C%20M%C3%A9tricas%20Reales%2C%20Rutas%20de%20Viaje%20y%20Mapa%20del%20Jugador.md)
+- Hito Backend `#008` (en curso): [../../Kymos-Backend/docs/04 - Atlas del Mundo en Supabase, Rutas en km y API de Viajes.md](../../Kymos-Backend/docs/04%20-%20Atlas%20del%20Mundo%20en%20Supabase%2C%20Rutas%20en%20km%20y%20API%20de%20Viajes.md)
 - Tablero de tareas Frontend: [tareas-pendientes.md](./tareas-pendientes.md)
 - Tablero de tareas Backend: [../../Kymos-Backend/docs/tareas-pendientes.md](../../Kymos-Backend/docs/tareas-pendientes.md)
-- Mejoras futuras (incluye `#18` estética de libro antiguo): [mejoras-e-issues.md](./mejoras-e-issues.md)
+- Mejoras futuras (incluye `#19` generador propio de pueblos/ciudades): [mejoras-e-issues.md](./mejoras-e-issues.md)

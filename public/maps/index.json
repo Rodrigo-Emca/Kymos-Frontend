@@ -1,26 +1,16 @@
 {
   "formatVersion": "kymos-maps-index-v1",
-  "updatedAt": "2026-12-06T02:14:48.399Z",
+  "updatedAt": "2026-12-09T22:56:37.988Z",
   "maps": [
     {
-      "id": "kymos-map-mxb7kfxo-ffcqwg",
-      "name": "PruebaArena",
-      "width": 100,
-      "height": 100,
-      "objectCount": 0,
-      "createdAt": "2026-12-06T02:14:26.219Z",
-      "updatedAt": "2026-12-06T02:14:48.392Z",
-      "filename": "pruebaarena.json"
-    },
-    {
       "id": "map-mxb701a0-75leec",
-      "name": "Parcela Inicial del Valle (copia)",
+      "name": "Parcela Inicial del Valle",
       "width": 80,
       "height": 80,
       "objectCount": 586,
       "createdAt": "2026-12-06T01:58:34.104Z",
-      "updatedAt": "2026-12-06T02:11:05.686Z",
-      "filename": "parcela-inicial-del-valle-copia.json"
+      "updatedAt": "2026-12-09T22:56:33.603Z",
+      "filename": "parcela-inicial-del-valle.json"
     }
   ]
 }
