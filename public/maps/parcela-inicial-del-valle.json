@@ -1,7 +1,7 @@
 {
   "formatVersion": "kymos-map-v1",
   "id": "map-mxb701a0-75leec",
-  "name": "Parcela Inicial del Valle (copia)",
+  "name": "Parcela Inicial del Valle",
   "width": 80,
   "height": 80,
   "baseTerrainId": "terrain-grass-warm",
@@ -13395,5 +13395,5 @@
     }
   ],
   "createdAt": "2026-12-06T01:58:34.104Z",
-  "updatedAt": "2026-12-06T02:11:05.686Z"
+  "updatedAt": "2026-12-09T22:56:33.603Z"
 }

@@ -5,11 +5,14 @@ import { CharacterProfileStore, type PlayerCharacterProfile } from './core/chara
 import type { MapDocument } from './core/map-editor';
 import { KymosTitleScene } from './scenes/title';
 import type { CharacterOnboardingController } from './ui/character-creator/character-onboarding.controller';
+import { mountGlobalFullscreenButton } from './ui/common/global-fullscreen-button';
 import { runScreenTransition } from './ui/common/screen-transition';
 import type { DevCharactersView } from './ui/dev-editor/dev-characters.view';
 import type { DevEditorView } from './ui/dev-editor/dev-editor.view';
 import type { DevLauncherView } from './ui/dev-editor/dev-launcher';
 import type { DevQuizView } from './ui/dev-editor/dev-quiz.view';
+import type { DevWorldView } from './ui/dev-editor/dev-world.view';
+import { TitleSettingsModal } from './ui/title-menu/settings-modal';
 import { initTitleMenu } from './ui/title-menu/title-menu.controller';
 import type { WorldView } from './ui/world/world.view';
 
@@ -20,15 +23,18 @@ type AppView =
   | 'dev-launcher'
   | 'dev-editor'
   | 'dev-characters'
-  | 'dev-quiz';
+  | 'dev-quiz'
+  | 'dev-world';
 
 function bootstrap(): void {
   const titleScreen = document.getElementById('title-screen');
   const characterCreatorRoot = document.getElementById('character-creator-root');
   const worldRoot = document.getElementById('world-root');
   const devEditorRoot = document.getElementById('dev-editor-root');
-  const devModeBtn = document.getElementById('btn-dev-mode');
   const titleCanvas = document.getElementById('title-scene-canvas');
+
+  // Botón global ⛶ en esquina superior derecha en TODAS las pantallas (T-035)
+  mountGlobalFullscreenButton();
 
   const profileStore = new CharacterProfileStore();
   const titleScene =
@@ -69,6 +75,8 @@ function bootstrap(): void {
   let isLoadingCreator = false;
   let isLoadingWorld = false;
   let disposeDevViewsRef: () => void = () => {};
+  let openDevLauncherRef: (() => void) | undefined;
+  let titleSettingsModal: TitleSettingsModal | null = null;
 
   const disposeCharacterCreatorView = (): void => {
     if (characterCreatorView) {
@@ -106,7 +114,8 @@ function bootstrap(): void {
       if (
         window.location.hash === '#dev' ||
         window.location.hash === '#dev-characters' ||
-        window.location.hash === '#dev-quiz'
+        window.location.hash === '#dev-quiz' ||
+        window.location.hash === '#dev-world'
       ) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
@@ -127,6 +136,7 @@ function bootstrap(): void {
     isLoadingWorld = true;
 
     const mountWorld = async (): Promise<void> => {
+      titleSettingsModal?.close();
       disposeCharacterCreatorView();
       disposeDevViewsRef();
       disposeWorldView();
@@ -188,6 +198,7 @@ function bootstrap(): void {
     isLoadingCreator = true;
 
     const mountCreator = async (): Promise<void> => {
+      titleSettingsModal?.close();
       disposeDevViewsRef();
       disposeWorldView();
       disposeCharacterCreatorView();
@@ -228,8 +239,8 @@ function bootstrap(): void {
     }
   };
 
-  initTitleMenu({
-    isActive: () => activeView === 'title',
+  const titleMenuHandle = initTitleMenu({
+    isActive: () => activeView === 'title' && !titleSettingsModal?.isOpen(),
     onAction: (action) => {
       if (action === 'nueva-partida') {
         void showCharacterCreatorView();
@@ -242,6 +253,16 @@ function bootstrap(): void {
           return true;
         }
       }
+      if (action === 'ajustes') {
+        if (!titleSettingsModal) {
+          titleSettingsModal = new TitleSettingsModal({
+            onOpenDevMode: openDevLauncherRef,
+            onNotify: (msg) => titleMenuHandle.showToast(msg),
+          });
+        }
+        titleSettingsModal.open();
+        return true;
+      }
       return false;
     },
   });
@@ -253,6 +274,7 @@ function bootstrap(): void {
     let devEditorView: DevEditorView | null = null;
     let devCharactersView: DevCharactersView | null = null;
     let devQuizView: DevQuizView | null = null;
+    let devWorldView: DevWorldView | null = null;
     let isLoadingDevModule = false;
 
     const disposeDevViews = (): void => {
@@ -271,6 +293,10 @@ function bootstrap(): void {
       if (devQuizView) {
         devQuizView.dispose();
         devQuizView = null;
+      }
+      if (devWorldView) {
+        devWorldView.dispose();
+        devWorldView = null;
       }
     };
     disposeDevViewsRef = disposeDevViews;
@@ -402,6 +428,45 @@ function bootstrap(): void {
       }
     };
 
+    const showDevWorldView = async (): Promise<void> => {
+      if (!devEditorRoot || isLoadingDevModule) return;
+      isLoadingDevModule = true;
+      disposeCharacterCreatorView();
+      disposeWorldView();
+      disposeDevViews();
+      titleScene?.stop();
+      titleScreen?.classList.add('hidden');
+      devEditorRoot.classList.remove('hidden');
+      activeView = 'dev-world';
+
+      try {
+        await Promise.all([
+          import('./styles/dev-editor.css'),
+          import('./styles/dev-characters.css'),
+          import('./styles/dev-world.css'),
+        ]);
+        const { DevWorldView: DevWorldViewClass } = await import('./ui/dev-editor/dev-world.view');
+        if (activeView !== 'dev-world') return;
+        devWorldView = new DevWorldViewClass({
+          root: devEditorRoot,
+          onBackToLauncher: () => {
+            void showDevLauncherView();
+          },
+          onExitToTitle: showTitleView,
+        });
+
+        if (window.location.hash !== '#dev-world') {
+          window.history.replaceState(
+            null,
+            '',
+            `${window.location.pathname}${window.location.search}#dev-world`
+          );
+        }
+      } finally {
+        isLoadingDevModule = false;
+      }
+    };
+
     const showDevLauncherView = async (): Promise<void> => {
       if (!devEditorRoot || isLoadingDevModule) return;
       isLoadingDevModule = true;
@@ -430,6 +495,9 @@ function bootstrap(): void {
           onOpenQuiz: () => {
             void showDevQuizView();
           },
+          onOpenWorld: () => {
+            void showDevWorldView();
+          },
           onExit: showTitleView,
         });
 
@@ -445,15 +513,16 @@ function bootstrap(): void {
       }
     };
 
-    devModeBtn?.classList.remove('hidden');
-    devModeBtn?.addEventListener('click', () => {
+    openDevLauncherRef = () => {
       void showDevLauncherView();
-    });
+    };
 
     if (window.location.hash === '#dev-characters') {
       void showDevCharactersView();
     } else if (window.location.hash === '#dev-quiz') {
       void showDevQuizView();
+    } else if (window.location.hash === '#dev-world') {
+      void showDevWorldView();
     } else if (window.location.hash === '#dev') {
       void showDevLauncherView();
     } else {
@@ -462,13 +531,13 @@ function bootstrap(): void {
     return;
   }
 
-  // En Producción: eliminamos del DOM cualquier rastro del Modo Desarrollador e ignoramos #dev / #dev-characters / #dev-quiz
-  devModeBtn?.remove();
+  // En Producción: eliminamos del DOM cualquier rastro del Modo Desarrollador e ignoramos #dev / #dev-characters / #dev-quiz / #dev-world
   devEditorRoot?.remove();
   if (
     window.location.hash === '#dev' ||
     window.location.hash === '#dev-characters' ||
-    window.location.hash === '#dev-quiz'
+    window.location.hash === '#dev-quiz' ||
+    window.location.hash === '#dev-world'
   ) {
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }

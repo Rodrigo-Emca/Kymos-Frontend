@@ -22,6 +22,8 @@ export type ProfileDrawerTab = 'equipment' | 'activities';
 export interface PlayerProfileDrawerOptions {
   host: HTMLElement;
   profile: PlayerCharacterProfile;
+  initialEquipmentState?: PlayerEquipmentState;
+  onEquipmentChange?: (state: PlayerEquipmentState) => void;
   onNotify?: (message: string) => void;
 }
 
@@ -42,6 +44,7 @@ function escapeHtml(text: string): string {
 export class PlayerProfileDrawer {
   private readonly host: HTMLElement;
   private readonly profile: PlayerCharacterProfile;
+  private readonly onEquipmentChange?: (state: PlayerEquipmentState) => void;
   private readonly onNotify?: (message: string) => void;
 
   private equipmentState: PlayerEquipmentState = createStarterEquipmentState();
@@ -53,8 +56,19 @@ export class PlayerProfileDrawer {
   constructor(options: PlayerProfileDrawerOptions) {
     this.host = options.host;
     this.profile = options.profile;
+    this.onEquipmentChange = options.onEquipmentChange;
     this.onNotify = options.onNotify;
+    if (options.initialEquipmentState) {
+      this.equipmentState = options.initialEquipmentState;
+    }
     this.render();
+  }
+
+  public setEquipmentState(nextState: PlayerEquipmentState): void {
+    this.equipmentState = nextState;
+    if (this.opened) {
+      this.render();
+    }
   }
 
   public isOpen(): boolean {
@@ -429,6 +443,7 @@ export class PlayerProfileDrawer {
         if (!Number.isInteger(idx)) return;
         const outcome = equipItemFromBag(this.equipmentState, idx);
         this.equipmentState = outcome.state;
+        this.onEquipmentChange?.(this.equipmentState);
         if (outcome.message) {
           this.onNotify?.(outcome.message);
         }
@@ -442,6 +457,7 @@ export class PlayerProfileDrawer {
         if (!slot) return;
         const outcome = unequipSlotToBag(this.equipmentState, slot);
         this.equipmentState = outcome.state;
+        this.onEquipmentChange?.(this.equipmentState);
         if (outcome.message) {
           this.onNotify?.(outcome.message);
         }

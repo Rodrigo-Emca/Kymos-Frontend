@@ -9,6 +9,7 @@ export interface DevLauncherOptions {
   onSelectMap: (map: MapDocument, options?: { isNew?: boolean }) => void;
   onOpenCharacters?: () => void;
   onOpenQuiz?: () => void;
+  onOpenWorld?: () => void;
   onExit: () => void;
 }
 
@@ -35,6 +36,7 @@ export class DevLauncherView {
   private readonly onSelectMap: (map: MapDocument, options?: { isNew?: boolean }) => void;
   private readonly onOpenCharacters?: () => void;
   private readonly onOpenQuiz?: () => void;
+  private readonly onOpenWorld?: () => void;
   private readonly onExit: () => void;
 
   private newMapModal: NewMapModal | null = null;
@@ -53,6 +55,7 @@ export class DevLauncherView {
     this.onSelectMap = options.onSelectMap;
     this.onOpenCharacters = options.onOpenCharacters;
     this.onOpenQuiz = options.onOpenQuiz;
+    this.onOpenWorld = options.onOpenWorld;
     this.onExit = options.onExit;
 
     this.render();
@@ -164,6 +167,15 @@ export class DevLauncherView {
             >
               <span aria-hidden="true">📜</span>
               <span>Test del Viajero</span>
+            </button>
+            <button
+              type="button"
+              class="dev-hud-btn dev-btn-accent"
+              data-launcher-world
+              title="Explorar el Mapa Mundi, editar nombres de continentes/regiones/pueblos, estados de lanzamiento y planos Watabou"
+            >
+              <span aria-hidden="true">🌍</span>
+              <span>Mundo y Regiones</span>
             </button>
           </div>
 
@@ -280,6 +292,12 @@ export class DevLauncherView {
       .querySelector<HTMLButtonElement>('[data-launcher-quiz]')
       ?.addEventListener('click', () => {
         this.onOpenQuiz?.();
+      });
+
+    this.root
+      .querySelector<HTMLButtonElement>('[data-launcher-world]')
+      ?.addEventListener('click', () => {
+        this.onOpenWorld?.();
       });
 
     const fileInput = this.root.querySelector<HTMLInputElement>('[data-launcher-file-input]');

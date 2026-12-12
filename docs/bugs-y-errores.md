@@ -9,6 +9,7 @@ Historial vivo de errores detectados en **Kymos-Frontend**, su causa raíz, solu
 | B-001 | `tests/audio-settings.test.ts` falló tras eliminar `src/records.ts` y renombrar la clave de storage | Media | Resuelto (03/12/2026) | `#001` |
 | B-002 | Terrenos *seamless* renderizados en negro en WebGL2 tras cambiar tamaño de `CanvasTexture` | Alta | Resuelto (03/12/2026) | `#004` |
 | B-003 | Cambios consecutivos en el Editor de Mapas no se veían en escena hasta usar Deshacer/Rehacer | Alta | Resuelto (05/12/2026) | `#004` |
+| B-004 | Pestañas del panel lateral del Editor del Mundo (`Regiones / Pueblos / Cont. / Rutas / Planos`) se solapan horizontalmente | Baja | Resuelto (09/12/2026) | `#008` |
 
 ---
 
@@ -60,3 +61,20 @@ Al finalizar el primer trazo, `MapEditorState.commitStroke()` hacía `this.worki
 
 #### 3. Solución y verificación de regresión
 Se añadió `MapEditorViewport.syncMap(map)` y parámetros `map` opcionales en `refreshTerrain(map)` y `refreshObjects(map)`, pasando siempre `this.state.getMap()` desde `DevEditorView` tanto durante el trazo como al hacer `commitStroke()`. Validado en navegador y cubierto con prueba de regresión en `tests/editor-state.test.ts` (`npm test`: 32/32 aprobados).
+
+---
+
+### B-004 - Pestañas del panel lateral del Editor del Mundo (`Regiones / Pueblos / Cont. / Rutas / Planos`) se solapan horizontalmente
+
+- **Severidad:** Baja *(UI solo-dev)*
+- **Estado:** Resuelto el 09/12/2026 en `#008` (`008-feature-editor-y-mapa-del-mundo`)
+- **Módulo afectado:** `src/styles/dev-world.css`
+
+#### 1. Síntoma y pasos para reproducir
+Al abrir `#dev-world`, las 5 pestañas del panel izquierdo (`Regiones`, `Pueblos`, `Cont.`, `Rutas`, `Planos`) exceden el ancho fijo de la columna y el texto de `Regiones` se superpone sobre `Pueblos` (`referencias/Test/Corregir botones.png`).
+
+#### 2. Causa raíz
+`.dev-world-tabs` utilizaba `grid-template-columns: repeat(5, minmax(0, 1fr))` dentro de una columna de `270px`, dejando solo `~41px` por botón frente a etiquetas como `Regiones` (`~56px`).
+
+#### 3. Solución y verificación de regresión
+Se cambió `.dev-world-tabs` a `display: flex; flex-wrap: wrap; gap: 5px;` con `.dev-world-tab { flex: 1 1 auto; min-width: max-content; white-space: nowrap; }` y se amplió ligeramente la columna izquierda a `286px`. Validado con `npm test` (`108/108`) y `npm run build`.

@@ -37,6 +37,7 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  padding-right: 52px;
 }
 
 .cc-back-btn {
@@ -659,6 +660,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
+  padding-right: 52px;
 }
 
 .quiz-brand-block {
