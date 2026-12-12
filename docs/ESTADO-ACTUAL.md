@@ -1,8 +1,8 @@
 # Estado Actual y Punto de Reanudación — Kymos
 
 > **Última actualización:** 11/12/2026  
-> **Rama activa (espejo en ambos repos):** `011-mejora-mapa-integrado-en-libro` *(nacida desde `#010`, validada en navegador, commiteada y subida a `origin`)*  
-> **Repositorios:** `Kymos-Frontend` (rama `#011` subida a `origin`) · `Kymos-Backend` (rama espejo `#011` subida a `origin`, migración + `custom_markers` aplicados en `DB_SCHEMA=dev`)  
+> **Rama activa (espejo en ambos repos):** `develop` *(integrado `#008`–`#011` como **`v0.2.0`**, en pruebas sobre `DB_SCHEMA=develop` antes de promover a `main`)*  
+> **Repositorios:** `Kymos-Frontend` (`develop` `v0.2.0`) · `Kymos-Backend` (`develop` `v0.2.0`, migración + seed aplicados en `DB_SCHEMA=develop`)  
 > **Reglas activas del usuario:**
 > - No hacer `git push` ni pasajes a `develop`/`main` de forma automática (solo cuando el usuario lo indique).
 > - **El Modo Desarrollador (`src/ui/dev-editor/`, `/#dev`, `/#dev-characters`, `/#dev-quiz`, `/#dev-world`, botón `🛠 Desarrollador`) NO pasa a Producción** (`import.meta.env.DEV`, verificado sin chunks dev en `dist/`).
