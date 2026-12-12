@@ -35,7 +35,7 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-027 | Modo Desarrollador (Solo DEV) · Botón `▶ Probar en el mapa` directo desde el Editor de Personajes | Media | `#006` | Completada (06/12/2026) |
 | T-028 | Personaje In-Game · Etiqueta opcional de nombre flotante sobre el personaje (semitransparente + resalte en hover, alternable en Pausa) | Baja | `#006` | Completada (06/12/2026) |
 | T-029 | Diseño + UI · Test del Viajero (5 preguntas + 5 cartas revelables 3D), transiciones de oscurecimiento, menú completo preservado y Editor Dev del Test (`#dev-quiz`) | Media | `#006` | Completada (07/12/2026) |
-| T-030 | Versionado + UI · Sistema de Notas de Parche / Novedades de versión in-game para notificar nuevas funciones y ajustes excepcionales de balanceo/stats | Media | Pre-Producción | Pendiente |
+| T-030 | Versionado + UI · Sistema de Notas de Parche, notificaciones en menú principal y avisos de actualización programada / mantenimiento (hora Argentina) | Alta | `#012` | Completada (11/12/2026) |
 | T-031 | Personaje In-Game · Menú contextual al hacer clic en el Personaje ("Mi Perfil" estilo Paper-Doll, Bolsa paralela, Stats `0–10` + `5`, Actividades y zoom `125%–250%` elástico) | Alta | `#006` | Completada (06/12/2026) |
 | T-032 | Pantalla Principal · Rediseño 100 % Pixel Art 16-bit (`480×270`) con atardecer rosa-dorado, montañas, pinos, robles, cabaña humeante, lago reflectante, muelle y puente | Alta | `#006` | Completada (06/12/2026) |
 | T-033 | Mundo Maestro · Editor del Mundo Escala 6 WebP (`#dev-world`), métricas exactas (`km²`/rutas), sync Supabase `dev` y Mapa del Jugador estilo *Genshin Impact* (`M`) | Alta | `#008` | Completada (08/12/2026) |
@@ -43,6 +43,8 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 | T-035 | UI Global · Botón de Pantalla Completa (`⛶`) fijo en esquina superior derecha en todas las pantallas (Web y Móvil) | Alta | `#009` | Completada (09/12/2026) |
 | T-036 | Menú Inicial · Mover botón `🛠 Desarrollador` dentro del panel `⚙ Ajustes` (conservando exclusión estricta en `develop`/`main`/Producción) | Media | `#009` | Completada (09/12/2026) |
 | T-037 | Menú General In-Game estilo *Hogwarts Legacy* en Pixel Art / Libro Antiguo (hub radial + barra superior integrando Mapa, Perfil, Inventario, Misiones y Ajustes) | Media | `#009` | Completada (09/12/2026) |
+| T-038 | Menú Principal · Flujo inteligente de 1 partida por jugador/email (Continuar deshabilitado sin partida, reordenamiento y confirmación de borrado en Nueva aventura) | Alta | `#012` | Completada (11/12/2026) |
+| T-039 | Libro In-Game + Fixes Post-Release · Igualar tamaño botón `✕` (`B-005`), automatizar versión `vX.Y.Z` desde `package.json` (`B-006`) y agregar botón visible «Salir de la partida» en el libro (`Esc`) | Alta | `#012` | Completada (11/12/2026) |
 
 ---
 
@@ -312,15 +314,14 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 
 ---
 
-### T-030 - Versionado + UI · Sistema de Notas de Parche y Novedades de Versión para Jugadores
-- **Prioridad:** Media *(indispensable antes de pasajes a Producción con jugadores reales)*
-- **Rama:** Por asignar *(Pre-Producción / Release)*
-- **Estado:** Pendiente
-- **Descripción:** Complementar el versionado SemVer (`skills/gestionar-versiones/SKILL.md` y `CHANGELOG.md`) con un mecanismo **in-game de Notas de Parche** orientado a jugadores:
-  - Definir un manifiesto versionado de novedades (`patch-notes.json` o similar, sincronizado con `package.json`) que diferencie **Nuevas funciones**, **Correcciones** y una sección especial **Balanceo de Personajes / Stats** (detallando *antes → después* y motivo).
-  - Persistir la última versión vista por el jugador (`lastSeenVersion` en almacenamiento local y futuro perfil en nube) para mostrar automáticamente un modal cálido de **"Novedades de Kymos vX.Y.Z"** la primera vez que entra tras una actualización (y permitir releerlo desde el indicador de versión / *Acerca de Kymos*).
-  - **Regla de diseño:** los ajustes en stats de personajes ya lanzados deben ser **poco frecuentes / excepcionales** para no resultar injustos con quien eligió una especie por sus atributos; cuando sean necesarios, destacar visiblemente si afectan al personaje actual del jugador.
-- **Criterio de cierre:** Modal de novedades funcional al detectar cambio de versión (`lastSeenVersion !== appVersion`), reabrible manualmente desde el menú, con soporte para destacar cambios de balanceo de especies y pruebas unitarias del comparador de versiones.
+### T-030 - Versionado + UI · Sistema de Notas de Parche, Notificaciones en Menú Principal y Avisos de Actualización Programada (Hora Argentina)
+- **Prioridad:** Alta *(registrada también como mejora `#28`)*
+- **Rama:** `012-bugfix-menu-principal-version-y-libro`
+- **Estado:** Completada el 11/12/2026 — Implementado en `src/config/release-notes.ts`, `public/release-status.json`, `src/core/services/release-status.ts` y `src/ui/title-menu/release-notes-modal.ts` (9 tests en `tests/release-status.test.ts` + `127/127` en verde).
+- **Descripción:** Complementar el versionado SemVer (`skills/gestionar-versiones/SKILL.md` y `CHANGELOG.md`) con un mecanismo in-game en el menú principal para:
+  - Mostrar notificaciones / modal de **Notas de la Versión** (`patch-notes.json` sincronizado con `package.json`), diferenciando *Nuevas funciones*, *Correcciones* y *Balanceo de Personajes / Stats*, abriéndose automáticamente una vez al detectar nueva versión y reabrible desde el menú.
+  - Soportar **avisos de actualización programada / ventana de mantenimiento en hora Argentina (`ART / UTC-3`)**: antes de la ventana muestra fecha y hora del pasaje a Producción; durante la ventana mantiene visible el menú principal pero bloquea **Iniciar aventura** / **Continuar viaje** mostrando **«Actualización de versión en progreso»**.
+- **Criterio de cierre:** Modal de notas de versión + ventana de mantenimiento testeados con pruebas unitarias de fechas/versiones y validados en navegador.
 
 ---
 
@@ -387,3 +388,24 @@ Tablero vivo de tareas planificadas, en curso y completadas de **Kymos-Frontend*
 - **Estado:** Completada el 09/12/2026 — «Guía del Viajero» implementada (`src/core/world/game-menu.ts`, `game-menu.view.ts`, `game-menu-sections.ts`, `game-menu.css`) con portada radial en cuero antiguo, barra superior `Q`/`E`, Mapa del Mundo embebido y pruebas unitarias (`tests/game-menu.test.ts`, `111/111` en verde).
 - **Descripción:** Unificar las pantallas del jugador en partida (Mapa del Mundo, Mi Perfil / Equipamiento, Inventario / Bolsa, Libro de Misiones, Colecciones, Talentos/Actividades, Correo y Ajustes) bajo un **Menú General inmersivo a pantalla completa** inspirado en el libro guía de *Hogwarts Legacy* (`referencias/Test/Hogwarts legacy ejemplo1.png` y `Hogwarts legacy ejemplo2.png`), adaptado íntegramente a la identidad **Soft Pixel Art / libro antiguo cálido** de Kymos (hub radial inicial + barra superior de pestañas para saltar entre secciones sin salir del libro).
 - **Criterio de cierre:** Navegación completa entre pestañas (incluyendo el Mapa del Mundo inmersivo como sección integrada) con soporte mouse, teclado y táctil a 60 FPS.
+
+---
+
+### T-038 - Menú Principal · Flujo Inteligente y Regla de 1 Partida por Jugador/Email
+- **Prioridad:** Alta *(mejora `#29`)*
+- **Rama:** `012-bugfix-menu-principal-version-y-libro`
+- **Estado:** Completada el 11/12/2026 — Implementado en `src/core/services/title-menu-state.ts`, `src/ui/title-menu/new-adventure-confirm-modal.ts`, `src/ui/title-menu/title-menu.controller.ts` y `src/main.ts` (4 tests en `tests/title-menu-state.test.ts` + `127/127` en verde).
+- **Descripción:** Si no existe partida creada, deshabilitar **Continuar viaje**. Cuando ya hay una partida iniciada, mover **Continuar viaje** al primer lugar, renombrar el botón secundario a **Iniciar nueva aventura** y mostrar una alerta de confirmación advirtiendo que se borrará la partida y el personaje anterior (regla de 1 sola partida por jugador/email).
+- **Criterio de cierre:** Ambos estados verificados con pruebas y validación visual en navegador, incluyendo confirmación/cancelación segura al iniciar nueva aventura.
+
+---
+
+### T-039 - Fixes Post-Release `v0.2.0` (`B-005`, `B-006`) y Botón «Salir de la partida» en el Libro (`Esc`)
+- **Prioridad:** Alta *(mejoras `#04`, `#30` y bugs `B-005`, `B-006`)*
+- **Rama:** `012-bugfix-menu-principal-version-y-libro`
+- **Estado:** Completada el 11/12/2026 — Botón `✕` igualado a `40×40px` (`B-005`), botón «Salir de la partida» visible en Portada y barra del libro (`#30`) y versión automática desde `package.json` (`src/config/app-version.ts`, `B-006` / `#04`), validado con `127/127` tests y `npm run build` (`dist_dev_files=0`).
+- **Descripción:**
+  1. Igualar el tamaño del botón `✕` de cierre en la barra superior de la Guía del Viajero (`40×40px`, `B-005`) al del botón global de pantalla completa (`⛶`).
+  2. Automatizar la versión visible en el menú principal (`Kymos · vX.Y.Z`) directamente desde `package.json` (`B-006` / mejora `#04`).
+  3. Incorporar un botón directo e intuitivo de **«Salir de la partida»** en la pantalla general del libro abierto (`Esc`, junto a `✕`/`⛶` y en la portada, mejora `#30`).
+- **Criterio de cierre:** Versión sincronizada automáticamente con `package.json`, botones alineados y retorno al menú principal en 1 clic desde la pantalla general del libro.

@@ -281,7 +281,7 @@ export class GameMenuView {
     }
 
     this.topbarHostEl.classList.remove('hidden');
-    this.topbarHostEl.innerHTML = renderGameMenuTopbar(this.mode);
+    this.topbarHostEl.innerHTML = renderGameMenuTopbar(this.mode, this.options.exitLabel);
 
     if (this.mode === 'mapa') {
       this.visitedMapOnce = true;

@@ -29,3 +29,4 @@
 * [09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero.md](./09%20-%20UX%20Global%20Fullscreen%2C%20Ajustes%20Dev%20y%20Men%C3%BA%20General%20Gu%C3%ADa%20del%20Viajero.md)
 * [10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones.md](./10%20-%20Mapa%20Libre%20del%20Jugador%2C%20Libro%20Antiguo%20con%20%C3%8Dndice%20Lateral%20y%20Diario%20de%20Misiones.md)
 * [11 - Atlas Integrado en el Libro Guía del Viajero.md](./11%20-%20Atlas%20Integrado%20en%20el%20Libro%20Gu%C3%ADa%20del%20Viajero.md)
+* [12 - Fixes Post-Release, Menú Principal Inteligente, Notas de Versión y Salida del Libro.md](./12%20-%20Fixes%20Post-Release%2C%20Men%C3%BA%20Principal%20Inteligente%2C%20Notas%20de%20Versi%C3%B3n%20y%20Salida%20del%20Libro.md)
