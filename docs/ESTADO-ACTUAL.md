@@ -1,8 +1,8 @@
 # Estado Actual y Punto de Reanudación — Kymos
 
 > **Última actualización:** 11/12/2026  
-> **Rama activa (espejo en ambos repos):** `009-mejora-ux-global-y-menu-general` *(nacida desde `#008`, validada en navegador y commiteada)*  
-> **Repositorios:** `Kymos-Frontend` (rama `#009` · `#008` ya subida a `origin`) · `Kymos-Backend` (rama espejo `#009` · `#008` ya subida a `origin`, migración + `custom_markers` aplicados en `DB_SCHEMA=dev`)  
+> **Rama activa (espejo en ambos repos):** `010-mejora-mapa-libre-y-libro-guia` *(nacida desde `#009`, validada en navegador y commiteada)*  
+> **Repositorios:** `Kymos-Frontend` (rama `#010` · `#009` commiteada localmente `0499015` · `#008` subida a `origin`) · `Kymos-Backend` (rama espejo `#010` · `#008` subida a `origin`, migración + `custom_markers` aplicados en `DB_SCHEMA=dev`)  
 > **Reglas activas del usuario:**
 > - No hacer `git push` ni pasajes a `develop`/`main` de forma automática (solo cuando el usuario lo indique).
 > - **El Modo Desarrollador (`src/ui/dev-editor/`, `/#dev`, `/#dev-characters`, `/#dev-quiz`, `/#dev-world`, botón `🛠 Desarrollador`) NO pasa a Producción** (`import.meta.env.DEV`, verificado sin chunks dev en `dist/`).
@@ -38,21 +38,27 @@
 - **Panel `⚙ Ajustes` en pantalla inicial (`T-036`):** modal con Audio, Cámara, HUD y Pantalla; el acceso `🛠 Desarrollador` vive ahora únicamente dentro de `Ajustes` en entorno local `import.meta.env.DEV` (`dist_dev_count = 0`).
 - **Menú General In-Game («Guía del Viajero», `T-037`):** portada radial en cuero antiguo estilo *Hogwarts Legacy* en Pixel Art (`Esc` / `📖`) + barra superior con `Q`/`E` para recorrer 9 secciones (*Equipo* `P`, *Inventario* `I`, *Actividades*, *Colecciones*, *Desafíos*, *Mapa del Mundo* `M` embebido nativamente, *Misiones* `J`, *Correo* y *Ajustes*).
 
-### 5. Calidad verificada al checkpoint
+### 5. Mejora `#010` — Mapa Libre, Libro Antiguo con Índice Lateral y Diario de Misiones (`#24`, `#25`, `#26` Parte 1)
+- **Mapa del Jugador libre (`#24`):** paneo libre con mouse sobre todo el atlas oscurecido bajo niebla manteniendo el rango de zoom original (`~75%–115%`) + botón **`⌖ Origen`** para volver al asentamiento inicial del jugador.
+- **Libro antiguo «Guía del Viajero» (`#25`):** mayor altura/tamaño llenando el viewport (todas las secciones no-mapa —incluyendo `Equipo`, `Inventario`, `Actividades` y `Colecciones`— dentro del libro de 2 páginas sin huecos vacíos), encuadernación de cuero, pergamino degradado/envejecido, **lengüetas laterales izquierdas sobresalientes solo con iconos grandes** y **efecto 3D de paso de página** al pasar de sección (+ transición cálida de oscurecimiento/iluminación hacia Portada/Mapa).
+- **Diario de Misiones en 2 páginas (`#26` Parte 1):** página izquierda con **6 Capítulos** (uno por cada continente del atlas) y sus misiones clicables; página derecha con `Capítulo X · Misión Y: <Título>`, viñeta ilustrada SVG por continente, relato, instrucciones paso a paso y recompensas. **Desafíos** permanece separado hasta confirmar su evolución a Árbol de Tecnologías.
+
+### 6. Calidad verificada al checkpoint
 - **`Kymos-Backend`:** `10/10` tests en memoria (`npm test`), `npm run check` en verde y migración `custom_markers` aplicada en Supabase `dev`.
-- **`Kymos-Frontend`:** `15/15` archivos · **`111/111` tests en verde** (`npm test`) y `npm run build` limpio (`dist_dev_count = 0`).
+- **`Kymos-Frontend`:** `15/15` archivos · **`113/113` tests en verde** (`npm test`) y `npm run build` limpio (`dist_dev_count = 0`).
 
 ---
 
-## Para continuar tras `#009`
-- **Mejoras inmediatas registradas (`#24`, `#25`, `#26` en `mejoras-e-issues.md`):** paneo libre del Mapa del Jugador con botón de recentrar, rediseño del libro «Guía del Viajero» a mayor tamaño/acabado antiguo con índice lateral de pestañas sobresalientes y Diario de Misiones en 2 páginas por Capítulos continentales (dejando pendiente confirmar la evolución de Desafíos a Árbol de Tecnologías).
+## Para continuar tras `#010`
+- Validar en navegador (`http://localhost:5173/`) el paneo libre del Mapa (`⌖ Origen`), el libro antiguo alto con pestañas laterales sobresalientes y el Diario de Misiones de 6 capítulos, y definir la parte 2 de `#26` (mover Hitos a Misiones y reemplazar `Desafíos` por el Árbol de Tecnologías / Habilidades).
 - **Personajes pendientes (`T-026`):** queda explícitamente anotado que aún faltan completar **25 híbridos jugables** de la Matriz 9×9 (`20/45` completados: `9/9` especies puras ocultas + `11/36` híbridos jugables). Se retomará más adelante en una **rama dedicada**.
 - **Pendiente para antes del futuro pasaje a `develop`/`main` (`v0.2.0`):** aplicar `sql/001_world_atlas.sql` y `seed-world.js` en `develop` / `public` cuando corresponda, y activar `gestionar-versiones` (SemVer + `CHANGELOG.md` + notas de versión).
 
 ---
 
 ## Referencias rápidas
-- Hito Frontend `#009` (en curso): [09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero.md](./09%20-%20UX%20Global%20Fullscreen%2C%20Ajustes%20Dev%20y%20Men%C3%BA%20General%20Gu%C3%ADa%20del%20Viajero.md)
+- Hito Frontend `#010` (en curso): [10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones.md](./10%20-%20Mapa%20Libre%20del%20Jugador%2C%20Libro%20Antiguo%20con%20%C3%8Dndice%20Lateral%20y%20Diario%20de%20Misiones.md)
+- Hito Frontend `#009`: [09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero.md](./09%20-%20UX%20Global%20Fullscreen%2C%20Ajustes%20Dev%20y%20Men%C3%BA%20General%20Gu%C3%ADa%20del%20Viajero.md)
 - Hito Frontend `#008` (en curso): [08 - Editor del Mundo, Métricas Reales, Rutas de Viaje y Mapa del Jugador.md](./08%20-%20Editor%20del%20Mundo%2C%20M%C3%A9tricas%20Reales%2C%20Rutas%20de%20Viaje%20y%20Mapa%20del%20Jugador.md)
 - Hito Backend `#008` (en curso): [../../Kymos-Backend/docs/04 - Atlas del Mundo en Supabase, Rutas en km y API de Viajes.md](../../Kymos-Backend/docs/04%20-%20Atlas%20del%20Mundo%20en%20Supabase%2C%20Rutas%20en%20km%20y%20API%20de%20Viajes.md)
 - Tablero de tareas Frontend: [tareas-pendientes.md](./tareas-pendientes.md)

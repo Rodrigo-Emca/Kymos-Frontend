@@ -10,6 +10,8 @@ import {
   computeGuideProgress,
   cycleGameMenuSection,
   getGameMenuSectionMeta,
+  isBookSpreadSection,
+  resolveMenuTransition,
 } from '../src/core/world';
 
 describe('Menú General In-Game («Guía del Viajero», T-037)', () => {
@@ -71,5 +73,50 @@ describe('Menú General In-Game («Guía del Viajero», T-037)', () => {
     expect(progressed.challengesPercent).toBeGreaterThan(initial.challengesPercent);
     expect(progressed.quests.find((q) => q.id === 'quest-map')?.completed).toBe(true);
     expect(progressed.collections.find((c) => c.id === 'col-notes')?.discovered).toBe(3);
+  });
+
+  it('estructura el Libro de Misiones en 6 capítulos continentales con instrucciones y recompensas', () => {
+    const profile = createPlayerCharacterProfile({
+      name: 'Bram',
+      gender: 'masculino',
+      speciesId: getDefaultPlayableCharacter().id,
+    });
+    const snapshot = computeGuideProgress({
+      profile,
+      equipment: createStarterEquipmentState(),
+      activeMapName: 'Parcela Inicial del Valle',
+      discoveredSettlements: 1,
+      customMarkersCount: 0,
+      visitedMapOnce: false,
+    });
+
+    expect(snapshot.questChapters).toHaveLength(6);
+    expect(snapshot.questChapters[0].unlocked).toBe(true);
+    expect(snapshot.questChapters[0].continentId).toBe('cont-noroeste');
+
+    const trident = snapshot.quests.find((q) => q.id === 'quest-trident');
+    expect(trident).toBeDefined();
+    expect(trident?.chapterNumber).toBe(4);
+    expect(trident?.title).toContain('tridente');
+
+    for (const q of snapshot.quests) {
+      expect(q.instructions.length).toBeGreaterThan(0);
+      expect(q.rewards.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('resuelve transición 3D de paso de página entre vistas de libro y fade con Portada/Mapa', () => {
+    expect(isBookSpreadSection('actividades')).toBe(true);
+    expect(isBookSpreadSection('colecciones')).toBe(true);
+    expect(isBookSpreadSection('mapa')).toBe(false);
+    expect(isBookSpreadSection('hub')).toBe(false);
+
+    expect(resolveMenuTransition('equipo', 'inventario')).toBe('turn-forward');
+    expect(resolveMenuTransition('misiones', 'actividades')).toBe('turn-backward');
+    expect(resolveMenuTransition('ajustes', 'equipo', 1)).toBe('turn-forward');
+    expect(resolveMenuTransition('equipo', 'ajustes', -1)).toBe('turn-backward');
+    expect(resolveMenuTransition('equipo', 'mapa')).toBe('fade');
+    expect(resolveMenuTransition('hub', 'colecciones')).toBe('fade');
+    expect(resolveMenuTransition('misiones', 'misiones')).toBe('none');
   });
 });

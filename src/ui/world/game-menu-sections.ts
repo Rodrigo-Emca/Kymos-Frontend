@@ -22,9 +22,11 @@ import type { AudioSettings } from '../../core/services/audio-settings';
 import {
   GAME_MENU_SECTIONS,
   type GameMenuSectionId,
+  type GameMenuTransitionKind,
   type GuideProgressSnapshot,
   type PublishedMapEntry,
 } from '../../core/world';
+import { renderOpenBookSpread, renderQuestIllustrationSvg } from './game-menu-book';
 
 export type InventoryFilter = 'all' | 'equipment' | 'misc';
 
@@ -32,7 +34,10 @@ export interface GameMenuRenderContext {
   profile: PlayerCharacterProfile;
   equipment: PlayerEquipmentState;
   progress: GuideProgressSnapshot;
+  pageTransition: GameMenuTransitionKind;
   inventoryFilter: InventoryFilter;
+  selectedQuestChapterId: string;
+  selectedQuestId: string;
   selectedMailId: string;
   readMailIds: ReadonlySet<string>;
   activeMapName: string;
@@ -119,8 +124,11 @@ export function renderGameMenuHub(ctx: GameMenuRenderContext): string {
     `;
   };
 
+  const hubStageCls =
+    ctx.pageTransition === 'fade' ? 'gmenu-hub-stage gmenu-transition-fade-in' : 'gmenu-hub-stage';
+
   return `
-    <div class="gmenu-hub-stage">
+    <div class="${hubStageCls}">
       <div class="gmenu-hub-book-cover" role="navigation" aria-label="Portada de la Guía del Viajero">
         <div class="gmenu-book-rays" aria-hidden="true"></div>
         <div class="gmenu-book-spine" aria-hidden="true"></div>
@@ -311,66 +319,105 @@ export function renderEquipmentPage(ctx: GameMenuRenderContext): string {
     `;
   }).join('');
 
-  return `
-    <div class="gmenu-spread">
-      <section class="gmenu-page">
-        <div class="gmenu-page-head">
-          <div>
-            <span class="gmenu-page-kicker">PERFIL DEL VIAJERO</span>
-            <h2>${escapeMenuHtml(ctx.profile.name)}</h2>
-            <p class="gmenu-page-sub">${escapeMenuHtml(ctx.profile.latinSpeciesName)} · ${escapeMenuHtml(ctx.profile.commonSpeciesName)} · ${escapeMenuHtml(getGenderLabel(ctx.profile.gender))}</p>
-          </div>
-          <button type="button" class="gmenu-parchment-btn" data-gmenu-open="inventario">
-            🎒 Abrir Bolsa (${bagCount}/${bagCap})
-          </button>
-        </div>
+  const equippedCount = Object.values(ctx.equipment.equipped).filter(Boolean).length;
+  const totalBasePoints = CHARACTER_STAT_LIST.reduce((acc, m) => acc + effective[m.key].base, 0);
+  const totalBonusPoints = CHARACTER_STAT_LIST.reduce((acc, m) => acc + effective[m.key].bonus, 0);
+  const topStats = [...CHARACTER_STAT_LIST]
+    .sort((a, b) => effective[b.key].total - effective[a.key].total)
+    .slice(0, 3)
+    .map((m) => `${m.label} (${effective[m.key].total})`)
+    .join(' · ');
 
-        <div class="gmenu-paperdoll-layout">
-          <div class="gmenu-gear-col">
-            ${renderSlot('head')}
-            ${renderSlot('body')}
-            ${renderSlot('feet')}
-          </div>
-          <div class="gmenu-portrait-pedestal">
-            <img
-              src="${escapeMenuHtml(ctx.profile.portraitUrl)}"
-              alt="${escapeMenuHtml(ctx.profile.latinSpeciesName)}"
-              width="148"
-              height="148"
-              draggable="false"
-            />
-            <span class="gmenu-pedestal-caption">Clic en una ranura para devolver a la bolsa</span>
-          </div>
-          <div class="gmenu-gear-col">
-            ${renderSlot('hand')}
-            ${renderSlot('accessory')}
-            ${renderSlot('bag')}
-          </div>
-        </div>
-      </section>
+  const leftPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">PERFIL DEL VIAJERO</span>
+        <h2>${escapeMenuHtml(ctx.profile.name)}</h2>
+        <p class="gmenu-page-sub">${escapeMenuHtml(ctx.profile.latinSpeciesName)} · ${escapeMenuHtml(ctx.profile.commonSpeciesName)} · ${escapeMenuHtml(getGenderLabel(ctx.profile.gender))}</p>
+      </div>
+      <button type="button" class="gmenu-parchment-btn" data-gmenu-open="inventario">
+        🎒 Abrir Bolsa (${bagCount}/${bagCap})
+      </button>
+    </div>
 
-      <section class="gmenu-page">
-        <div class="gmenu-page-head">
-          <div>
-            <span class="gmenu-page-kicker">ATRIBUTOS EFECTIVOS</span>
-            <h2>Estadísticas</h2>
-            <p class="gmenu-page-sub">Escala 0–${NATURAL_STAT_MAX} natural + hasta +${EQUIPMENT_EXTRA_STAT_MAX} extra por equipamiento</p>
-          </div>
-          <button type="button" class="gmenu-parchment-btn" data-gmenu-open="actividades">
-            🌿 Ver Bonus
-          </button>
-        </div>
+    <div class="gmenu-paperdoll-layout">
+      <div class="gmenu-gear-col">
+        ${renderSlot('head')}
+        ${renderSlot('body')}
+        ${renderSlot('feet')}
+      </div>
+      <div class="gmenu-portrait-pedestal">
+        <img
+          src="${escapeMenuHtml(ctx.profile.portraitUrl)}"
+          alt="${escapeMenuHtml(ctx.profile.latinSpeciesName)}"
+          width="172"
+          height="172"
+          draggable="false"
+        />
+        <span class="gmenu-pedestal-species">${escapeMenuHtml(ctx.profile.latinSpeciesName)}</span>
+        <span class="gmenu-pedestal-caption">Clic en una ranura para devolver a la bolsa</span>
+      </div>
+      <div class="gmenu-gear-col">
+        ${renderSlot('hand')}
+        ${renderSlot('accessory')}
+        ${renderSlot('bag')}
+      </div>
+    </div>
 
-        <div class="gmenu-stats-list">${statsHtml}</div>
-      </section>
+    <div class="gmenu-page-footnote-box">
+      <div class="gmenu-footnote-metric">
+        <span>Ranuras equipadas</span>
+        <strong>${equippedCount} / ${EQUIPMENT_SLOTS.length}</strong>
+      </div>
+      <div class="gmenu-footnote-metric">
+        <span>Capacidad de bolsa</span>
+        <strong>${bagCount} / ${bagCap} huecos</strong>
+      </div>
+      <div class="gmenu-footnote-metric">
+        <span>Fortalezas destacadas</span>
+        <strong>${escapeMenuHtml(topStats)}</strong>
+      </div>
     </div>
   `;
+
+  const rightPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">ATRIBUTOS EFECTIVOS</span>
+        <h2>Estadísticas</h2>
+        <p class="gmenu-page-sub">Escala 0–${NATURAL_STAT_MAX} natural + hasta +${EQUIPMENT_EXTRA_STAT_MAX} extra por equipamiento</p>
+      </div>
+      <button type="button" class="gmenu-parchment-btn" data-gmenu-open="actividades">
+        🌿 Ver Bonus
+      </button>
+    </div>
+
+    <div class="gmenu-stats-list gmenu-stats-list-tall">${statsHtml}</div>
+
+    <div class="gmenu-page-footnote-box">
+      <div class="gmenu-footnote-metric">
+        <span>Atributos base</span>
+        <strong>${totalBasePoints} pts</strong>
+      </div>
+      <div class="gmenu-footnote-metric">
+        <span>Bonus de equipo</span>
+        <strong>${totalBonusPoints >= 0 ? `+${totalBonusPoints}` : totalBonusPoints} pts</strong>
+      </div>
+      <div class="gmenu-footnote-metric">
+        <span>Total efectivo</span>
+        <strong>${totalBasePoints + totalBonusPoints} pts</strong>
+      </div>
+    </div>
+  `;
+
+  return renderOpenBookSpread('equipo', leftPageHtml, rightPageHtml, '', ctx.pageTransition);
 }
 
 export function renderInventoryPage(ctx: GameMenuRenderContext): string {
   const bagCap = getBagCapacity(ctx.equipment);
   const bagCount = ctx.equipment.bagItems.length;
   const bagName = ctx.equipment.equipped.bag?.name ?? 'Bolsa de Viajero';
+  const fillPct = Math.min(100, Math.round((bagCount / Math.max(1, bagCap)) * 100));
 
   const indexedItems = ctx.equipment.bagItems
     .map((item, idx) => ({ item, idx }))
@@ -384,8 +431,19 @@ export function renderInventoryPage(ctx: GameMenuRenderContext): string {
       return true;
     });
 
+  const emptySlotsCount = ctx.inventoryFilter === 'all' ? Math.max(0, bagCap - bagCount) : 0;
+  const emptySlotsHtml = Array.from({ length: emptySlotsCount }, (_, idx) => {
+    const slotNum = bagCount + idx + 1;
+    return `
+      <div class="gmenu-inv-empty-slot" aria-hidden="true">
+        <span>Hueco ${slotNum}</span>
+        <small>Disponible</small>
+      </div>
+    `;
+  }).join('');
+
   const cardsHtml =
-    indexedItems.length === 0
+    indexedItems.length === 0 && emptySlotsCount === 0
       ? `<div class="gmenu-empty-note">No hay objetos en esta categoría dentro de tu bolsa.</div>`
       : indexedItems
           .map(({ item, idx }) => {
@@ -408,115 +466,260 @@ export function renderInventoryPage(ctx: GameMenuRenderContext): string {
               </button>
             `;
           })
-          .join('');
+          .join('') + emptySlotsHtml;
 
-  return `
-    <div class="gmenu-single-book">
-      <div class="gmenu-page-head">
-        <div>
-          <span class="gmenu-page-kicker">INVENTARIO DEL VIAJERO</span>
-          <h2>🎒 ${escapeMenuHtml(bagName)}</h2>
-          <p class="gmenu-page-sub">${bagCount} de ${bagCap} huecos ocupados · Haz clic en cualquier prenda o herramienta para equiparla al instante.</p>
+  const wornSlotsHtml = EQUIPMENT_SLOTS.map((slotMeta) => {
+    const item = ctx.equipment.equipped[slotMeta.id];
+    const mods = item ? formatItemModifiersSummary(item.statModifiers) : 'Sin equipar';
+    return `
+      <button
+        type="button"
+        class="gmenu-inv-worn-row ${item ? 'is-filled' : 'is-empty'}"
+        data-gmenu-unequip="${slotMeta.id}"
+        title="${escapeMenuHtml(
+          item
+            ? `${item.name} (${mods})${item.locked ? '' : ' · Clic para guardar en la bolsa'}`
+            : `${slotMeta.label}: vacío`
+        )}"
+      >
+        <span class="gmenu-inv-worn-icon" aria-hidden="true">${item ? item.icon : slotMeta.icon}</span>
+        <div class="gmenu-inv-worn-meta">
+          <small>${escapeMenuHtml(slotMeta.label)}</small>
+          <strong>${item ? escapeMenuHtml(item.name) : 'Ranura vacía'}</strong>
         </div>
-        <div class="gmenu-filter-pills" role="group" aria-label="Filtrar inventario">
-          <button type="button" class="gmenu-filter-pill ${ctx.inventoryFilter === 'all' ? 'is-active' : ''}" data-gmenu-inv-filter="all">Todos (${bagCount})</button>
-          <button type="button" class="gmenu-filter-pill ${ctx.inventoryFilter === 'equipment' ? 'is-active' : ''}" data-gmenu-inv-filter="equipment">Equipo</button>
-          <button type="button" class="gmenu-filter-pill ${ctx.inventoryFilter === 'misc' ? 'is-active' : ''}" data-gmenu-inv-filter="misc">Recolección</button>
-        </div>
+        <span class="gmenu-inv-worn-mod">${escapeMenuHtml(mods)}</span>
+      </button>
+    `;
+  }).join('');
+
+  const leftPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">INVENTARIO DEL VIAJERO</span>
+        <h2>🎒 ${escapeMenuHtml(bagName)}</h2>
+        <p class="gmenu-page-sub">Haz clic en cualquier prenda o herramienta para equiparla al instante.</p>
       </div>
+      <div class="gmenu-filter-pills" role="group" aria-label="Filtrar inventario">
+        <button type="button" class="gmenu-filter-pill ${ctx.inventoryFilter === 'all' ? 'is-active' : ''}" data-gmenu-inv-filter="all">Todos (${bagCount})</button>
+        <button type="button" class="gmenu-filter-pill ${ctx.inventoryFilter === 'equipment' ? 'is-active' : ''}" data-gmenu-inv-filter="equipment">Equipo</button>
+        <button type="button" class="gmenu-filter-pill ${ctx.inventoryFilter === 'misc' ? 'is-active' : ''}" data-gmenu-inv-filter="misc">Recolección</button>
+      </div>
+    </div>
 
-      <div class="gmenu-inv-grid">${cardsHtml}</div>
+    <div class="gmenu-bag-capacity-bar">
+      <div class="gmenu-bag-capacity-head">
+        <span>Espacio utilizado</span>
+        <strong>${bagCount} / ${bagCap} huecos (${fillPct}%)</strong>
+      </div>
+      <div class="gmenu-progress-bar is-parchment">
+        <div class="gmenu-progress-fill" style="width:${fillPct}%"></div>
+      </div>
+    </div>
+
+    <div class="gmenu-inv-grid gmenu-inv-grid-book">${cardsHtml}</div>
+  `;
+
+  const rightPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">ATAVÍO ACTUAL</span>
+        <h2>⚔️ Equipamiento Puesto</h2>
+        <p class="gmenu-page-sub">Pulsa una ranura equipada para devolver el objeto a tu bolsa.</p>
+      </div>
+      <button type="button" class="gmenu-parchment-btn" data-gmenu-open="equipo">
+        Ver Perfil Completo
+      </button>
+    </div>
+
+    <div class="gmenu-inv-worn-list">${wornSlotsHtml}</div>
+
+    <div class="gmenu-page-footnote-box">
+      <div class="gmenu-footnote-metric">
+        <span>Bolsa equipada</span>
+        <strong>${escapeMenuHtml(bagName)}</strong>
+      </div>
+      <div class="gmenu-footnote-metric">
+        <span>Huecos libres</span>
+        <strong>${Math.max(0, bagCap - bagCount)} disponibles</strong>
+      </div>
     </div>
   `;
+
+  return renderOpenBookSpread('inventario', leftPageHtml, rightPageHtml, '', ctx.pageTransition);
 }
 
 export function renderActivitiesPage(ctx: GameMenuRenderContext): string {
   const effective = computeEffectiveStats(ctx.profile.baseStats, ctx.equipment);
   const groups = computeActivityBonuses(effective);
-  const accents = ['#4f6d9a', '#b8763e', '#7b548f', '#4e8078', '#688a4f'];
+  const accents = ['#496a91', '#b36b32', '#7a528e', '#3f7970', '#5e8247'];
 
-  const cardsHtml = groups
-    .map((group, index) => {
-      const accent = accents[index % accents.length];
-      const boostedCount = group.items.filter((i) => i.isBoosted).length;
-      const rowsHtml = group.items
-        .map(
-          (item) => `
-            <div class="gmenu-tarot-row ${item.isBoosted ? 'is-boosted' : ''}" title="${escapeMenuHtml(item.detail)}">
-              <span>${escapeMenuHtml(item.label)} <em>${escapeMenuHtml(item.statShortLabel)}</em></span>
-              <strong>${escapeMenuHtml(item.valueText)}</strong>
-            </div>
-          `
-        )
-        .join('');
+  const totalItems = groups.reduce((acc, g) => acc + g.items.length, 0);
+  const totalBoosted = groups.reduce(
+    (acc, g) => acc + g.items.filter((i) => i.isBoosted).length,
+    0
+  );
 
-      return `
-        <article class="gmenu-tarot-card" style="--tarot-accent: ${accent};">
-          <div class="gmenu-tarot-banner">
-            <span class="gmenu-tarot-icon" aria-hidden="true">${group.icon}</span>
-            <h3>${escapeMenuHtml(group.title.toUpperCase())}</h3>
-            <span class="gmenu-tarot-count">${boostedCount} / ${group.items.length} potenciados</span>
+  const renderGroupCard = (group: (typeof groups)[number], index: number): string => {
+    const accent = accents[index % accents.length];
+    const boostedCount = group.items.filter((i) => i.isBoosted).length;
+    const rowsHtml = group.items
+      .map(
+        (item) => `
+          <div class="gmenu-folio-row ${item.isBoosted ? 'is-boosted' : ''}" title="${escapeMenuHtml(item.detail)}">
+            <span>${escapeMenuHtml(item.label)} <em>${escapeMenuHtml(item.statShortLabel)}</em></span>
+            <strong>${escapeMenuHtml(item.valueText)}</strong>
           </div>
-          <div class="gmenu-tarot-body">${rowsHtml}</div>
-        </article>
-      `;
-    })
+        `
+      )
+      .join('');
+
+    return `
+      <article class="gmenu-folio-card" style="--folio-accent: ${accent};">
+        <header class="gmenu-folio-card-head">
+          <div class="gmenu-folio-card-title">
+            <span class="gmenu-folio-card-icon" aria-hidden="true">${group.icon}</span>
+            <h3>${escapeMenuHtml(group.title)}</h3>
+          </div>
+          <span class="gmenu-folio-card-badge">${boostedCount}/${group.items.length} bonus</span>
+        </header>
+        <div class="gmenu-folio-card-body">${rowsHtml}</div>
+      </article>
+    `;
+  };
+
+  const splitAt = Math.ceil(groups.length / 2);
+  const leftCardsHtml = groups
+    .slice(0, splitAt)
+    .map((g, i) => renderGroupCard(g, i))
+    .join('');
+  const rightCardsHtml = groups
+    .slice(splitAt)
+    .map((g, i) => renderGroupCard(g, splitAt + i))
     .join('');
 
-  return `
-    <div class="gmenu-dark-book-stage">
-      <div class="gmenu-dark-book-head">
-        <div>
-          <span class="gmenu-page-kicker is-gold">OFICIOS Y TALENTOS DEL VIAJERO</span>
-          <h2>Actividades y Bonus en Vivo</h2>
-          <p>Derivados de tus atributos base y tu equipamiento actual. Equipa mejoras para potenciar cada especialidad.</p>
-        </div>
-        <button type="button" class="gmenu-pill-btn" data-gmenu-open="equipo">⚔️ Ajustar Equipo</button>
+  const leftPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">OFICIOS Y TALENTOS DEL VIAJERO</span>
+        <h2>🌿 Actividades y Bonus</h2>
+        <p class="gmenu-page-sub">Modificadores activos derivados de tus 8 atributos y tu equipamiento.</p>
       </div>
-      <div class="gmenu-tarot-grid">${cardsHtml}</div>
+    </div>
+    <div class="gmenu-folio-stack">${leftCardsHtml}</div>
+  `;
+
+  const rightPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">ESPECIALIDADES EN VIVO</span>
+        <h2>Maestrías del Valle</h2>
+        <p class="gmenu-page-sub">Equipa prendas, accesorios y herramientas para potenciar cada oficio.</p>
+      </div>
+      <button type="button" class="gmenu-parchment-btn" data-gmenu-open="equipo">
+        ⚔️ Ajustar Equipo
+      </button>
+    </div>
+    <div class="gmenu-folio-stack">${rightCardsHtml}</div>
+    <div class="gmenu-page-footnote-box">
+      <div class="gmenu-footnote-metric">
+        <span>Oficios catalogados</span>
+        <strong>${groups.length} ramas · ${totalItems} bonos</strong>
+      </div>
+      <div class="gmenu-footnote-metric">
+        <span>Potenciados por equipo</span>
+        <strong>${totalBoosted} de ${totalItems} activos</strong>
+      </div>
     </div>
   `;
+
+  return renderOpenBookSpread('actividades', leftPageHtml, rightPageHtml, '', ctx.pageTransition);
 }
 
 export function renderCollectionsPage(ctx: GameMenuRenderContext): string {
-  const cardsHtml = ctx.progress.collections
-    .map((card) => {
-      const pct = Math.min(100, Math.round((card.discovered / Math.max(1, card.total)) * 100));
-      return `
-        <article class="gmenu-tarot-card gmenu-collection-card" style="--tarot-accent: ${card.accent};">
-          <div class="gmenu-tarot-banner">
-            <span class="gmenu-tarot-icon" aria-hidden="true">${card.icon}</span>
-            <h3>${escapeMenuHtml(card.title.toUpperCase())}</h3>
-            <span class="gmenu-tarot-count">${card.discovered} / ${card.total}</span>
-          </div>
-          <div class="gmenu-tarot-body">
-            <p class="gmenu-collection-detail">${escapeMenuHtml(card.detail)}</p>
-            <div class="gmenu-progress-bar">
-              <div class="gmenu-progress-fill" style="width: ${pct}%"></div>
-            </div>
-            <span class="gmenu-collection-pct">${pct}% registrado</span>
-          </div>
-        </article>
-      `;
-    })
-    .join('');
+  const cols = ctx.progress.collections;
+  const totalDiscovered = cols.reduce((acc, c) => acc + c.discovered, 0);
+  const totalEntries = cols.reduce((acc, c) => acc + c.total, 0);
+  const overallPct = Math.min(100, Math.round((totalDiscovered / Math.max(1, totalEntries)) * 100));
 
-  return `
-    <div class="gmenu-dark-book-stage">
-      <div class="gmenu-dark-book-head">
-        <div>
-          <span class="gmenu-page-kicker is-gold">COMPENDIO DE KYMOS</span>
-          <h2>Colecciones del Valle</h2>
-          <p>Registro vivo de tierras exploradas, linajes híbridos, flora recolectada y apuntes en tu atlas.</p>
+  const renderCollectionCard = (card: (typeof cols)[number]): string => {
+    const pct = Math.min(100, Math.round((card.discovered / Math.max(1, card.total)) * 100));
+    return `
+      <article class="gmenu-folio-card gmenu-folio-collection" style="--folio-accent: ${card.accent};">
+        <header class="gmenu-folio-card-head">
+          <div class="gmenu-folio-card-title">
+            <span class="gmenu-folio-card-icon" aria-hidden="true">${card.icon}</span>
+            <h3>${escapeMenuHtml(card.title)}</h3>
+          </div>
+          <span class="gmenu-folio-card-badge">${card.discovered} / ${card.total}</span>
+        </header>
+        <div class="gmenu-folio-card-body">
+          <p class="gmenu-folio-collection-detail">${escapeMenuHtml(card.detail)}</p>
+          <div class="gmenu-progress-bar is-parchment">
+            <div class="gmenu-progress-fill" style="width: ${pct}%"></div>
+          </div>
+          <span class="gmenu-folio-collection-pct">${pct}% registrado en el compendio</span>
         </div>
-        <button type="button" class="gmenu-pill-btn" data-gmenu-open="mapa">🗺 Abrir Mapa</button>
+      </article>
+    `;
+  };
+
+  const splitAt = Math.ceil(cols.length / 2);
+  const leftCardsHtml = cols.slice(0, splitAt).map(renderCollectionCard).join('');
+  const rightCardsHtml = cols.slice(splitAt).map(renderCollectionCard).join('');
+
+  const leftPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">COMPENDIO DE KYMOS</span>
+        <h2>📚 Colecciones del Valle</h2>
+        <p class="gmenu-page-sub">Registro encuadernado de tierras exploradas y linajes conocidos.</p>
       </div>
-      <div class="gmenu-tarot-grid gmenu-tarot-grid-4">${cardsHtml}</div>
+    </div>
+
+    <div class="gmenu-bag-capacity-bar">
+      <div class="gmenu-bag-capacity-head">
+        <span>Avance total del Compendio</span>
+        <strong>${totalDiscovered} / ${totalEntries} registros (${overallPct}%)</strong>
+      </div>
+      <div class="gmenu-progress-bar is-parchment">
+        <div class="gmenu-progress-fill" style="width:${overallPct}%"></div>
+      </div>
+    </div>
+
+    <div class="gmenu-folio-stack">${leftCardsHtml}</div>
+  `;
+
+  const rightPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">HERBARIO Y CARTOGRAFÍA</span>
+        <h2>Flora y Notas de Campo</h2>
+        <p class="gmenu-page-sub">Semillas recolectadas y apuntes personales grabados sobre tu atlas.</p>
+      </div>
+      <button type="button" class="gmenu-parchment-btn" data-gmenu-open="mapa">
+        🗺 Abrir Mapa
+      </button>
+    </div>
+
+    <div class="gmenu-folio-stack">${rightCardsHtml}</div>
+
+    <div class="gmenu-page-footnote-box">
+      <div class="gmenu-footnote-metric">
+        <span>Linaje del viajero</span>
+        <strong>${escapeMenuHtml(ctx.profile.latinSpeciesName)}</strong>
+      </div>
+      <div class="gmenu-footnote-metric">
+        <span>Entradas descubiertas</span>
+        <strong>${totalDiscovered} registros</strong>
+      </div>
     </div>
   `;
+
+  return renderOpenBookSpread('colecciones', leftPageHtml, rightPageHtml, '', ctx.pageTransition);
 }
 
 export function renderChallengesPage(ctx: GameMenuRenderContext): string {
+  const completedCount = ctx.progress.challenges.filter((c) => c.completed).length;
   const listHtml = ctx.progress.challenges
     .map((ch) => {
       const pct = Math.min(100, Math.round((ch.current / Math.max(1, ch.target)) * 100));
@@ -539,53 +742,205 @@ export function renderChallengesPage(ctx: GameMenuRenderContext): string {
     })
     .join('');
 
-  return `
-    <div class="gmenu-single-book">
-      <div class="gmenu-page-head">
-        <div>
-          <span class="gmenu-page-kicker">DESAFÍOS DEL VIAJERO</span>
-          <h2>✦ Progreso Global · ${ctx.progress.challengesPercent}%</h2>
-          <p class="gmenu-page-sub">Hitos de exploración, equipamiento y cartografía registrados en tu estancia por el valle.</p>
-        </div>
+  const leftPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">DESAFÍOS E HITOS</span>
+        <h2>✦ Progreso del Viajero</h2>
+        <p class="gmenu-page-sub">Registro acumulativo de metas alcanzadas en tu recorrido por Kymos.</p>
       </div>
-      <div class="gmenu-challenges-list">${listHtml}</div>
+    </div>
+
+    <div class="gmenu-challenge-crest-box">
+      <div class="gmenu-challenge-crest-ring">
+        <strong>${ctx.progress.challengesPercent}%</strong>
+        <span>Completado</span>
+      </div>
+      <p class="gmenu-challenge-crest-note">
+        Has completado <strong>${completedCount} de ${ctx.progress.challenges.length}</strong> hitos iniciales del valle.
+      </p>
+      <div class="gmenu-progress-bar is-parchment">
+        <div class="gmenu-progress-fill" style="width:${ctx.progress.challengesPercent}%"></div>
+      </div>
+    </div>
+
+    <div class="gmenu-page-footnote-box">
+      <div class="gmenu-footnote-metric">
+        <span>Asentamientos revelados</span>
+        <strong>${ctx.progress.discoveredSettlements} / ${ctx.progress.totalPlayableSettlements}</strong>
+      </div>
+      <div class="gmenu-footnote-metric">
+        <span>Marcadores en el atlas</span>
+        <strong>${ctx.progress.customMarkersCount} / 25</strong>
+      </div>
     </div>
   `;
+
+  const rightPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">METAS ACTIVAS</span>
+        <h2>Registro de Hitos</h2>
+        <p class="gmenu-page-sub">Se actualizan automáticamente al equipar objetos, explorar y marcar el mapa.</p>
+      </div>
+      <button type="button" class="gmenu-parchment-btn" data-gmenu-open="misiones">
+        📜 Ir a Misiones
+      </button>
+    </div>
+    <div class="gmenu-challenges-stack">${listHtml}</div>
+  `;
+
+  return renderOpenBookSpread('desafios', leftPageHtml, rightPageHtml, '', ctx.pageTransition);
 }
 
 export function renderQuestsPage(ctx: GameMenuRenderContext): string {
-  const questsHtml = ctx.progress.quests
-    .map(
-      (q) => `
-        <article class="gmenu-quest-card ${q.completed ? 'is-complete' : ''}">
-          <div class="gmenu-quest-top">
-            <span class="gmenu-quest-badge is-${q.kind}">${q.kind === 'principal' ? '✦ Historia' : '📜 Encargo'}</span>
-            <span class="gmenu-quest-status">${q.completed ? '✓ Completada' : escapeMenuHtml(q.progressText)}</span>
-          </div>
-          <h3>${escapeMenuHtml(q.title)}</h3>
-          <p class="gmenu-quest-meta">${escapeMenuHtml(q.giver)} · ${escapeMenuHtml(q.location)}</p>
-          <p class="gmenu-quest-summary">${escapeMenuHtml(q.summary)}</p>
-          <div class="gmenu-quest-objective">
-            <strong>Objetivo:</strong> ${escapeMenuHtml(q.objective)}
-          </div>
-        </article>
-      `
-    )
+  const chapters = ctx.progress.questChapters;
+  const activeChapter =
+    chapters.find((ch) => ch.id === ctx.selectedQuestChapterId) ?? chapters[0];
+  const allQuests = ctx.progress.quests;
+  const activeQuest =
+    allQuests.find((q) => q.id === ctx.selectedQuestId) ??
+    activeChapter?.quests[0] ??
+    allQuests[0];
+
+  const totalMissions = allQuests.length;
+  const completedMissions = allQuests.filter((q) => q.completed).length;
+
+  const indexHtml = chapters
+    .map((chapter) => {
+      const isExpanded = chapter.id === activeChapter?.id;
+      const doneInChapter = chapter.quests.filter((q) => q.completed).length;
+
+      const missionsListHtml = isExpanded
+        ? `
+          <ul class="gmenu-chapter-missions" role="list">
+            ${chapter.quests
+              .map((q) => {
+                const isSelected = activeQuest?.id === q.id;
+                const statusIcon = q.completed ? '✓' : q.status === 'upcoming' ? '🔒' : '✦';
+                return `
+                  <li>
+                    <button
+                      type="button"
+                      class="gmenu-chapter-mission-btn ${isSelected ? 'is-selected' : ''} ${q.completed ? 'is-complete' : ''} ${q.status === 'upcoming' ? 'is-upcoming' : ''}"
+                      data-gmenu-select-quest="${q.id}"
+                    >
+                      <span class="gmenu-mission-bullet" aria-hidden="true">${statusIcon}</span>
+                      <span class="gmenu-mission-entry-text">
+                        <strong>Misión ${q.missionNumber}: ${escapeMenuHtml(q.title)}</strong>
+                        <small>${q.kind === 'principal' ? 'Historia principal' : 'Encargo secundario'} · ${escapeMenuHtml(q.completed ? 'Completada' : q.progressText)}</small>
+                      </span>
+                    </button>
+                  </li>
+                `;
+              })
+              .join('')}
+          </ul>
+        `
+        : '';
+
+      return `
+        <div class="gmenu-chapter-block ${isExpanded ? 'is-expanded' : ''} ${chapter.unlocked ? '' : 'is-locked'}" style="--chapter-accent: ${chapter.accent};">
+          <button
+            type="button"
+            class="gmenu-chapter-header-btn"
+            data-gmenu-select-chapter="${chapter.id}"
+            aria-expanded="${isExpanded ? 'true' : 'false'}"
+          >
+            <span class="gmenu-chapter-icon" aria-hidden="true">${chapter.icon}</span>
+            <span class="gmenu-chapter-titles">
+              <strong>${escapeMenuHtml(chapter.title)}: ${escapeMenuHtml(chapter.subtitle)}</strong>
+              <small>${escapeMenuHtml(chapter.continentName)} · ${doneInChapter}/${chapter.quests.length} misiones</small>
+            </span>
+            <span class="gmenu-chapter-chevron" aria-hidden="true">${isExpanded ? '▾' : '▸'}</span>
+          </button>
+          ${missionsListHtml}
+        </div>
+      `;
+    })
     .join('');
 
-  return `
-    <div class="gmenu-single-book">
-      <div class="gmenu-page-head">
-        <div>
-          <span class="gmenu-page-kicker">DIARIO DE AVENTURAS</span>
-          <h2>📜 Libro de Misiones</h2>
-          <p class="gmenu-page-sub">Tus encargos actuales y notas literarias del valle de Kymos.</p>
+  const leftPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">ÍNDICE DE CAPÍTULOS · ${chapters.length} CONTINENTES</span>
+        <h2>📜 Libro de Misiones</h2>
+        <p class="gmenu-page-sub">${completedMissions} de ${totalMissions} misiones completadas · Selecciona un capítulo y una misión.</p>
+      </div>
+    </div>
+    <div class="gmenu-chapters-index">${indexHtml}</div>
+  `;
+
+  const questChapterMeta = activeQuest
+    ? chapters.find((ch) => ch.id === activeQuest.chapterId) ?? activeChapter
+    : activeChapter;
+
+  const rightPageHtml = activeQuest
+    ? `
+      <div class="gmenu-quest-detail-header">
+        <div class="gmenu-quest-detail-kicker-row">
+          <span class="gmenu-page-kicker">
+            ${escapeMenuHtml((questChapterMeta?.continentName ?? 'KYMOS').toUpperCase())} · ${activeQuest.kind === 'principal' ? 'HISTORIA PRINCIPAL' : 'ENCARGO SECUNDARIO'}
+          </span>
+          <span class="gmenu-quest-badge is-${activeQuest.completed ? 'completed' : activeQuest.status === 'upcoming' ? 'upcoming' : activeQuest.kind}">
+            ${activeQuest.completed ? '✓ Completada' : activeQuest.status === 'upcoming' ? '🔒 Próximo capítulo' : '✦ En curso'}
+          </span>
+        </div>
+        <h2 class="gmenu-quest-detail-title">
+          Capítulo ${activeQuest.chapterNumber} · Misión ${activeQuest.missionNumber}: ${escapeMenuHtml(activeQuest.title)}
+        </h2>
+        <p class="gmenu-quest-detail-sub">
+          ${escapeMenuHtml(questChapterMeta?.subtitle ?? '')} · Encargo de <strong>${escapeMenuHtml(activeQuest.giver)}</strong>
+        </p>
+      </div>
+
+      ${renderQuestIllustrationSvg(
+        activeQuest.illustrationTheme,
+        `${questChapterMeta?.continentName ?? 'Kymos'} — ${activeQuest.location}`
+      )}
+
+      <div class="gmenu-quest-detail-meta-strip">
+        <span>📍 <strong>Ubicación:</strong> ${escapeMenuHtml(activeQuest.location)}</span>
+        <span>🧭 <strong>Estado:</strong> ${escapeMenuHtml(activeQuest.progressText)}</span>
+      </div>
+
+      <p class="gmenu-quest-detail-story">${escapeMenuHtml(activeQuest.summary)}</p>
+
+      <div class="gmenu-quest-steps-box">
+        <span class="gmenu-quest-box-label">INSTRUCCIONES Y OBJETIVOS</span>
+        <ul class="gmenu-quest-steps-list">
+          ${activeQuest.instructions
+            .map(
+              (step) => `
+                <li class="${step.done ? 'is-done' : ''}">
+                  <span class="gmenu-step-check" aria-hidden="true">${step.done ? '✓' : '○'}</span>
+                  <span>${escapeMenuHtml(step.label)}</span>
+                </li>
+              `
+            )
+            .join('')}
+        </ul>
+      </div>
+
+      <div class="gmenu-quest-rewards-footer">
+        <div class="gmenu-quest-rewards">
+          <span class="gmenu-quest-box-label">RECOMPENSAS</span>
+          <div class="gmenu-reward-chips">
+            ${activeQuest.rewards.map((r) => `<span class="gmenu-reward-chip">✦ ${escapeMenuHtml(r)}</span>`).join('')}
+          </div>
         </div>
         <button type="button" class="gmenu-parchment-btn" data-gmenu-open="mapa">🗺 Ver en el Mapa</button>
       </div>
-      <div class="gmenu-quests-grid">${questsHtml}</div>
-    </div>
-  `;
+    `
+    : `<div class="gmenu-empty-note">Selecciona una misión en la página izquierda para ver sus detalles.</div>`;
+
+  return renderOpenBookSpread(
+    'misiones',
+    leftPageHtml,
+    rightPageHtml,
+    'gmenu-spread-quests',
+    ctx.pageTransition
+  );
 }
 
 export function renderMailPage(ctx: GameMenuRenderContext): string {
@@ -631,21 +986,18 @@ export function renderMailPage(ctx: GameMenuRenderContext): string {
     `
     : `<div class="gmenu-empty-note">No hay cartas en tu buzón todavía.</div>`;
 
-  return `
-    <div class="gmenu-spread">
-      <section class="gmenu-page">
-        <div class="gmenu-page-head">
-          <div>
-            <span class="gmenu-page-kicker">CORREO DEL VALLE</span>
-            <h2>✉️ Correspondencia</h2>
-            <p class="gmenu-page-sub">Cartas de vecinos, gremios y viajeros de Kymos.</p>
-          </div>
-        </div>
-        <div class="gmenu-mail-list">${listHtml}</div>
-      </section>
-      <section class="gmenu-page">${letterBodyHtml}</section>
+  const leftPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">CORREO DEL VALLE</span>
+        <h2>✉️ Correspondencia</h2>
+        <p class="gmenu-page-sub">Cartas de vecinos, gremios y viajeros de Kymos.</p>
+      </div>
     </div>
+    <div class="gmenu-mail-list">${listHtml}</div>
   `;
+
+  return renderOpenBookSpread('correo', leftPageHtml, letterBodyHtml, '', ctx.pageTransition);
 }
 
 export function renderSettingsPage(ctx: GameMenuRenderContext): string {
@@ -657,102 +1009,100 @@ export function renderSettingsPage(ctx: GameMenuRenderContext): string {
     `<option value="__starter__"${ctx.activeFilename === '__starter__' ? ' selected' : ''}>Parcela Inicial del Valle (base integrada)</option>`,
   ].join('');
 
-  return `
-    <div class="gmenu-spread">
-      <section class="gmenu-page">
-        <div class="gmenu-page-head">
-          <div>
-            <span class="gmenu-page-kicker">PARTIDA Y ESCENARIO</span>
-            <h2>⚙ Viaje y Preferencias</h2>
-            <p class="gmenu-page-sub">Escenario actual: <strong>${escapeMenuHtml(ctx.activeMapName)}</strong></p>
-          </div>
-        </div>
+  const leftPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">PARTIDA Y ESCENARIO</span>
+        <h2>⚙ Viaje y Preferencias</h2>
+        <p class="gmenu-page-sub">Escenario actual: <strong>${escapeMenuHtml(ctx.activeMapName)}</strong></p>
+      </div>
+    </div>
 
-        <div class="gmenu-setting-group">
-          <label class="gmenu-field-label" for="gmenu-map-select">Escenario activo</label>
-          <select id="gmenu-map-select" class="gmenu-select" data-gmenu-map-select>
-            ${mapOptionsHtml}
-          </select>
-        </div>
+    <div class="gmenu-setting-group">
+      <label class="gmenu-field-label" for="gmenu-map-select">Escenario activo</label>
+      <select id="gmenu-map-select" class="gmenu-select" data-gmenu-map-select>
+        ${mapOptionsHtml}
+      </select>
+    </div>
 
-        <label class="gmenu-check-row">
-          <input type="checkbox" data-gmenu-toggle-nameplate ${ctx.showNameplate ? 'checked' : ''} />
-          <span>Mostrar etiqueta de nombre sobre el personaje</span>
-        </label>
+    <label class="gmenu-check-row">
+      <input type="checkbox" data-gmenu-toggle-nameplate ${ctx.showNameplate ? 'checked' : ''} />
+      <span>Mostrar etiqueta de nombre sobre el personaje</span>
+    </label>
 
-        <div class="gmenu-setting-group">
-          <div class="gmenu-setting-head">
-            <strong>🔊 Audio</strong>
-            <button type="button" class="gmenu-mini-parchment-btn" data-gmenu-action="reset-audio">Restaurar</button>
-          </div>
-          <label class="gmenu-slider-row">
-            <div><span>Música</span><strong data-gmenu-audio-val="music">${Math.round(ctx.audioSettings.musicVolume * 100)}%</strong></div>
-            <input type="range" min="0" max="100" step="5" value="${Math.round(ctx.audioSettings.musicVolume * 100)}" data-gmenu-audio="music" />
-          </label>
-          <label class="gmenu-slider-row">
-            <div><span>Efectos (SFX)</span><strong data-gmenu-audio-val="sfx">${Math.round(ctx.audioSettings.sfxVolume * 100)}%</strong></div>
-            <input type="range" min="0" max="100" step="5" value="${Math.round(ctx.audioSettings.sfxVolume * 100)}" data-gmenu-audio="sfx" />
-          </label>
-        </div>
+    <div class="gmenu-setting-group">
+      <div class="gmenu-setting-head">
+        <strong>🔊 Audio</strong>
+        <button type="button" class="gmenu-mini-parchment-btn" data-gmenu-action="reset-audio">Restaurar</button>
+      </div>
+      <label class="gmenu-slider-row">
+        <div><span>Música</span><strong data-gmenu-audio-val="music">${Math.round(ctx.audioSettings.musicVolume * 100)}%</strong></div>
+        <input type="range" min="0" max="100" step="5" value="${Math.round(ctx.audioSettings.musicVolume * 100)}" data-gmenu-audio="music" />
+      </label>
+      <label class="gmenu-slider-row">
+        <div><span>Efectos (SFX)</span><strong data-gmenu-audio-val="sfx">${Math.round(ctx.audioSettings.sfxVolume * 100)}%</strong></div>
+        <input type="range" min="0" max="100" step="5" value="${Math.round(ctx.audioSettings.sfxVolume * 100)}" data-gmenu-audio="sfx" />
+      </label>
+    </div>
 
-        <div class="gmenu-settings-footer-actions">
-          <button type="button" class="gmenu-parchment-btn is-primary" data-gmenu-action="close">
-            ✦ Continuar aventura
-          </button>
-          <button type="button" class="gmenu-parchment-btn is-danger" data-gmenu-action="exit-title">
-            🚪 ${escapeMenuHtml(ctx.exitLabel)}
-          </button>
-        </div>
-      </section>
-
-      <section class="gmenu-page">
-        <div class="gmenu-page-head">
-          <div>
-            <span class="gmenu-page-kicker">CONTROL DE CÁMARA HD-2D</span>
-            <h2>🎥 Cámara y Zoom</h2>
-            <p class="gmenu-page-sub">Gira con <kbd>Q</kbd>/<kbd>E</kbd> o rueda · Paneo con clic derecho</p>
-          </div>
-        </div>
-
-        <div class="gmenu-cam-steppers">
-          <div class="gmenu-cam-box">
-            <span>Ángulo actual</span>
-            <div class="gmenu-stepper">
-              <button type="button" class="gmenu-mini-parchment-btn" data-gmenu-action="rot-left">↺</button>
-              <strong data-gmenu-cam-angle>${ctx.cameraAngleDeg}°</strong>
-              <button type="button" class="gmenu-mini-parchment-btn" data-gmenu-action="rot-right">↻</button>
-            </div>
-          </div>
-          <div class="gmenu-cam-box">
-            <span>Zoom (125%–250%)</span>
-            <div class="gmenu-stepper">
-              <button type="button" class="gmenu-mini-parchment-btn" data-gmenu-action="zoom-out">−</button>
-              <strong data-gmenu-cam-zoom>${ctx.cameraZoomPercent}%</strong>
-              <button type="button" class="gmenu-mini-parchment-btn" data-gmenu-action="zoom-in">+</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="gmenu-setting-group">
-          <label class="gmenu-slider-row">
-            <div><span>Velocidad de rotación</span><strong data-gmenu-cam-val="rotation">${ctx.cameraSettings.rotationSpeed.toFixed(1)}×</strong></div>
-            <input type="range" min="${MIN_CAMERA_SPEED}" max="${MAX_CAMERA_SPEED}" step="0.1" value="${ctx.cameraSettings.rotationSpeed.toFixed(1)}" data-gmenu-cam="rotation" />
-          </label>
-          <label class="gmenu-slider-row">
-            <div><span>Movimiento de cámara</span><strong data-gmenu-cam-val="pan">${ctx.cameraSettings.panSpeed.toFixed(1)}×</strong></div>
-            <input type="range" min="${MIN_CAMERA_SPEED}" max="${MAX_CAMERA_SPEED}" step="0.1" value="${ctx.cameraSettings.panSpeed.toFixed(1)}" data-gmenu-cam="pan" />
-          </label>
-          <label class="gmenu-slider-row">
-            <div><span>Velocidad de zoom</span><strong data-gmenu-cam-val="zoom">${ctx.cameraSettings.zoomSpeed.toFixed(1)}×</strong></div>
-            <input type="range" min="${MIN_CAMERA_SPEED}" max="${MAX_CAMERA_SPEED}" step="0.1" value="${ctx.cameraSettings.zoomSpeed.toFixed(1)}" data-gmenu-cam="zoom" />
-          </label>
-        </div>
-
-        <div class="gmenu-cam-footer-btns">
-          <button type="button" class="gmenu-parchment-btn" data-gmenu-action="reset-camera">🎯 Centrar cámara (R)</button>
-          <button type="button" class="gmenu-parchment-btn" data-gmenu-action="reset-camera-speeds">↺ Restaurar velocidades</button>
-        </div>
-      </section>
+    <div class="gmenu-settings-footer-actions">
+      <button type="button" class="gmenu-parchment-btn is-primary" data-gmenu-action="close">
+        ✦ Continuar aventura
+      </button>
+      <button type="button" class="gmenu-parchment-btn is-danger" data-gmenu-action="exit-title">
+        🚪 ${escapeMenuHtml(ctx.exitLabel)}
+      </button>
     </div>
   `;
+
+  const rightPageHtml = `
+    <div class="gmenu-page-head">
+      <div>
+        <span class="gmenu-page-kicker">CONTROL DE CÁMARA HD-2D</span>
+        <h2>🎥 Cámara y Zoom</h2>
+        <p class="gmenu-page-sub">Gira con <kbd>Q</kbd>/<kbd>E</kbd> o rueda · Paneo con clic derecho</p>
+      </div>
+    </div>
+
+    <div class="gmenu-cam-steppers">
+      <div class="gmenu-cam-box">
+        <span>Ángulo actual</span>
+        <div class="gmenu-stepper">
+          <button type="button" class="gmenu-mini-parchment-btn" data-gmenu-action="rot-left">↺</button>
+          <strong data-gmenu-cam-angle>${ctx.cameraAngleDeg}°</strong>
+          <button type="button" class="gmenu-mini-parchment-btn" data-gmenu-action="rot-right">↻</button>
+        </div>
+      </div>
+      <div class="gmenu-cam-box">
+        <span>Zoom (125%–250%)</span>
+        <div class="gmenu-stepper">
+          <button type="button" class="gmenu-mini-parchment-btn" data-gmenu-action="zoom-out">−</button>
+          <strong data-gmenu-cam-zoom>${ctx.cameraZoomPercent}%</strong>
+          <button type="button" class="gmenu-mini-parchment-btn" data-gmenu-action="zoom-in">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gmenu-setting-group">
+      <label class="gmenu-slider-row">
+        <div><span>Velocidad de rotación</span><strong data-gmenu-cam-val="rotation">${ctx.cameraSettings.rotationSpeed.toFixed(1)}×</strong></div>
+        <input type="range" min="${MIN_CAMERA_SPEED}" max="${MAX_CAMERA_SPEED}" step="0.1" value="${ctx.cameraSettings.rotationSpeed.toFixed(1)}" data-gmenu-cam="rotation" />
+      </label>
+      <label class="gmenu-slider-row">
+        <div><span>Movimiento de cámara</span><strong data-gmenu-cam-val="pan">${ctx.cameraSettings.panSpeed.toFixed(1)}×</strong></div>
+        <input type="range" min="${MIN_CAMERA_SPEED}" max="${MAX_CAMERA_SPEED}" step="0.1" value="${ctx.cameraSettings.panSpeed.toFixed(1)}" data-gmenu-cam="pan" />
+      </label>
+      <label class="gmenu-slider-row">
+        <div><span>Velocidad de zoom</span><strong data-gmenu-cam-val="zoom">${ctx.cameraSettings.zoomSpeed.toFixed(1)}×</strong></div>
+        <input type="range" min="${MIN_CAMERA_SPEED}" max="${MAX_CAMERA_SPEED}" step="0.1" value="${ctx.cameraSettings.zoomSpeed.toFixed(1)}" data-gmenu-cam="zoom" />
+      </label>
+    </div>
+
+    <div class="gmenu-cam-footer-btns">
+      <button type="button" class="gmenu-parchment-btn" data-gmenu-action="reset-camera">🎯 Centrar cámara (R)</button>
+      <button type="button" class="gmenu-parchment-btn" data-gmenu-action="reset-camera-speeds">↺ Restaurar velocidades</button>
+    </div>
+  `;
+
+  return renderOpenBookSpread('ajustes', leftPageHtml, rightPageHtml, '', ctx.pageTransition);
 }

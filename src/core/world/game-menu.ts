@@ -1,4 +1,20 @@
 import type { PlayerCharacterProfile, PlayerEquipmentState } from '../characters';
+import {
+  buildGuideQuestChapters,
+  type GuideQuestChapter,
+  type GuideQuestIllustrationTheme,
+  type GuideQuestItem,
+  type GuideQuestStatus,
+  type GuideQuestStep,
+} from './game-menu-quests';
+
+export type {
+  GuideQuestChapter,
+  GuideQuestIllustrationTheme,
+  GuideQuestItem,
+  GuideQuestStatus,
+  GuideQuestStep,
+};
 
 export type GameMenuSectionId =
   | 'equipo'
@@ -12,6 +28,28 @@ export type GameMenuSectionId =
   | 'ajustes';
 
 export type GameMenuMode = 'hub' | GameMenuSectionId;
+
+export type GameMenuTransitionKind = 'none' | 'turn-forward' | 'turn-backward' | 'fade';
+
+export function isBookSpreadSection(mode: GameMenuMode): boolean {
+  return mode !== 'hub' && mode !== 'mapa';
+}
+
+export function resolveMenuTransition(
+  from: GameMenuMode,
+  to: GameMenuMode,
+  explicitDirection?: -1 | 1
+): GameMenuTransitionKind {
+  if (from === to) return 'none';
+  if (isBookSpreadSection(from) && isBookSpreadSection(to)) {
+    if (explicitDirection === 1) return 'turn-forward';
+    if (explicitDirection === -1) return 'turn-backward';
+    const fromIdx = GAME_MENU_SECTIONS.findIndex((s) => s.id === from);
+    const toIdx = GAME_MENU_SECTIONS.findIndex((s) => s.id === to);
+    return toIdx >= fromIdx ? 'turn-forward' : 'turn-backward';
+  }
+  return 'fade';
+}
 
 export type GameMenuHubSlot =
   | 'left-1'
@@ -154,18 +192,6 @@ export interface GuideChallengeItem {
   readonly completed: boolean;
 }
 
-export interface GuideQuestItem {
-  readonly id: string;
-  readonly title: string;
-  readonly kind: 'principal' | 'secundaria';
-  readonly giver: string;
-  readonly location: string;
-  readonly summary: string;
-  readonly objective: string;
-  readonly progressText: string;
-  readonly completed: boolean;
-}
-
 export interface GuideMailItem {
   readonly id: string;
   readonly sender: string;
@@ -195,6 +221,7 @@ export interface GuideProgressSnapshot {
   readonly challengesPercent: number;
   readonly challenges: readonly GuideChallengeItem[];
   readonly collections: readonly GuideCollectionCard[];
+  readonly questChapters: readonly GuideQuestChapter[];
   readonly quests: readonly GuideQuestItem[];
   readonly letters: readonly GuideMailItem[];
 }
@@ -306,37 +333,14 @@ export function computeGuideProgress(input: ComputeGuideProgressInput): GuidePro
     },
   ];
 
-  const quests: GuideQuestItem[] = [
-    {
-      id: 'quest-home',
-      title: 'Un nuevo hogar en el valle',
-      kind: 'principal',
-      giver: 'Alcalde del Pueblo Inicial',
-      location: input.activeMapName,
-      summary:
-        'Acabas de llegar a la parcela junto al arroyo. Recorre el terreno, inspecciona la cabaña y revisa tu equipo en la Guía del Viajero.',
-      objective: 'Revisa tu equipamiento y equipa un objeto desde la Bolsa.',
-      progressText: equippedSlotsCount >= 3 ? 'Equipo listo' : `${equippedSlotsCount}/3 ranuras equipadas`,
-      completed: equippedSlotsCount >= 3,
-    },
-    {
-      id: 'quest-map',
-      title: 'Trazar tus primeras marcas',
-      kind: 'secundaria',
-      giver: 'Gremio de Cartógrafos',
-      location: 'Mapa del Mundo (M)',
-      summary:
-        'El valle es amplio y la memoria traiciona. Abre el Mapa del Mundo desde la pestaña Mapa y coloca un marcador personal.',
-      objective: 'Abre el Mapa del Mundo y guarda al menos 1 marcador propio.',
-      progressText:
-        customMarkersCount >= 1
-          ? `${customMarkersCount} marcador(es) guardados`
-          : input.visitedMapOnce
-            ? 'Mapa consultado · falta 1 marcador'
-            : 'Pendiente de abrir el mapa',
-      completed: customMarkersCount >= 1,
-    },
-  ];
+  const questChapters = buildGuideQuestChapters({
+    activeMapName: input.activeMapName,
+    equippedSlotsCount,
+    customMarkersCount,
+    discoveredSettlements,
+    visitedMapOnce: input.visitedMapOnce,
+  });
+  const quests = questChapters.flatMap((chapter) => chapter.quests);
 
   const letters: GuideMailItem[] = [
     {
@@ -375,6 +379,7 @@ export function computeGuideProgress(input: ComputeGuideProgressInput): GuidePro
     challengesPercent,
     challenges,
     collections,
+    questChapters,
     quests,
     letters,
   };

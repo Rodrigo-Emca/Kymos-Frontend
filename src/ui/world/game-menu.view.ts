@@ -11,8 +11,10 @@ import type { WorldCameraSettings } from '../../core/services/camera-settings';
 import {
   computeGuideProgress,
   cycleGameMenuSection,
+  resolveMenuTransition,
   type GameMenuMode,
   type GameMenuSectionId,
+  type GameMenuTransitionKind,
   type PublishedMapEntry,
 } from '../../core/world';
 import {
@@ -76,7 +78,10 @@ export class GameMenuView {
 
   private opened = false;
   private mode: GameMenuMode = 'hub';
+  private pendingTransition: GameMenuTransitionKind = 'none';
   private inventoryFilter: InventoryFilter = 'all';
+  private selectedQuestChapterId = 'cap-1';
+  private selectedQuestId = 'quest-home';
   private selectedMailId = 'mail-welcome';
   private readonly readMailIds = new Set<string>(['mail-welcome']);
   private visitedMapOnce = false;
@@ -103,8 +108,10 @@ export class GameMenuView {
   public open(target: GameMenuMode = 'hub'): void {
     if (this.disposed) return;
     const wasOpen = this.opened;
+    const prevMode = this.mode;
     this.opened = true;
     this.mode = target;
+    this.pendingTransition = wasOpen ? resolveMenuTransition(prevMode, target) : 'fade';
     if (target === 'mapa') {
       this.visitedMapOnce = true;
     }
@@ -231,7 +238,10 @@ export class GameMenuView {
       profile: this.options.profile,
       equipment,
       progress,
+      pageTransition: this.pendingTransition,
       inventoryFilter: this.inventoryFilter,
+      selectedQuestChapterId: this.selectedQuestChapterId,
+      selectedQuestId: this.selectedQuestId,
       selectedMailId: this.selectedMailId,
       readMailIds: this.readMailIds,
       activeMapName: mapInfo.name,
@@ -246,8 +256,17 @@ export class GameMenuView {
     };
   }
 
+  private navigateToMode(next: GameMenuMode, explicitDirection?: -1 | 1): void {
+    if (next === this.mode) return;
+    this.pendingTransition = resolveMenuTransition(this.mode, next, explicitDirection);
+    this.mode = next;
+    this.renderCurrentMode();
+  }
+
   private renderCurrentMode(): void {
     if (!this.topbarHostEl || !this.pageHostEl || !this.mapHostEl) return;
+
+    const transition = this.pendingTransition;
 
     if (this.mode === 'hub') {
       this.worldMap?.close();
@@ -256,6 +275,7 @@ export class GameMenuView {
       this.mapHostEl.classList.add('hidden');
       this.pageHostEl.classList.remove('hidden');
       this.pageHostEl.innerHTML = renderGameMenuHub(this.buildRenderContext());
+      this.pendingTransition = 'none';
       return;
     }
 
@@ -267,7 +287,13 @@ export class GameMenuView {
       this.pageHostEl.classList.add('hidden');
       this.pageHostEl.innerHTML = '';
       this.mapHostEl.classList.remove('hidden');
+      this.mapHostEl.classList.remove('gmenu-transition-fade-in');
+      if (transition === 'fade') {
+        void this.mapHostEl.offsetWidth;
+        this.mapHostEl.classList.add('gmenu-transition-fade-in');
+      }
       void this.worldMap?.open();
+      this.pendingTransition = 'none';
       return;
     }
 
@@ -276,6 +302,7 @@ export class GameMenuView {
     this.pageHostEl.classList.remove('hidden');
 
     const ctx = this.buildRenderContext();
+    this.pendingTransition = 'none';
     switch (this.mode) {
       case 'equipo':
         this.pageHostEl.innerHTML = renderEquipmentPage(ctx);
@@ -313,8 +340,7 @@ export class GameMenuView {
     if (openTarget) {
       const next = openTarget.dataset.gmenuOpen as GameMenuSectionId | undefined;
       if (next) {
-        this.mode = next;
-        this.renderCurrentMode();
+        this.navigateToMode(next);
       }
       return;
     }
@@ -323,8 +349,7 @@ export class GameMenuView {
     if (tabBtn) {
       const next = tabBtn.dataset.gmenuTab as GameMenuSectionId | undefined;
       if (next && next !== this.mode) {
-        this.mode = next;
-        this.renderCurrentMode();
+        this.navigateToMode(next);
       }
       return;
     }
@@ -363,6 +388,39 @@ export class GameMenuView {
       return;
     }
 
+    const chapterBtn = target.closest<HTMLButtonElement>('[data-gmenu-select-chapter]');
+    if (chapterBtn) {
+      const chapterId = chapterBtn.dataset.gmenuSelectChapter;
+      if (chapterId) {
+        this.selectedQuestChapterId = chapterId;
+        const ctx = this.buildRenderContext();
+        const ch = ctx.progress.questChapters.find((c) => c.id === chapterId);
+        if (ch && ch.quests.length > 0) {
+          const alreadyInChapter = ch.quests.some((q) => q.id === this.selectedQuestId);
+          if (!alreadyInChapter) {
+            this.selectedQuestId = ch.quests[0].id;
+          }
+        }
+        this.renderCurrentMode();
+      }
+      return;
+    }
+
+    const questBtn = target.closest<HTMLButtonElement>('[data-gmenu-select-quest]');
+    if (questBtn) {
+      const questId = questBtn.dataset.gmenuSelectQuest;
+      if (questId) {
+        this.selectedQuestId = questId;
+        const ctx = this.buildRenderContext();
+        const found = ctx.progress.quests.find((q) => q.id === questId);
+        if (found) {
+          this.selectedQuestChapterId = found.chapterId;
+        }
+        this.renderCurrentMode();
+      }
+      return;
+    }
+
     const mailBtn = target.closest<HTMLButtonElement>('[data-gmenu-select-mail]');
     if (mailBtn) {
       const mailId = mailBtn.dataset.gmenuSelectMail;
@@ -382,19 +440,16 @@ export class GameMenuView {
         this.close();
         break;
       case 'go-hub':
-        this.mode = 'hub';
-        this.renderCurrentMode();
+        this.navigateToMode('hub');
         break;
       case 'prev-tab':
         if (this.mode !== 'hub') {
-          this.mode = cycleGameMenuSection(this.mode, -1);
-          this.renderCurrentMode();
+          this.navigateToMode(cycleGameMenuSection(this.mode, -1), -1);
         }
         break;
       case 'next-tab':
         if (this.mode !== 'hub') {
-          this.mode = cycleGameMenuSection(this.mode, 1);
-          this.renderCurrentMode();
+          this.navigateToMode(cycleGameMenuSection(this.mode, 1), 1);
         }
         break;
       case 'rot-left':
@@ -481,12 +536,10 @@ export class GameMenuView {
     const key = event.key.toLowerCase();
     if (this.mode !== 'hub' && key === 'q') {
       event.preventDefault();
-      this.mode = cycleGameMenuSection(this.mode, -1);
-      this.renderCurrentMode();
+      this.navigateToMode(cycleGameMenuSection(this.mode, -1), -1);
     } else if (this.mode !== 'hub' && key === 'e') {
       event.preventDefault();
-      this.mode = cycleGameMenuSection(this.mode, 1);
-      this.renderCurrentMode();
+      this.navigateToMode(cycleGameMenuSection(this.mode, 1), 1);
     }
   };
 }

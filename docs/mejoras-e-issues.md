@@ -29,9 +29,9 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 21 | Mover acceso `🛠 Desarrollador` dentro del panel `⚙ Ajustes` (conservando exclusión en `develop`/`main`/Producción) | UI / Arquitectura | Realizada el 09/12/2026 en `09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero` |
 | 22 | Menú General In-Game estilo *Hogwarts Legacy* en Pixel Art / Libro Antiguo integrando el Mapa del Mundo | Arte / UI | Realizada el 09/12/2026 en `09 - UX Global Fullscreen, Ajustes Dev y Menú General Guía del Viajero` |
 | 23 | Mapa del Jugador inmersivo a pantalla completa estilo *Genshin* con barra lateral, filtros anti-spoiler y hasta 25 marcadores personales | Gameplay / UI | Realizada el 09/12/2026 en `08 - Editor del Mundo, Métricas Reales, Rutas de Viaje y Mapa del Jugador` |
-| 24 | Paneo libre con mouse por todo el Mapa del Jugador (incluyendo zonas con niebla) y botón «Recentrar al origen» | Gameplay / UX | No realizada |
-| 25 | Libro de la «Guía del Viajero» a mayor tamaño/altura, diseño antiguo más desgastado e índice lateral con pestañas sobresalientes (*thumb index*) | Arte / UI | No realizada |
-| 26 | Diario de Misiones en 2 páginas por Capítulos (1 por continente), reubicación de Hitos y nueva sección de Árbol de Tecnologías / Habilidades | Diseño / Gameplay / UI | No realizada *(a definir diseño final antes de unificar Desafíos)* |
+| 24 | Paneo libre con mouse por todo el Mapa del Jugador (incluyendo zonas con niebla) y botón «Recentrar al origen» | Gameplay / UX | Realizada el 11/12/2026 en `10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones` |
+| 25 | Libro de la «Guía del Viajero» a mayor tamaño/altura, diseño antiguo más desgastado e índice lateral con pestañas sobresalientes (*thumb index*) | Arte / UI | Realizada el 11/12/2026 en `10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones` |
+| 26 | Diario de Misiones en 2 páginas por Capítulos (1 por continente), reubicación de Hitos y nueva sección de Árbol de Tecnologías / Habilidades | Diseño / Gameplay / UI | Parcial (Diario de Misiones en 2 páginas con 6 capítulos realizado el 11/12/2026 en `10 - ...`; pendiente definir fusión de Hitos y Árbol de Tecnologías) |
 
 ---
 
@@ -437,7 +437,7 @@ Tests unitarios del núcleo de marcadores (límite 25, truncado/validación de 2
 
 - **Tipo:** Gameplay / UX
 - **Prioridad:** Alta *(mejora inmediata sobre el Mapa del Jugador)*
-- **Estado:** No realizada
+- **Estado:** Realizada el 11/12/2026 en `10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones`
 
 #### 1. Problema / Mejora que dispara este desarrollo
 Actualmente en `PlayerWorldMapModal` (`src/ui/world/player-world-map.view.ts`), tanto `minScale` como `clampOffsets()` restringen la cámara al rectángulo `activeBounds` de las regiones jugables iniciales (`referencias/Test/Captura de pantalla 2026-12-11 202900.png`: el zoom queda anclado en `75%` sobre la región inicial). En consecuencia, aunque el jugador puede acercar el zoom y ya existe un botón `Centrar` abajo a la derecha, el mapa queda estático en su encuadre inicial y no permite desplazarse con el mouse ni alejarse para dimensionar el resto del mundo cubierto por niebla/oscurecido. Si bien la ubicación inicial definitiva y cuánto territorio se revela al empezar se definirán mucho más adelante, resulta muy valioso (tanto para pruebas como para sensación de escala) poder recorrer libremente el mapa completo oscurecido.
@@ -455,7 +455,7 @@ Abrir el Mapa del Jugador (`M`) en Vista Jugador, arrastrar libremente con el mo
 
 - **Tipo:** Arte / UI *(evolución sobre `#18` y `#22`)*
 - **Prioridad:** Media
-- **Estado:** No realizada
+- **Estado:** Realizada el 11/12/2026 en `10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones`
 
 #### 1. Problema / Mejora que dispara este desarrollo
 Algunas secciones de la «Guía del Viajero» —en particular **Equipo** e **Inventario** (`referencias/Test/Captura de pantalla 2026-12-11 202844.png`, donde casi la mitad inferior de la pantalla queda vacía debajo del libro)— desaprovechan mucho espacio vertical (mientras que **Actividades** y **Colecciones** aprovechan mejor el área). Además, el formato de libro abierto puede ganar mucho en inmersión con mayor altura útil, un acabado más antiguo/degradado (menos plano) y una navegación física integrada al propio libro mediante pestañas laterales (`referencias/Test/Captura de pantalla 2026-12-11 203755.png`).
@@ -474,7 +474,7 @@ Revisar visualmente todas las secciones de la Guía del Viajero en escritorio y 
 
 - **Tipo:** Diseño / Gameplay / UI
 - **Prioridad:** Media *(no unir Desafíos y Misiones aún hasta confirmar alcance)*
-- **Estado:** No realizada
+- **Estado:** Parcial — Parte 1 (Diario de Misiones en 2 páginas con los 6 capítulos continentales, viñeta ilustrada, instrucciones y recompensas) realizada el 11/12/2026 en `10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones`; Parte 2 (reubicación de Hitos/Desafíos y nueva sección de Árbol de Tecnologías / Habilidades) pendiente de definición final.
 
 #### 1. Problema / Mejora que dispara este desarrollo
 Actualmente **Desafíos** y **Misiones** ocupan dos secciones separadas en la Guía del Viajero (heredadas de la referencia visual de *Hogwarts Legacy*, donde Desafíos mide porcentaje global de hitos y Misiones lista encargos). Sin embargo, hitos como *«Llegada al Valle»* o *«Preparado para el Camino»* pueden convivir de forma más natural como una subsección especial dentro del Diario de Misiones, liberando el espacio actual de *Desafíos* para un **Árbol de Tecnologías / Habilidades** donde el jugador invierta puntos ganados en misiones. A la vez, la vista de Misiones requiere una estructura editorial escalable de libro abierto en dos páginas.

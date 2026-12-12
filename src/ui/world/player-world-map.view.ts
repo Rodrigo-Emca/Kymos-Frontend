@@ -131,7 +131,12 @@ export class PlayerWorldMapModal {
   private readonly maxScale = WORLD_MAP_MAX_ZOOM;
   private offsetX = 0;
   private offsetY = 0;
-  private activeBounds: NormalizedBounds = {
+  /**
+   * Encuadre de origen del jugador (región inicial / ubicación actual) usado al abrir
+   * el mapa y al pulsar «Centrar / Origen». El paneo y zoom-out quedan libres sobre
+   * todo el atlas (`0..1`) para explorar la escala del mundo oscurecido.
+   */
+  private homeBounds: NormalizedBounds = {
     minX: 0,
     maxX: 1,
     minY: 0,
@@ -372,7 +377,7 @@ export class PlayerWorldMapModal {
     this.mapWidth = atlas.world.imageWidth || 7668;
     this.mapHeight = atlas.world.imageHeight || 5460;
 
-    this.activeBounds = isFullDev
+    this.homeBounds = isFullDev
       ? { minX: 0, maxX: 1, minY: 0, maxY: 1, centerX: 0.5, centerY: 0.5, width: 1, height: 1 }
       : computeRegionsBounds(atlas, this.discovery.unlockedRegionIds, 0.045);
 
@@ -451,7 +456,12 @@ export class PlayerWorldMapModal {
           <button type="button" class="player-map-action-btn" data-pmap-zoom-out title="Alejar">−</button>
           <span data-pmap-zoom-badge class="pmap-zoom-readout">100%</span>
           <button type="button" class="player-map-action-btn" data-pmap-zoom-in title="Acercar">+</button>
-          <button type="button" class="player-map-action-btn" data-pmap-fit title="Centrar mapa">Centrar</button>
+          <button
+            type="button"
+            class="player-map-action-btn"
+            data-pmap-fit
+            title="${isFullDev ? 'Ajustar vista al mapa completo' : 'Volver a centrar la cámara en tu punto de origen'}"
+          >${isFullDev ? '⌖ Mapa' : '⌖ Origen'}</button>
         </div>
       </div>
     `;
@@ -1149,10 +1159,23 @@ export class PlayerWorldMapModal {
     const rect = this.viewportEl?.getBoundingClientRect();
     const vw = rect?.width || window.innerWidth || 1280;
     const vh = rect?.height || window.innerHeight || 720;
-    const regionPixelW = this.mapWidth * this.activeBounds.width;
-    const regionPixelH = this.mapHeight * this.activeBounds.height;
+    // Mantiene el rango de zoom original basado en homeBounds (~75%–115% en Vista Jugador)
+    const regionPixelW = this.mapWidth * this.homeBounds.width;
+    const regionPixelH = this.mapHeight * this.homeBounds.height;
     const fit = Math.min(vw / regionPixelW, vh / regionPixelH);
     this.minScale = Math.max(0.1, Math.min(this.maxScale, fit));
+  }
+
+  private getOriginFocusPoint(): { x: number; y: number } {
+    if (!this.isFullDevMode() && this.atlas && this.discovery?.currentSettlementId) {
+      const originSettlement = this.atlas.settlements.find(
+        (s) => s.id === this.discovery?.currentSettlementId
+      );
+      if (originSettlement) {
+        return { x: originSettlement.x, y: originSettlement.y };
+      }
+    }
+    return { x: this.homeBounds.centerX, y: this.homeBounds.centerY };
   }
 
   private fitToActiveBounds(): void {
@@ -1160,9 +1183,21 @@ export class PlayerWorldMapModal {
     const rect = this.viewportEl?.getBoundingClientRect();
     const vw = rect?.width || window.innerWidth || 1280;
     const vh = rect?.height || window.innerHeight || 720;
-    this.scale = this.minScale;
-    this.offsetX = vw / 2 - this.activeBounds.centerX * this.mapWidth * this.scale;
-    this.offsetY = vh / 2 - this.activeBounds.centerY * this.mapHeight * this.scale;
+
+    if (this.isFullDevMode()) {
+      this.scale = this.minScale;
+      this.offsetX = vw / 2 - 0.5 * this.mapWidth * this.scale;
+      this.offsetY = vh / 2 - 0.5 * this.mapHeight * this.scale;
+    } else {
+      const regionPixelW = this.mapWidth * this.homeBounds.width;
+      const regionPixelH = this.mapHeight * this.homeBounds.height;
+      const homeFit = Math.min(vw / regionPixelW, vh / regionPixelH);
+      const origin = this.getOriginFocusPoint();
+      this.scale = Math.max(this.minScale, Math.min(this.maxScale, homeFit));
+      this.offsetX = vw / 2 - origin.x * this.mapWidth * this.scale;
+      this.offsetY = vh / 2 - origin.y * this.mapHeight * this.scale;
+    }
+
     this.clampOffsets();
     this.applyTransform();
   }
@@ -1205,28 +1240,22 @@ export class PlayerWorldMapModal {
     const vw = rect?.width || window.innerWidth || 1280;
     const vh = rect?.height || window.innerHeight || 720;
 
-    const minBoundX = this.activeBounds.minX * this.mapWidth * this.scale;
-    const maxBoundX = this.activeBounds.maxX * this.mapWidth * this.scale;
-    const minBoundY = this.activeBounds.minY * this.mapHeight * this.scale;
-    const maxBoundY = this.activeBounds.maxY * this.mapHeight * this.scale;
+    // Permite arrastrar libremente por todo el atlas mundial (0..1)
+    const scaledW = this.mapWidth * this.scale;
+    const scaledH = this.mapHeight * this.scale;
 
-    const boundW = maxBoundX - minBoundX;
-    const boundH = maxBoundY - minBoundY;
-
-    if (boundW <= vw) {
-      this.offsetX = (vw - boundW) / 2 - minBoundX;
+    if (scaledW <= vw) {
+      this.offsetX = (vw - scaledW) / 2;
     } else {
-      const maxOffX = -minBoundX;
-      const minOffX = vw - maxBoundX;
-      this.offsetX = Math.min(maxOffX, Math.max(minOffX, this.offsetX));
+      const minOffX = vw - scaledW;
+      this.offsetX = Math.min(0, Math.max(minOffX, this.offsetX));
     }
 
-    if (boundH <= vh) {
-      this.offsetY = (vh - boundH) / 2 - minBoundY;
+    if (scaledH <= vh) {
+      this.offsetY = (vh - scaledH) / 2;
     } else {
-      const maxOffY = -minBoundY;
-      const minOffY = vh - maxBoundY;
-      this.offsetY = Math.min(maxOffY, Math.max(minOffY, this.offsetY));
+      const minOffY = vh - scaledH;
+      this.offsetY = Math.min(0, Math.max(minOffY, this.offsetY));
     }
   }
 
