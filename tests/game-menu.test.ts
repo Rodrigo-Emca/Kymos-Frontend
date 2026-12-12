@@ -105,18 +105,20 @@ describe('Menú General In-Game («Guía del Viajero», T-037)', () => {
     }
   });
 
-  it('resuelve transición 3D de paso de página entre vistas de libro y fade con Portada/Mapa', () => {
+  it('resuelve transición 3D de paso de página entre todas las vistas de libro (incluido Mapa) y fade con Portada', () => {
     expect(isBookSpreadSection('actividades')).toBe(true);
     expect(isBookSpreadSection('colecciones')).toBe(true);
-    expect(isBookSpreadSection('mapa')).toBe(false);
+    expect(isBookSpreadSection('mapa')).toBe(true);
     expect(isBookSpreadSection('hub')).toBe(false);
 
     expect(resolveMenuTransition('equipo', 'inventario')).toBe('turn-forward');
     expect(resolveMenuTransition('misiones', 'actividades')).toBe('turn-backward');
     expect(resolveMenuTransition('ajustes', 'equipo', 1)).toBe('turn-forward');
     expect(resolveMenuTransition('equipo', 'ajustes', -1)).toBe('turn-backward');
-    expect(resolveMenuTransition('equipo', 'mapa')).toBe('fade');
+    expect(resolveMenuTransition('equipo', 'mapa')).toBe('turn-forward');
+    expect(resolveMenuTransition('misiones', 'mapa')).toBe('turn-backward');
     expect(resolveMenuTransition('hub', 'colecciones')).toBe('fade');
+    expect(resolveMenuTransition('hub', 'mapa')).toBe('fade');
     expect(resolveMenuTransition('misiones', 'misiones')).toBe('none');
   });
 });

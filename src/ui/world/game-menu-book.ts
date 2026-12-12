@@ -103,6 +103,50 @@ export function renderOpenBookSpread(
 }
 
 /**
+ * Envuelve el Mapa del Mundo dentro de la misma plantilla fija del libro abierto
+ * (lengüetas izquierdas + encuadernación + pergamino + pliegue central + paso de página 3D).
+ */
+export function renderMapBookFrame(transition: GameMenuTransitionKind = 'none'): string {
+  const spreadClasses = ['gmenu-spread', 'gmenu-spread-map'];
+  if (transition === 'turn-forward') spreadClasses.push('is-turning-forward');
+  if (transition === 'turn-backward') spreadClasses.push('is-turning-backward');
+
+  const stageClass =
+    transition === 'fade' ? 'gmenu-book-stage gmenu-transition-fade-in' : 'gmenu-book-stage';
+
+  const pageTurnOverlayHtml =
+    transition === 'turn-forward' || transition === 'turn-backward'
+      ? `
+        <div
+          class="gmenu-page-turn-stage ${transition === 'turn-forward' ? 'is-forward' : 'is-backward'}"
+          aria-hidden="true"
+        >
+          <div class="gmenu-page-turn-shadow"></div>
+          <div class="gmenu-page-turn-leaf">
+            <div class="gmenu-page-turn-front"></div>
+            <div class="gmenu-page-turn-back"></div>
+          </div>
+        </div>
+      `
+      : '';
+
+  return `
+    <div class="${stageClass}">
+      <div class="gmenu-book-assembly">
+        ${renderBookThumbIndex('mapa')}
+        <div class="gmenu-book-binding">
+          <div class="gmenu-book-pages-stack" aria-hidden="true"></div>
+          <div class="${spreadClasses.join(' ')}">
+            <div class="gmenu-book-map-host" data-gmenu-book-map-host></div>
+            ${pageTurnOverlayHtml}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/**
  * Viñeta ilustrada estilo manuscrito antiguo + pixel-art suave para la página derecha
  * del Libro de Misiones (una ambientación dedicada por cada uno de los 6 continentes).
  */

@@ -32,7 +32,7 @@ export type GameMenuMode = 'hub' | GameMenuSectionId;
 export type GameMenuTransitionKind = 'none' | 'turn-forward' | 'turn-backward' | 'fade';
 
 export function isBookSpreadSection(mode: GameMenuMode): boolean {
-  return mode !== 'hub' && mode !== 'mapa';
+  return mode !== 'hub';
 }
 
 export function resolveMenuTransition(

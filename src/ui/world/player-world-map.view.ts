@@ -15,7 +15,6 @@ import {
   removePlayerMarker,
   sanitizePlayerMarkers,
   updatePlayerMarker,
-  WORLD_MAP_MAX_ZOOM,
   type NormalizedBounds,
   type PlayerMapMarkerCategory,
   type PlayerWorldDiscoveryState,
@@ -24,14 +23,20 @@ import {
 import {
   createDefaultPlayerMapFilters,
   escapeHtml,
+  renderBookBottomToolbar,
+  renderBookMarkersPopover,
   renderDetailDrawerContent,
   renderSidebarContent,
   type PendingMarkerDraft,
   type PlayerMapFilters,
   type PlayerMapSelection,
 } from './player-world-map-sidebar';
+import { PlayerWorldMapCanvasRenderer } from './player-world-map-renderer';
 
 const DISCOVERY_STORAGE_KEY = 'kymos.player.world-discovery.v1';
+const PLAYER_MAP_DEFAULT_ZOOM = 1.0;
+const PLAYER_MAP_MIN_ZOOM = 0.75;
+const PLAYER_MAP_MAX_ZOOM = 1.25;
 
 export interface PlayerWorldMapModalOptions {
   host: HTMLElement;
@@ -51,6 +56,7 @@ interface MapPin {
   normY: number;
   minZoom: number;
   alwaysShow: boolean;
+  visible: boolean;
 }
 
 function loadStoredDiscovery(atlas: WorldAtlasDocument): PlayerWorldDiscoveryState {
@@ -99,7 +105,7 @@ function persistDiscoveryLocal(state: PlayerWorldDiscoveryState): void {
  *   «Vista Jugador (Versión actual)» y «Mapa completo (Dev)».
  */
 export class PlayerWorldMapModal {
-  private readonly host: HTMLElement;
+  private host: HTMLElement;
   private readonly playerId: string;
   private readonly embeddedInMenu: boolean;
   private readonly onVisibilityChange?: (open: boolean) => void;
@@ -109,26 +115,34 @@ export class PlayerWorldMapModal {
   private openState = false;
   private devFullMapMode = false;
   private sidebarOpen = true;
+  private markersListOpen = false;
   private filters: PlayerMapFilters = createDefaultPlayerMapFilters();
   private placingMarker = false;
   private pendingDraft: PendingMarkerDraft | null = null;
   private selection: PlayerMapSelection = null;
 
   private viewportEl: HTMLDivElement | null = null;
-  private stageEl: HTMLDivElement | null = null;
+  private canvasEl: HTMLCanvasElement | null = null;
   private pinsEl: HTMLDivElement | null = null;
   private zoomBadgeEl: HTMLSpanElement | null = null;
   private sidebarEl: HTMLElement | null = null;
   private sidebarOpenBtnEl: HTMLButtonElement | null = null;
   private detailCardEl: HTMLElement | null = null;
   private placeBannerEl: HTMLElement | null = null;
+  private markersPopoverEl: HTMLElement | null = null;
   private resizeObserver: ResizeObserver | null = null;
+  private readonly canvasRenderer = new PlayerWorldMapCanvasRenderer();
+
+  private viewportWidth = 1200;
+  private viewportHeight = 620;
+  private rafId: number | null = null;
+  private lastZoomLabel = '';
 
   private mapWidth = 7668;
   private mapHeight = 5460;
-  private scale = 0.25;
-  private minScale = 0.15;
-  private readonly maxScale = WORLD_MAP_MAX_ZOOM;
+  private scale = PLAYER_MAP_DEFAULT_ZOOM;
+  private minScale = PLAYER_MAP_MIN_ZOOM;
+  private readonly maxScale = PLAYER_MAP_MAX_ZOOM;
   private offsetX = 0;
   private offsetY = 0;
   /**
@@ -169,6 +183,18 @@ export class PlayerWorldMapModal {
   }
 
   /**
+   * Permite reasignar el contenedor DOM donde se monta el atlas (usado por la Guía del Viajero
+   * al incrustar el mapa dentro de las páginas del libro abierto conservando caché y estado).
+   */
+  public setHost(nextHost: HTMLElement): void {
+    if (this.host === nextHost) return;
+    if (this.openState) {
+      this.close();
+    }
+    this.host = nextHost;
+  }
+
+  /**
    * Devuelve un resumen ligero del progreso de exploración y marcadores
    * (incluso antes de abrir el mapa por primera vez, leyendo `localStorage`).
    */
@@ -200,9 +226,10 @@ export class PlayerWorldMapModal {
    */
   public cancelActivePlacement(): boolean {
     if (!this.openState) return false;
-    if (this.placingMarker || this.pendingDraft) {
+    if (this.placingMarker || this.pendingDraft || this.markersListOpen) {
       this.placingMarker = false;
       this.pendingDraft = null;
+      this.markersListOpen = false;
       if (this.selection?.type === 'draft') this.selection = null;
       this.refreshInteractiveUi();
       return true;
@@ -242,20 +269,34 @@ export class PlayerWorldMapModal {
     this.onVisibilityChange?.(true);
 
     if (!this.atlas) {
-      const rootClass = this.embeddedInMenu
-        ? 'player-map-fullscreen is-embedded'
-        : 'player-map-fullscreen';
-      this.host.innerHTML = `
-        <div class="${rootClass}">
-          <div class="player-map-loading">Desplegando mapa del mundo...</div>
-        </div>
-      `;
+      if (this.embeddedInMenu) {
+        this.host.innerHTML = `
+          <div class="pmap-book-layout" role="status" aria-live="polite">
+            <div class="pmap-book-loading-state">
+              <span class="pmap-loading-compass" aria-hidden="true">🧭</span>
+              <strong>Desplegando el Atlas de Kymos...</strong>
+              <span>Consultando continentes, relieves y marcadores del viajero</span>
+              <div class="pmap-loading-bar" aria-hidden="true"><div class="pmap-loading-bar-fill"></div></div>
+            </div>
+          </div>
+        `;
+      } else {
+        this.host.innerHTML = `
+          <div class="player-map-fullscreen">
+            <div class="player-map-loading">
+              <span class="pmap-loading-compass" aria-hidden="true">🧭</span>
+              <strong>Desplegando el Atlas de Kymos...</strong>
+            </div>
+          </div>
+        `;
+      }
       this.atlas = await this.fetchAtlas();
       if (this.disposed || !this.openState) return;
       if (!this.atlas) {
+        const rootClass = this.embeddedInMenu ? 'pmap-book-layout' : 'player-map-fullscreen';
         this.host.innerHTML = `
           <div class="${rootClass}">
-            <div class="player-map-loading">
+            <div class="${this.embeddedInMenu ? 'pmap-book-loading-state' : 'player-map-loading'}">
               <p>No se pudo cargar el Atlas del Mundo en este momento.</p>
               ${
                 this.embeddedInMenu
@@ -287,6 +328,7 @@ export class PlayerWorldMapModal {
     this.openState = false;
     this.placingMarker = false;
     this.pendingDraft = null;
+    this.markersListOpen = false;
     this.detachViewportListeners();
     this.host.classList.add('hidden');
     this.host.innerHTML = '';
@@ -399,18 +441,83 @@ export class PlayerWorldMapModal {
       `
       : '';
 
-    const stageMediaHtml = isFullDev
-      ? this.renderDevFullStage(reliefLayer)
-      : this.renderPlayerFogStage(baseLayer, reliefLayer);
-
     this.detachViewportListeners();
 
-    const rootClass = this.embeddedInMenu
-      ? 'player-map-fullscreen is-embedded'
-      : 'player-map-fullscreen';
-    const closeBtnHtml = this.embeddedInMenu
-      ? ''
-      : `
+    if (this.embeddedInMenu) {
+      const playableRegions = getPlayableRegions(atlas);
+      const activeRegionNames = playableRegions.map((r) => r.name).join(', ');
+      const titleText = isFullDev ? atlas.world.name : activeRegionNames || atlas.world.name;
+      const subtitleText = isFullDev
+        ? `Vista Dev · ${Math.round(atlas.world.widthKm).toLocaleString('es-AR')} × ${Math.round(atlas.world.heightKm).toLocaleString('es-AR')} km`
+        : `${this.discovery.discoveredSettlementIds.length} descubiertos · ${this.discovery.mentionedSettlementIds.length} mencionados · Arrastra con el mouse para recorrer el atlas`;
+
+      const bookDevToggleHtml = import.meta.env.DEV
+        ? `
+          <div class="pmap-book-dev-toggle" role="group" aria-label="Modo de vista de desarrollo">
+            <button type="button" class="${!this.devFullMapMode ? 'is-active' : ''}" data-pmap-mode="player">
+              🗺 Jugador
+            </button>
+            <button type="button" class="${this.devFullMapMode ? 'is-active' : ''}" data-pmap-mode="dev">
+              🌍 Dev
+            </button>
+          </div>
+        `
+        : '';
+
+      this.host.innerHTML = `
+        <div class="pmap-book-layout" role="region" aria-label="Atlas del Mundo en la Guía del Viajero">
+          <header class="pmap-book-header">
+            <div class="pmap-book-header-left">
+              <span class="gmenu-page-kicker">ATLAS DEL VIAJERO</span>
+              <div class="pmap-book-title-line">
+                <h2>🗺 ${escapeHtml(titleText)}</h2>
+                <span class="pmap-book-sub">${escapeHtml(subtitleText)}</span>
+              </div>
+            </div>
+            <div class="pmap-book-header-right">
+              ${bookDevToggleHtml}
+              <div class="pmap-book-zoom-controls">
+                <button type="button" class="pmap-book-zoom-btn" data-pmap-zoom-out title="Alejar (mín. 75%)">−</button>
+                <span data-pmap-zoom-badge class="pmap-book-zoom-readout">100%</span>
+                <button type="button" class="pmap-book-zoom-btn" data-pmap-zoom-in title="Acercar (máx. 125%)">+</button>
+                <button
+                  type="button"
+                  class="pmap-book-zoom-btn is-origin"
+                  data-pmap-fit
+                  title="${isFullDev ? 'Ajustar vista al mapa completo' : 'Volver a centrar la cámara en tu punto de origen (100%)'}"
+                >${isFullDev ? '⌖ Mapa' : '⌖ Origen'}</button>
+              </div>
+            </div>
+          </header>
+
+          <div class="pmap-book-canvas-wrap">
+            <div class="player-map-viewport ${this.placingMarker ? 'is-placing' : ''}" data-pmap-viewport>
+              <canvas class="player-map-canvas" data-pmap-canvas></canvas>
+              <div class="player-map-pins-layer" data-pmap-pins></div>
+            </div>
+
+            <div class="pmap-canvas-loading-overlay ${this.canvasRenderer.isReady() ? 'is-hidden' : ''}" data-pmap-canvas-loading role="status" aria-live="polite">
+              <span class="pmap-loading-compass" aria-hidden="true">🧭</span>
+              <strong>Cargando cartografía del mundo...</strong>
+              <span>Preparando relieves y niebla de exploración</span>
+            </div>
+
+            <div class="pmap-book-center-fold" aria-hidden="true"></div>
+
+            <div class="pmap-place-banner ${this.placingMarker ? '' : 'hidden'}" data-pmap-place-banner>
+              <span>📌 Haz clic en el mapa para colocar tu marcador</span>
+              <button type="button" class="pmap-banner-cancel" data-pmap-cancel-place>Cancelar (Esc)</button>
+            </div>
+
+            <aside class="pmap-detail-floating is-book-card ${this.selection ? '' : 'hidden'}" data-pmap-detail></aside>
+            <aside class="pmap-book-markers-popover ${this.markersListOpen ? '' : 'hidden'}" data-pmap-markers-popover></aside>
+          </div>
+
+          <footer class="pmap-book-toolbar" data-pmap-sidebar></footer>
+        </div>
+      `;
+    } else {
+      const closeBtnHtml = `
           <button
             type="button"
             class="pmap-close-x"
@@ -420,61 +527,63 @@ export class PlayerWorldMapModal {
           >✕</button>
         `;
 
-    this.host.innerHTML = `
-      <div class="${rootClass}" role="region" aria-label="Mapa del Mundo de Kymos">
-        <div class="player-map-viewport ${this.placingMarker ? 'is-placing' : ''}" data-pmap-viewport>
-          <div class="player-map-stage" data-pmap-stage style="width:${this.mapWidth}px;height:${this.mapHeight}px;">
-            ${stageMediaHtml}
+      this.host.innerHTML = `
+        <div class="player-map-fullscreen" role="region" aria-label="Mapa del Mundo de Kymos">
+          <div class="player-map-viewport ${this.placingMarker ? 'is-placing' : ''}" data-pmap-viewport>
+            <canvas class="player-map-canvas" data-pmap-canvas></canvas>
+            <div class="player-map-pins-layer" data-pmap-pins></div>
           </div>
-          <div class="player-map-pins-layer" data-pmap-pins></div>
-        </div>
 
-        <aside class="pmap-sidebar ${this.sidebarOpen ? '' : 'is-collapsed'}" data-pmap-sidebar></aside>
+          <aside class="pmap-sidebar ${this.sidebarOpen ? '' : 'is-collapsed'}" data-pmap-sidebar></aside>
 
-        <button
-          type="button"
-          class="pmap-sidebar-reopen ${this.sidebarOpen ? 'hidden' : ''}"
-          data-pmap-reopen-sidebar
-          title="Mostrar panel del mapa"
-        >
-          ☰ Mapa
-        </button>
-
-        <div class="pmap-top-right-bar">
-          ${devToggleHtml}
-          ${closeBtnHtml}
-        </div>
-
-        <div class="pmap-place-banner ${this.placingMarker ? '' : 'hidden'}" data-pmap-place-banner>
-          <span>📌 Haz clic en el mapa para colocar tu marcador</span>
-          <button type="button" class="pmap-banner-cancel" data-pmap-cancel-place>Cancelar (Esc)</button>
-        </div>
-
-        <aside class="pmap-detail-floating ${this.selection ? '' : 'hidden'}" data-pmap-detail></aside>
-
-        <div class="player-map-zoom">
-          <button type="button" class="player-map-action-btn" data-pmap-zoom-out title="Alejar">−</button>
-          <span data-pmap-zoom-badge class="pmap-zoom-readout">100%</span>
-          <button type="button" class="player-map-action-btn" data-pmap-zoom-in title="Acercar">+</button>
           <button
             type="button"
-            class="player-map-action-btn"
-            data-pmap-fit
-            title="${isFullDev ? 'Ajustar vista al mapa completo' : 'Volver a centrar la cámara en tu punto de origen'}"
-          >${isFullDev ? '⌖ Mapa' : '⌖ Origen'}</button>
+            class="pmap-sidebar-reopen ${this.sidebarOpen ? 'hidden' : ''}"
+            data-pmap-reopen-sidebar
+            title="Mostrar panel del mapa"
+          >
+            ☰ Mapa
+          </button>
+
+          <div class="pmap-top-right-bar">
+            ${devToggleHtml}
+            ${closeBtnHtml}
+          </div>
+
+          <div class="pmap-place-banner ${this.placingMarker ? '' : 'hidden'}" data-pmap-place-banner>
+            <span>📌 Haz clic en el mapa para colocar tu marcador</span>
+            <button type="button" class="pmap-banner-cancel" data-pmap-cancel-place>Cancelar (Esc)</button>
+          </div>
+
+          <aside class="pmap-detail-floating ${this.selection ? '' : 'hidden'}" data-pmap-detail></aside>
+
+          <div class="player-map-zoom">
+            <button type="button" class="player-map-action-btn" data-pmap-zoom-out title="Alejar">−</button>
+            <span data-pmap-zoom-badge class="pmap-zoom-readout">100%</span>
+            <button type="button" class="player-map-action-btn" data-pmap-zoom-in title="Acercar">+</button>
+            <button
+              type="button"
+              class="player-map-action-btn"
+              data-pmap-fit
+              title="${isFullDev ? 'Ajustar vista al mapa completo' : 'Volver a centrar la cámara en tu punto de origen'}"
+            >${isFullDev ? '⌖ Mapa' : '⌖ Origen'}</button>
+          </div>
         </div>
-      </div>
-    `;
+      `;
+    }
 
     this.viewportEl = this.host.querySelector<HTMLDivElement>('[data-pmap-viewport]');
-    this.stageEl = this.host.querySelector<HTMLDivElement>('[data-pmap-stage]');
+    this.canvasEl = this.host.querySelector<HTMLCanvasElement>('[data-pmap-canvas]');
     this.pinsEl = this.host.querySelector<HTMLDivElement>('[data-pmap-pins]');
     this.zoomBadgeEl = this.host.querySelector<HTMLSpanElement>('[data-pmap-zoom-badge]');
     this.sidebarEl = this.host.querySelector<HTMLElement>('[data-pmap-sidebar]');
     this.sidebarOpenBtnEl = this.host.querySelector<HTMLButtonElement>('[data-pmap-reopen-sidebar]');
     this.detailCardEl = this.host.querySelector<HTMLElement>('[data-pmap-detail]');
     this.placeBannerEl = this.host.querySelector<HTMLElement>('[data-pmap-place-banner]');
+    this.markersPopoverEl = this.host.querySelector<HTMLElement>('[data-pmap-markers-popover]');
+    this.lastZoomLabel = '';
 
+    this.measureViewport();
     this.bindScreenEvents();
     this.renderSidebar();
     this.renderDetailCard();
@@ -488,118 +597,35 @@ export class PlayerWorldMapModal {
     } else {
       this.fitToActiveBounds();
     }
-  }
 
-  private renderRoutesSvgMarkup(): string {
-    if (!this.atlas || !this.filters.showRevealedRoads) return '';
-    const isFullDev = this.isFullDevMode();
-    const unlockedSet = new Set(this.discovery?.unlockedRegionIds ?? []);
-    const allowedSettlements = isFullDev
-      ? null
-      : new Set(
-          this.atlas.settlements
-            .filter((s) => unlockedSet.has(s.regionId))
-            .map((s) => s.id)
-        );
-
-    const polylines: string[] = [];
-    for (const rt of this.atlas.routes ?? []) {
-      if (rt.isEnabled === false || rt.points.length < 2) continue;
-      if (
-        allowedSettlements &&
-        !allowedSettlements.has(rt.fromSettlementId ?? '') &&
-        !allowedSettlements.has(rt.toSettlementId ?? '') &&
-        !(rt.connectedSettlementIds ?? []).some((id) => allowedSettlements.has(id))
-      ) {
-        continue;
-      }
-
-      const pts = rt.points
-        .map(([nx, ny]) => `${Math.round(nx * this.mapWidth)},${Math.round(ny * this.mapHeight)}`)
-        .join(' ');
-
-      const cls =
-        rt.routeType === 'road_primary'
-          ? 'pmap-route-primary'
-          : rt.routeType === 'sea_route'
-            ? 'pmap-route-sea'
-            : 'pmap-route-secondary';
-      polylines.push(`<polyline class="${cls}" points="${pts}" />`);
-    }
-
-    return polylines.join('');
-  }
-
-  private renderDevFullStage(reliefLayerUrl: string): string {
-    const routesMarkup = this.renderRoutesSvgMarkup();
-    return `
-      <img class="player-map-img" src="${escapeHtml(reliefLayerUrl)}" alt="Mapa completo del mundo" draggable="false" />
-      ${
-        routesMarkup
-          ? `<svg class="player-map-fog-svg" viewBox="0 0 ${this.mapWidth} ${this.mapHeight}" preserveAspectRatio="none">${routesMarkup}</svg>`
-          : ''
-      }
-    `;
-  }
-
-  private renderPlayerFogStage(baseLayerUrl: string, reliefLayerUrl: string): string {
-    if (!this.atlas || !this.discovery) return '';
-    const discoveredSettlements = this.atlas.settlements.filter((s) =>
-      this.discovery!.discoveredSettlementIds.includes(s.id)
-    );
-
-    const revealCircles = discoveredSettlements
-      .map((s) => {
-        const cx = Math.round(s.x * this.mapWidth);
-        const cy = Math.round(s.y * this.mapHeight);
-        const r = s.kind === 'capital' ? 340 : s.kind === 'ciudad' ? 280 : 230;
-        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#kymos-fog-reveal-grad)" />`;
-      })
-      .join('');
-
-    const routesMarkup = this.renderRoutesSvgMarkup();
-
-    return `
-      <img class="player-map-img player-map-img-fog-base" src="${escapeHtml(baseLayerUrl)}" alt="Contorno del mundo" draggable="false" />
-      <svg class="player-map-fog-svg" viewBox="0 0 ${this.mapWidth} ${this.mapHeight}" preserveAspectRatio="none">
-        <defs>
-          <radialGradient id="kymos-fog-reveal-grad">
-            <stop offset="0%" stop-color="white" stop-opacity="1" />
-            <stop offset="68%" stop-color="white" stop-opacity="0.96" />
-            <stop offset="100%" stop-color="white" stop-opacity="0" />
-          </radialGradient>
-          <mask id="kymos-fog-reveal-mask">
-            <rect width="${this.mapWidth}" height="${this.mapHeight}" fill="black" />
-            ${revealCircles}
-          </mask>
-        </defs>
-        <g mask="url(#kymos-fog-reveal-mask)">
-          <image
-            href="${escapeHtml(reliefLayerUrl)}"
-            width="${this.mapWidth}"
-            height="${this.mapHeight}"
-          />
-          ${routesMarkup}
-        </g>
-      </svg>
-    `;
+    const overlay = this.host.querySelector<HTMLElement>('[data-pmap-canvas-loading]');
+    void this.canvasRenderer.ensureLoaded(baseLayer, reliefLayer).then(() => {
+      if (this.disposed || !this.openState) return;
+      overlay?.classList.add('is-hidden');
+      this.scheduleRender();
+    });
   }
 
   private refreshStageMedia(): void {
-    if (!this.atlas || !this.stageEl) return;
-    const isFullDev = this.isFullDevMode();
-    const reliefLayer =
-      this.atlas.layers.find((l) => l.id === 'altura')?.url ?? './world/layers/mundo-altura.webp';
-    const baseLayer =
-      this.atlas.layers.find((l) => l.id === 'base')?.url ?? './world/layers/mundo-base.webp';
-
-    this.stageEl.innerHTML = isFullDev
-      ? this.renderDevFullStage(reliefLayer)
-      : this.renderPlayerFogStage(baseLayer, reliefLayer);
+    this.scheduleRender();
   }
 
   private renderSidebar(): void {
     if (!this.atlas || !this.discovery || !this.sidebarEl) return;
+
+    if (this.embeddedInMenu) {
+      this.sidebarEl.innerHTML = renderBookBottomToolbar({
+        discovery: this.discovery,
+        isFullDev: this.isFullDevMode(),
+        filters: this.filters,
+        placingMarker: this.placingMarker,
+        markersListOpen: this.markersListOpen,
+      });
+      this.bindSidebarEvents();
+      this.renderMarkersPopover();
+      return;
+    }
+
     const playableRegions = getPlayableRegions(this.atlas);
     const activeRegionNames = playableRegions.map((r) => r.name).join(', ');
 
@@ -616,6 +642,43 @@ export class PlayerWorldMapModal {
     this.sidebarEl.classList.toggle('is-collapsed', !this.sidebarOpen);
     this.sidebarOpenBtnEl?.classList.toggle('hidden', this.sidebarOpen);
     this.bindSidebarEvents();
+  }
+
+  private renderMarkersPopover(): void {
+    if (!this.markersPopoverEl || !this.discovery) return;
+    if (!this.markersListOpen) {
+      this.markersPopoverEl.classList.add('hidden');
+      this.markersPopoverEl.innerHTML = '';
+      return;
+    }
+    this.markersPopoverEl.classList.remove('hidden');
+    this.markersPopoverEl.innerHTML = renderBookMarkersPopover({
+      discovery: this.discovery,
+      selection: this.selection,
+    });
+    this.markersPopoverEl
+      .querySelector('[data-pmap-close-markers-list]')
+      ?.addEventListener('click', () => {
+        this.markersListOpen = false;
+        this.renderSidebar();
+      });
+    this.markersPopoverEl
+      .querySelectorAll<HTMLButtonElement>('[data-pmap-focus-marker]')
+      .forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.pmapFocusMarker;
+          if (!id || !this.discovery) return;
+          const mk = (this.discovery.customMarkers ?? []).find((m) => m.id === id);
+          if (!mk) return;
+          this.placingMarker = false;
+          this.pendingDraft = null;
+          this.markersListOpen = false;
+          this.filters.markerCategories[mk.category] = true;
+          this.selection = { type: 'marker', id: mk.id };
+          this.focusNormalizedPoint(mk.x, mk.y);
+          this.refreshInteractiveUi();
+        });
+      });
   }
 
   private renderDetailCard(): void {
@@ -781,9 +844,10 @@ export class PlayerWorldMapModal {
         normY: Number.parseFloat(el.dataset.normY ?? '0.5'),
         minZoom: Number.parseFloat(el.dataset.minZoom ?? '0'),
         alwaysShow: el.dataset.alwaysShow === '1',
+        visible: true,
       });
     });
-    this.applyTransform();
+    this.scheduleRender();
   }
 
   private bindSidebarEvents(): void {
@@ -813,6 +877,17 @@ export class PlayerWorldMapModal {
       });
 
     this.sidebarEl
+      .querySelector('[data-pmap-toggle-markers-list]')
+      ?.addEventListener('click', () => {
+        this.markersListOpen = !this.markersListOpen;
+        if (this.markersListOpen) {
+          this.placingMarker = false;
+          this.pendingDraft = null;
+        }
+        this.renderSidebar();
+      });
+
+    this.sidebarEl
       .querySelector('[data-pmap-start-place]')
       ?.addEventListener('click', () => {
         if (!this.discovery) return;
@@ -823,6 +898,7 @@ export class PlayerWorldMapModal {
         } else {
           if ((this.discovery.customMarkers?.length ?? 0) >= MAX_PLAYER_MARKERS) return;
           this.placingMarker = true;
+          this.markersListOpen = false;
           this.pendingDraft = null;
           this.selection = null;
         }
@@ -1124,20 +1200,39 @@ export class PlayerWorldMapModal {
 
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => {
+        this.measureViewport();
         this.updateMinScale();
         if (this.scale < this.minScale) this.scale = this.minScale;
         this.clampOffsets();
-        this.applyTransform();
+        this.scheduleRender();
       });
       this.resizeObserver.observe(this.viewportEl);
     }
   }
 
   private detachViewportListeners(): void {
+    if (this.rafId !== null) {
+      window.cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
     window.removeEventListener('pointermove', this.handlePointerMove);
     window.removeEventListener('pointerup', this.handlePointerUp);
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
+  }
+
+  private measureViewport(): void {
+    const rect = this.viewportEl?.getBoundingClientRect();
+    this.viewportWidth = rect?.width || window.innerWidth || 1200;
+    this.viewportHeight = rect?.height || window.innerHeight || 620;
+  }
+
+  private scheduleRender(): void {
+    if (this.rafId !== null) return;
+    this.rafId = window.requestAnimationFrame(() => {
+      this.rafId = null;
+      this.applyTransform();
+    });
   }
 
   private readonly handlePointerMove = (e: PointerEvent): void => {
@@ -1148,7 +1243,7 @@ export class PlayerWorldMapModal {
     this.offsetX = this.dragOriginX + dx;
     this.offsetY = this.dragOriginY + dy;
     this.clampOffsets();
-    this.applyTransform();
+    this.scheduleRender();
   };
 
   private readonly handlePointerUp = (): void => {
@@ -1156,14 +1251,16 @@ export class PlayerWorldMapModal {
   };
 
   private updateMinScale(): void {
-    const rect = this.viewportEl?.getBoundingClientRect();
-    const vw = rect?.width || window.innerWidth || 1280;
-    const vh = rect?.height || window.innerHeight || 720;
-    // Mantiene el rango de zoom original basado en homeBounds (~75%–115% en Vista Jugador)
-    const regionPixelW = this.mapWidth * this.homeBounds.width;
-    const regionPixelH = this.mapHeight * this.homeBounds.height;
-    const fit = Math.min(vw / regionPixelW, vh / regionPixelH);
-    this.minScale = Math.max(0.1, Math.min(this.maxScale, fit));
+    if (this.isFullDevMode()) {
+      const fit = Math.min(
+        this.viewportWidth / this.mapWidth,
+        this.viewportHeight / this.mapHeight
+      );
+      this.minScale = Math.max(0.08, Math.min(this.maxScale, fit));
+      return;
+    }
+    // En Vista Jugador: zoom acotado entre 75% y 125% (inicio por defecto en 100%)
+    this.minScale = PLAYER_MAP_MIN_ZOOM;
   }
 
   private getOriginFocusPoint(): { x: number; y: number } {
@@ -1179,21 +1276,18 @@ export class PlayerWorldMapModal {
   }
 
   private fitToActiveBounds(): void {
+    this.measureViewport();
     this.updateMinScale();
-    const rect = this.viewportEl?.getBoundingClientRect();
-    const vw = rect?.width || window.innerWidth || 1280;
-    const vh = rect?.height || window.innerHeight || 720;
+    const vw = this.viewportWidth;
+    const vh = this.viewportHeight;
 
     if (this.isFullDevMode()) {
       this.scale = this.minScale;
       this.offsetX = vw / 2 - 0.5 * this.mapWidth * this.scale;
       this.offsetY = vh / 2 - 0.5 * this.mapHeight * this.scale;
     } else {
-      const regionPixelW = this.mapWidth * this.homeBounds.width;
-      const regionPixelH = this.mapHeight * this.homeBounds.height;
-      const homeFit = Math.min(vw / regionPixelW, vh / regionPixelH);
       const origin = this.getOriginFocusPoint();
-      this.scale = Math.max(this.minScale, Math.min(this.maxScale, homeFit));
+      this.scale = PLAYER_MAP_DEFAULT_ZOOM;
       this.offsetX = vw / 2 - origin.x * this.mapWidth * this.scale;
       this.offsetY = vh / 2 - origin.y * this.mapHeight * this.scale;
     }
@@ -1203,24 +1297,20 @@ export class PlayerWorldMapModal {
   }
 
   private focusNormalizedPoint(normX: number, normY: number): void {
-    const rect = this.viewportEl?.getBoundingClientRect();
-    const vw = rect?.width || window.innerWidth || 1280;
-    const vh = rect?.height || window.innerHeight || 720;
+    this.measureViewport();
     this.updateMinScale();
-    this.scale = Math.max(this.scale, Math.min(this.maxScale, Math.max(this.minScale * 1.4, 0.7)));
-    this.offsetX = vw / 2 - normX * this.mapWidth * this.scale;
-    this.offsetY = vh / 2 - normY * this.mapHeight * this.scale;
+    this.scale = Math.max(
+      this.minScale,
+      Math.min(this.maxScale, Math.max(this.scale, PLAYER_MAP_DEFAULT_ZOOM))
+    );
+    this.offsetX = this.viewportWidth / 2 - normX * this.mapWidth * this.scale;
+    this.offsetY = this.viewportHeight / 2 - normY * this.mapHeight * this.scale;
     this.clampOffsets();
-    this.applyTransform();
+    this.scheduleRender();
   }
 
   private zoomBy(factor: number): void {
-    const rect = this.viewportEl?.getBoundingClientRect();
-    this.zoomAt(
-      (rect?.width || window.innerWidth || 1280) / 2,
-      (rect?.height || window.innerHeight || 720) / 2,
-      factor
-    );
+    this.zoomAt(this.viewportWidth / 2, this.viewportHeight / 2, factor);
   }
 
   private zoomAt(cursorX: number, cursorY: number, factor: number): void {
@@ -1232,13 +1322,12 @@ export class PlayerWorldMapModal {
     this.offsetY = cursorY - (cursorY - this.offsetY) * ratio;
     this.scale = next;
     this.clampOffsets();
-    this.applyTransform();
+    this.scheduleRender();
   }
 
   private clampOffsets(): void {
-    const rect = this.viewportEl?.getBoundingClientRect();
-    const vw = rect?.width || window.innerWidth || 1280;
-    const vh = rect?.height || window.innerHeight || 720;
+    const vw = this.viewportWidth;
+    const vh = this.viewportHeight;
 
     // Permite arrastrar libremente por todo el atlas mundial (0..1)
     const scaledW = this.mapWidth * this.scale;
@@ -1260,32 +1349,59 @@ export class PlayerWorldMapModal {
   }
 
   private applyTransform(): void {
-    if (!this.stageEl || !this.viewportEl) return;
-    const rect = this.viewportEl.getBoundingClientRect();
-    const vw = rect.width || window.innerWidth || 1280;
-    const vh = rect.height || window.innerHeight || 720;
+    if (!this.canvasEl || !this.atlas || !this.discovery) return;
+    const vw = this.viewportWidth;
+    const vh = this.viewportHeight;
     const scaledW = this.mapWidth * this.scale;
     const scaledH = this.mapHeight * this.scale;
 
-    this.stageEl.style.transform = `translate(${this.offsetX}px, ${this.offsetY}px) scale(${this.scale})`;
+    this.canvasRenderer.render({
+      canvas: this.canvasEl,
+      viewportWidth: vw,
+      viewportHeight: vh,
+      mapWidth: this.mapWidth,
+      mapHeight: this.mapHeight,
+      scale: this.scale,
+      offsetX: this.offsetX,
+      offsetY: this.offsetY,
+      isFullDev: this.isFullDevMode(),
+      showRevealedRoads: this.filters.showRevealedRoads,
+      atlas: this.atlas,
+      discovery: this.discovery,
+    });
+
     if (this.zoomBadgeEl) {
-      this.zoomBadgeEl.textContent = `${Math.round(this.scale * 100)}%`;
+      const nextLabel = `${Math.round(this.scale * 100)}%`;
+      if (nextLabel !== this.lastZoomLabel) {
+        this.lastZoomLabel = nextLabel;
+        this.zoomBadgeEl.textContent = nextLabel;
+      }
     }
 
     const relZoom = this.scale / this.minScale;
     const pad = 110;
     for (const pin of this.pins) {
-      if (!pin.alwaysShow && relZoom < pin.minZoom) {
-        pin.el.style.display = 'none';
+      const shouldShow =
+        (pin.alwaysShow || relZoom >= pin.minZoom) &&
+        this.offsetX + pin.normX * scaledW >= -pad &&
+        this.offsetX + pin.normX * scaledW <= vw + pad &&
+        this.offsetY + pin.normY * scaledH >= -pad &&
+        this.offsetY + pin.normY * scaledH <= vh + pad;
+
+      if (!shouldShow) {
+        if (pin.visible) {
+          pin.visible = false;
+          pin.el.style.display = 'none';
+        }
         continue;
+      }
+
+      if (!pin.visible) {
+        pin.visible = true;
+        pin.el.style.display = '';
       }
       const sx = this.offsetX + pin.normX * scaledW;
       const sy = this.offsetY + pin.normY * scaledH;
-      if (sx < -pad || sx > vw + pad || sy < -pad || sy > vh + pad) {
-        pin.el.style.display = 'none';
-        continue;
-      }
-      pin.el.style.display = '';
       pin.el.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, -50%)`;
     }
   }

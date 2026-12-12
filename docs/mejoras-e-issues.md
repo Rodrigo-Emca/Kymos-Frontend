@@ -32,6 +32,7 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 24 | Paneo libre con mouse por todo el Mapa del Jugador (incluyendo zonas con niebla) y botón «Recentrar al origen» | Gameplay / UX | Realizada el 11/12/2026 en `10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones` |
 | 25 | Libro de la «Guía del Viajero» a mayor tamaño/altura, diseño antiguo más desgastado e índice lateral con pestañas sobresalientes (*thumb index*) | Arte / UI | Realizada el 11/12/2026 en `10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones` |
 | 26 | Diario de Misiones en 2 páginas por Capítulos (1 por continente), reubicación de Hitos y nueva sección de Árbol de Tecnologías / Habilidades | Diseño / Gameplay / UI | Parcial (Diario de Misiones en 2 páginas con 6 capítulos realizado el 11/12/2026 en `10 - ...`; pendiente definir fusión de Hitos y Árbol de Tecnologías) |
+| 27 | Integrar el Mapa del Mundo dentro de las dos páginas fijas del libro «Guía del Viajero» (con pliegue central sutil y barra inferior de filtros/marcadores) | Arte / UX / UI | Realizada el 11/12/2026 en `11 - Atlas Integrado en el Libro Guía del Viajero` |
 
 ---
 
@@ -489,3 +490,20 @@ Actualmente **Desafíos** y **Misiones** ocupan dos secciones separadas en la Gu
 
 #### 3. Test / Criterio de verificación
 Validar pruebas unitarias del modelo de capítulos/misiones (6 capítulos continentales + subsecciones) y verificar en navegador que seleccionar cualquier misión en la página izquierda actualiza inmediatamente la ficha completa en la página derecha, manteniendo preparado el enlace de recompensas hacia el futuro Árbol de Tecnologías.
+
+---
+
+### 27 - Integrar el Mapa del Mundo dentro de las dos páginas fijas del libro «Guía del Viajero»
+
+- **Tipo:** Arte / UX / UI *(referencia `referencias/Test/Captura de pantalla 2026-12-11 212816.png`)*
+- **Prioridad:** Alta
+- **Estado:** Realizada el 11/12/2026 en `11 - Atlas Integrado en el Libro Guía del Viajero`
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Al abrir la pestaña `Mapa`, el libro desaparecía para dar paso a un mapa oscuro a pantalla completa que se sentía desconectado del resto de la Guía del Viajero.
+
+#### 2. Solución / Desarrollo propuesto
+Incrustar el atlas interactivo dentro de la plantilla fija del libro abierto (lengüetas izquierdas, encuadernación y paso de página 3D), abarcando ambas páginas con un pliegue central sutil que no bloquea el arrastre con el mouse, manteniendo el rango de zoom actual y ubicando los filtros y herramientas de marcadores en la franja inferior del libro.
+
+#### 3. Test / Criterio de verificación
+Navegar hacia/desde `Mapa` con paso de página 3D, arrastrar libremente el mapa con el mouse sin scroll vertical externo, probar `⌖ Origen`, filtros y creación/lista de hasta 25 marcadores, y validar `npm test` (`113/113`) + `npm run build`.

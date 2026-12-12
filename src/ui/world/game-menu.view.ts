@@ -17,6 +17,7 @@ import {
   type GameMenuTransitionKind,
   type PublishedMapEntry,
 } from '../../core/world';
+import { renderMapBookFrame } from './game-menu-book';
 import {
   renderActivitiesPage,
   renderChallengesPage,
@@ -284,16 +285,17 @@ export class GameMenuView {
 
     if (this.mode === 'mapa') {
       this.visitedMapOnce = true;
-      this.pageHostEl.classList.add('hidden');
-      this.pageHostEl.innerHTML = '';
-      this.mapHostEl.classList.remove('hidden');
-      this.mapHostEl.classList.remove('gmenu-transition-fade-in');
-      if (transition === 'fade') {
-        void this.mapHostEl.offsetWidth;
-        this.mapHostEl.classList.add('gmenu-transition-fade-in');
-      }
-      void this.worldMap?.open();
+      this.worldMap?.close();
+      this.mapHostEl.classList.add('hidden');
+      this.pageHostEl.classList.remove('hidden');
+      this.pageHostEl.innerHTML = renderMapBookFrame(transition);
       this.pendingTransition = 'none';
+      const bookMapHost =
+        this.pageHostEl.querySelector<HTMLDivElement>('[data-gmenu-book-map-host]');
+      if (bookMapHost && this.worldMap) {
+        this.worldMap.setHost(bookMapHost);
+        void this.worldMap.open();
+      }
       return;
     }
 

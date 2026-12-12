@@ -45,7 +45,7 @@ export function escapeHtml(value: string): string {
 export function createDefaultPlayerMapFilters(): PlayerMapFilters {
   return {
     showSettlements: true,
-    showUnknownHints: false,
+    showUnknownHints: true,
     showRevealedRoads: true,
     markerCategories: {
       important: true,
@@ -199,6 +199,150 @@ export function renderSidebarContent(params: {
           ${markersListHtml}
         </div>
       </section>
+    </div>
+  `;
+}
+
+/**
+ * Barra inferior integrada en el pie de las dos páginas del libro abierto (`#27`):
+ * - Izquierda: filtros anti-spoiler del mapa (Pueblos, Caminos, Indicios ?).
+ * - Derecha: creador de marcadores (+ Marcador), chips de categoría y acceso a la lista (X/25).
+ */
+export function renderBookBottomToolbar(params: {
+  discovery: PlayerWorldDiscoveryState;
+  isFullDev: boolean;
+  filters: PlayerMapFilters;
+  placingMarker: boolean;
+  markersListOpen: boolean;
+}): string {
+  const { discovery, isFullDev, filters, placingMarker, markersListOpen } = params;
+  const markers = discovery.customMarkers ?? [];
+  const markerCount = markers.length;
+  const limitReached = markerCount >= MAX_PLAYER_MARKERS;
+
+  const countsByCategory: Record<PlayerMapMarkerCategory, number> = {
+    important: 0,
+    creature: 0,
+    resource: 0,
+    treasure: 0,
+    dungeon: 0,
+    note: 0,
+  };
+  for (const mk of markers) {
+    countsByCategory[mk.category] = (countsByCategory[mk.category] ?? 0) + 1;
+  }
+
+  const allCatsEnabled = PLAYER_MARKER_CATEGORIES.every((c) => filters.markerCategories[c.id]);
+
+  const catChipsHtml = PLAYER_MARKER_CATEGORIES.map((cat) => {
+    const active = filters.markerCategories[cat.id];
+    const count = countsByCategory[cat.id];
+    return `
+      <button
+        type="button"
+        class="pmap-book-cat-chip ${active ? 'is-active' : ''}"
+        style="--cat-color:${cat.color}"
+        data-pmap-filter-cat="${cat.id}"
+        title="${escapeHtml(`${cat.label} (${count}) · Clic para mostrar u ocultar`)}"
+        aria-pressed="${active ? 'true' : 'false'}"
+      >
+        <span aria-hidden="true">${cat.icon}</span>
+        <span class="pmap-book-cat-count">${count}</span>
+      </button>
+    `;
+  }).join('');
+
+  return `
+    <div class="pmap-book-bar-left" role="group" aria-label="Filtros del mapa">
+      <span class="pmap-book-bar-label">FILTROS</span>
+      <label class="pmap-book-check-pill ${filters.showSettlements ? 'is-checked' : ''}">
+        <input type="checkbox" data-pmap-filter="settlements" ${filters.showSettlements ? 'checked' : ''} />
+        <span>🏘 Pueblos</span>
+      </label>
+      <label class="pmap-book-check-pill ${filters.showRevealedRoads ? 'is-checked' : ''}">
+        <input type="checkbox" data-pmap-filter="roads" ${filters.showRevealedRoads ? 'checked' : ''} />
+        <span>🛤 Caminos</span>
+      </label>
+      ${
+        !isFullDev
+          ? `
+        <label class="pmap-book-check-pill ${filters.showUnknownHints ? 'is-checked' : ''}" title="Muestra puntos discretos '?' sobre asentamientos aún envueltos en niebla">
+          <input type="checkbox" data-pmap-filter="unknownHints" ${filters.showUnknownHints ? 'checked' : ''} />
+          <span>❓ Indicios</span>
+        </label>
+      `
+          : ''
+      }
+    </div>
+
+    <div class="pmap-book-bar-right" role="group" aria-label="Herramientas de marcadores">
+      <button
+        type="button"
+        class="pmap-book-action-btn is-primary ${placingMarker ? 'is-placing' : ''}"
+        data-pmap-start-place
+        ${!placingMarker && limitReached ? 'disabled' : ''}
+        title="${limitReached ? `Límite alcanzado (${MAX_PLAYER_MARKERS} marcadores)` : 'Haz clic y luego pulsa en cualquier lugar del mapa'}"
+      >
+        ${placingMarker ? '✕ Cancelar' : limitReached ? 'Límite 25/25' : '+ Marcador'}
+      </button>
+
+      <div class="pmap-book-cats-strip">
+        ${catChipsHtml}
+        <button
+          type="button"
+          class="pmap-book-mini-toggle"
+          data-pmap-toggle-all-cats
+          title="${allCatsEnabled ? 'Ocultar todas las categorías de marcadores' : 'Mostrar todas las categorías de marcadores'}"
+        >
+          ${allCatsEnabled ? 'Ocultar' : 'Todos'}
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="pmap-book-action-btn ${markersListOpen ? 'is-active' : ''}"
+        data-pmap-toggle-markers-list
+        title="Ver y localizar tus marcadores guardados"
+      >
+        📋 ${markerCount}/${MAX_PLAYER_MARKERS}
+      </button>
+    </div>
+  `;
+}
+
+export function renderBookMarkersPopover(params: {
+  discovery: PlayerWorldDiscoveryState;
+  selection: PlayerMapSelection;
+}): string {
+  const markers = params.discovery.customMarkers ?? [];
+  const rowsHtml =
+    markers.length > 0
+      ? markers
+          .map((mk) => {
+            const meta = getMarkerCategoryMeta(mk.category);
+            const isSelected = params.selection?.type === 'marker' && params.selection.id === mk.id;
+            return `
+              <button
+                type="button"
+                class="pmap-book-marker-row ${isSelected ? 'is-selected' : ''}"
+                data-pmap-focus-marker="${escapeHtml(mk.id)}"
+              >
+                <span class="pmap-marker-row-icon" style="color:${meta.color}" aria-hidden="true">${meta.icon}</span>
+                <span class="pmap-marker-row-title">${escapeHtml(mk.title)}</span>
+                <small>${escapeHtml(meta.shortLabel)}</small>
+              </button>
+            `;
+          })
+          .join('')
+      : `<div class="pmap-book-empty-hint">Aún no guardaste marcadores. Pulsa <strong>+ Marcador</strong> y haz clic sobre el mapa.</div>`;
+
+  return `
+    <div class="pmap-card-head">
+      <h3>Mis Marcadores (${markers.length}/${MAX_PLAYER_MARKERS})</h3>
+      <button type="button" class="pmap-icon-btn" data-pmap-close-markers-list title="Cerrar lista" aria-label="Cerrar lista">✕</button>
+    </div>
+    <div class="pmap-book-popover-list">
+      ${rowsHtml}
     </div>
   `;
 }
