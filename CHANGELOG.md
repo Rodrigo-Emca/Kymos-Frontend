@@ -6,6 +6,24 @@ Todos los cambios relevantes de este repositorio se documentan en este archivo s
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+> **Tipo de versión:** Corrección (`PATCH`) · Sincronizada con `Kymos-Backend v0.2.1`.
+
+### Agregado
+- **Menú principal inteligente y regla de 1 partida por jugador/email (`#012`, `#29`, `T-038`):**
+  - **Continuar viaje** aparece deshabilitado si todavía no existe partida; al crear una partida pasa al **1.er lugar** y el 2.º botón cambia a **Iniciar nueva aventura** con modal de confirmación (`Conservar mi partida` / `🗑 Borrar y reiniciar`) advirtiendo el borrado permanente del personaje y progreso anterior.
+- **Notificación de Notas de la Versión y Ventana de Mantenimiento ART (`#012`, `#28`, `T-030`):**
+  - Badge clicable en la barra superior con indicador `NUEVO`, banner en el menú principal y modal **«Novedades del Valle»** sincronizado con `package.json` (`src/config/release-notes.ts`, `public/release-status.json`).
+  - Evaluador de ventana horaria en **hora Argentina (`America/Argentina/Buenos_Aires`)**: anuncio previo con fecha/horario ART y, durante el horario activo, bloqueo de *Iniciar/Continuar* manteniendo el menú visible con aviso **«Actualización de versión en progreso»**.
+- **Acceso rápido «Salir de la partida» en la Guía del Viajero (`#012`, `#30`, `T-039`):**
+  - Botón directo `🚪 Salir de la partida` en la Portada (`Esc`) y `🚪 Salir` en la barra superior de todas las secciones abiertas del libro, junto a `✕` y `⛶`.
+
+### Corregido
+- **`B-005`:** Botón `✕` de cierre del libro igualado al píxel con el botón global de Pantalla Completa (`40×40px`, `border-radius: 11px`).
+- **`B-006` / `#04`:** Versión visible del menú principal (`Kymos · vX.Y.Z`) y texto *Acerca* leídos automáticamente desde `package.json` (`src/config/app-version.ts`).
+- **Escalado de la Portada del Libro y cabecera móvil:** escalado fluido proporcional al viewport en laptop/escritorio/pantalla completa sin scroll vertical y cabecera fija superior en móvil (`≤ 920px`) evitando superposición de botones sobre «GUÍA DEL VIAJERO».
+
 ## [0.2.0] - 2026-12-11
 
 > **Tipo de versión:** Actualización (`MINOR`) · Sincronizada con `Kymos-Backend v0.2.0`.

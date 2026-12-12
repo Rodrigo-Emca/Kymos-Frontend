@@ -1,8 +1,8 @@
 # Estado Actual y Punto de Reanudación — Kymos
 
-> **Última actualización:** 11/12/2026  
-> **Rama activa (espejo en ambos repos):** `012-bugfix-menu-principal-version-y-libro` *(nacida desde `develop` tras el release `v0.2.0` en `main`)*  
-> **Repositorios:** `Kymos-Frontend` (rama `#012` · `main` y `develop` en `v0.2.0`) · `Kymos-Backend` (rama espejo `#012` · `main` y `develop` en `v0.2.0`, schemas `dev`/`develop`/`public` migrados)  
+> **Última actualización:** 12/12/2026  
+> **Rama activa (espejo en ambos repos):** `develop` / `main` en **`v0.2.1`** *(integrado desde `012-bugfix-menu-principal-version-y-libro`)*  
+> **Repositorios:** `Kymos-Frontend` (`main` y `develop` en `v0.2.1`) · `Kymos-Backend` (`main` y `develop` en `v0.2.1`, schemas `dev`/`develop`/`public` migrados)  
 > **Reglas activas del usuario:**
 > - No hacer `git push` ni pasajes a `develop`/`main` de forma automática (solo cuando el usuario lo indique).
 > - **El Modo Desarrollador (`src/ui/dev-editor/`, `/#dev`, `/#dev-characters`, `/#dev-quiz`, `/#dev-world`, botón `🛠 Desarrollador`) NO pasa a Producción** (`import.meta.env.DEV`, verificado sin chunks dev en `dist/`).
@@ -60,11 +60,11 @@
 
 ---
 
-## En curso en `#012` (`012-bugfix-menu-principal-version-y-libro`)
-- **Pendiente de validación en navegador y commit de `#012`:** probar en `http://localhost:5173/` (y vista previa dev `?maintenance=upcoming` / `?maintenance=active`) antes de commitear `#012`.
+## Estado tras release `v0.2.1` (`develop` y `main`)
+- **`v0.2.1` publicado en espejo (`Kymos-Frontend` + `Kymos-Backend`):** incluye todos los fixes y mejoras de `#012` (`B-005`, `B-006`, `#04`, `#28`, `#29`, `#30`, `T-030`, `T-038`, `T-039`), notas de versión visibles en **«Novedades del Valle»**, escalado proporcional de la Portada y cabecera limpia en móvil.
 - **Pendiente de `#26` Parte 2:** definir evolución de *Desafíos* → *Árbol de Tecnologías / Habilidades* e Hitos dentro de Misiones.
 - **Personajes pendientes (`T-026`):** queda explícitamente anotado que aún faltan completar **25 híbridos jugables** de la Matriz 9×9 (`20/45` completados: `9/9` especies puras ocultas + `11/36` híbridos jugables). Se retomará más adelante en una **rama dedicada**.
-- **Versión `v0.2.0` publicada en `develop` y `main`:** migración `sql/001_world_atlas.sql` y `seed-world.js` aplicados en los tres schemas de Supabase (`dev`, `develop` y `public`), `CHANGELOG.md` y `package.json` sincronizados en `0.2.0` y tag `v0.2.0` creado en ambos repos.
+- **Base de datos Supabase:** migración `sql/001_world_atlas.sql` y `seed-world.js` vigentes en los tres schemas (`dev`, `develop` y `public`).
 
 ---
 
