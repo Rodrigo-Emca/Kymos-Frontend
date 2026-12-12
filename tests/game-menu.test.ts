@@ -13,6 +13,11 @@ import {
   isBookSpreadSection,
   resolveMenuTransition,
 } from '../src/core/world';
+import {
+  renderGameMenuHub,
+  renderGameMenuTopbar,
+  type GameMenuRenderContext,
+} from '../src/ui/world/game-menu-sections';
 
 describe('Menú General In-Game («Guía del Viajero», T-037)', () => {
   it('define las 9 secciones del libro con ranuras radiales únicas incluyendo Mapa y Ajustes', () => {
@@ -120,5 +125,57 @@ describe('Menú General In-Game («Guía del Viajero», T-037)', () => {
     expect(resolveMenuTransition('hub', 'colecciones')).toBe('fade');
     expect(resolveMenuTransition('hub', 'mapa')).toBe('fade');
     expect(resolveMenuTransition('misiones', 'misiones')).toBe('none');
+  });
+
+  it('incluye botón directo «Salir de la partida» y cierre «✕» en la Portada y la barra superior (#30 / T-039)', () => {
+    const topbarDefault = renderGameMenuTopbar('equipo');
+    expect(topbarDefault).toContain('data-gmenu-action="exit-title"');
+    expect(topbarDefault).toContain('data-gmenu-action="close"');
+    expect(topbarDefault).toContain('Salir');
+
+    const topbarDev = renderGameMenuTopbar('mapa', '← Volver al Editor de Personajes');
+    expect(topbarDev).toContain('← Volver al Editor de Personajes');
+
+    const profile = createPlayerCharacterProfile({
+      name: 'Lyra',
+      gender: 'femenino',
+      speciesId: getDefaultPlayableCharacter().id,
+    });
+    const equipment = createStarterEquipmentState();
+    const progress = computeGuideProgress({
+      profile,
+      equipment,
+      activeMapName: 'Parcela Inicial del Valle',
+      discoveredSettlements: 1,
+      customMarkersCount: 0,
+      visitedMapOnce: false,
+    });
+
+    const ctx: GameMenuRenderContext = {
+      profile,
+      equipment,
+      progress,
+      pageTransition: 'fade',
+      inventoryFilter: 'all',
+      selectedQuestChapterId: 'cap-1',
+      selectedQuestId: 'quest-home',
+      selectedMailId: 'mail-welcome',
+      readMailIds: new Set(['mail-welcome']),
+      activeMapName: 'Parcela Inicial del Valle',
+      activeFilename: 'parcela-inicial.json',
+      availableMaps: [],
+      showNameplate: true,
+      cameraAngleDeg: 45,
+      cameraZoomPercent: 140,
+      cameraSettings: { rotationSpeed: 1, panSpeed: 1, zoomSpeed: 1 },
+      audioSettings: { musicVolume: 0.7, sfxVolume: 0.8 },
+      exitLabel: 'Volver a la pantalla inicial',
+    };
+
+    const hubHtml = renderGameMenuHub(ctx);
+    expect(hubHtml).toContain('gmenu-hub-top-actions');
+    expect(hubHtml).toContain('data-gmenu-action="exit-title"');
+    expect(hubHtml).toContain('Salir de la partida');
+    expect(hubHtml).toContain('data-gmenu-action="close"');
   });
 });

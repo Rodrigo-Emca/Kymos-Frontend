@@ -9,7 +9,7 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 01 | Conectar récords y estado de jugador con la API de `Kymos-Backend` | Mejora | No realizada |
 | 02 | Desacoplar el estado de partida del bucle del navegador (`GameEngine`) | Deuda técnica | No realizada |
 | 03 | Recalcular resolución HiDPI del canvas al cambiar zoom o tamaño de ventana | Issue | No realizada |
-| 04 | Mostrar versión actual del cliente (`vX.Y.Z`) en el menú principal | Mejora | No realizada |
+| 04 | Mostrar versión actual del cliente (`vX.Y.Z`) en el menú principal | Mejora | Realizada el 11/12/2026 en `12 - Fixes Post-Release, Menú Principal Inteligente, Notas de Versión y Salida del Libro` |
 | 05 | Ícono personalizado (`.ico`) para los ejecutables de PC (Portable e Instalador) | Mejora | No realizada |
 | 06 | Revisar vulnerabilidades en `devDependencies` (`npm audit`) | Issue | No realizada |
 | 07 | Guardado de partida y opción "Volver al menú" desde pausa | Mejora | No realizada |
@@ -33,6 +33,9 @@ Registro vivo del backlog y seguimiento de mejoras técnicas, funcionales e issu
 | 25 | Libro de la «Guía del Viajero» a mayor tamaño/altura, diseño antiguo más desgastado e índice lateral con pestañas sobresalientes (*thumb index*) | Arte / UI | Realizada el 11/12/2026 en `10 - Mapa Libre del Jugador, Libro Antiguo con Índice Lateral y Diario de Misiones` |
 | 26 | Diario de Misiones en 2 páginas por Capítulos (1 por continente), reubicación de Hitos y nueva sección de Árbol de Tecnologías / Habilidades | Diseño / Gameplay / UI | Parcial (Diario de Misiones en 2 páginas con 6 capítulos realizado el 11/12/2026 en `10 - ...`; pendiente definir fusión de Hitos y Árbol de Tecnologías) |
 | 27 | Integrar el Mapa del Mundo dentro de las dos páginas fijas del libro «Guía del Viajero» (con pliegue central sutil y barra inferior de filtros/marcadores) | Arte / UX / UI | Realizada el 11/12/2026 en `11 - Atlas Integrado en el Libro Guía del Viajero` |
+| 28 | Notificación de Notas de la Versión y Avisos de Actualización Programada / Ventana de Mantenimiento (hora Argentina) en el menú principal | UX / Operaciones | Realizada el 11/12/2026 en `12 - Fixes Post-Release, Menú Principal Inteligente, Notas de Versión y Salida del Libro` |
+| 29 | Menú principal inteligente y regla de 1 sola partida por jugador/email (Continuar deshabilitado sin partida, reordenamiento y alerta de borrado al iniciar nueva aventura) | Gameplay / UX | Realizada el 11/12/2026 en `12 - Fixes Post-Release, Menú Principal Inteligente, Notas de Versión y Salida del Libro` |
+| 30 | Acceso rápido e intuitivo «Salir de la partida» dentro de la pantalla general del libro (`Esc`), junto al botón de pantalla completa / cierre | UX / UI | Realizada el 11/12/2026 en `12 - Fixes Post-Release, Menú Principal Inteligente, Notas de Versión y Salida del Libro` |
 
 ---
 
@@ -91,7 +94,7 @@ Cambiar el zoom del navegador (100 % → 150 %) y verificar en DevTools que la r
 
 - **Tipo:** Mejora
 - **Prioridad:** Baja
-- **Estado:** No realizada
+- **Estado:** Realizada el 11/12/2026 en `12 - Fixes Post-Release, Menú Principal Inteligente, Notas de Versión y Salida del Libro` (`B-006`)
 
 #### 1. Problema / Mejora que dispara este desarrollo
 La versión del cliente figura en `package.json`, `CHANGELOG.md` y el instalador de PC, pero aún no se muestra en pantalla al jugador.
@@ -507,3 +510,61 @@ Incrustar el atlas interactivo dentro de la plantilla fija del libro abierto (le
 
 #### 3. Test / Criterio de verificación
 Navegar hacia/desde `Mapa` con paso de página 3D, arrastrar libremente el mapa con el mouse sin scroll vertical externo, probar `⌖ Origen`, filtros y creación/lista de hasta 25 marcadores, y validar `npm test` (`113/113`) + `npm run build`.
+
+---
+
+### 28 - Notificación de Notas de la Versión y Avisos de Actualización Programada / Ventana de Mantenimiento (hora Argentina)
+
+- **Tipo:** UX / Operaciones *(articulada con tarea `T-030` y mejora `#04`)*
+- **Prioridad:** Alta
+- **Estado:** Realizada el 11/12/2026 en `12 - Fixes Post-Release, Menú Principal Inteligente, Notas de Versión y Salida del Libro`
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Cuando se publica una nueva versión en Producción (ej. `v0.2.0`), el jugador no recibe una notificación visible en el menú principal con las novedades del parche. Asimismo, cuando se programa un pasaje a Producción con ventana de mantenimiento, se necesita anunciar con anticipación día y hora (hora Argentina, `ART / UTC-3`) y, durante la franja horaria activa, mantener visible el menú de Kymos pero bloqueando el acceso a la partida con un aviso claro.
+
+#### 2. Solución / Desarrollo propuesto
+- **Notificación de Notas de la Versión en el menú principal:** indicador/campana o banner clicable (y apertura automática una vez al cambiar de versión) mostrando número de versión, fecha y lista de cambios legibles para jugadores.
+- **Sistema de Actualizaciones Programadas / Modo Mantenimiento:** manifiesto o endpoint liviano configurable con ventana programada (`startsAt` / `endsAt` en hora Argentina `UTC-3`, mensaje de anuncio previo y estado activo):
+  - *Antes de la ventana:* aviso discreto en el menú principal indicando fecha y hora Argentina de la próxima actualización.
+  - *Durante la ventana:* el menú principal sigue mostrándose, pero los botones **Iniciar aventura** / **Continuar viaje** bloquean el ingreso mostrando el aviso **«Actualización de versión en progreso»**.
+
+#### 3. Test / Criterio de verificación
+Pruebas unitarias evaluando estado previo, dentro de ventana horaria (`ART`) y posterior al mantenimiento + verificación visual en el menú principal comprobando el bloqueo con mensaje al intentar iniciar o continuar partida durante la ventana activa.
+
+---
+
+### 29 - Menú principal inteligente y regla de 1 sola partida por jugador/email (alerta de sobrescritura)
+
+- **Tipo:** Gameplay / UX *(registrada también como tarea `T-038`)*
+- **Prioridad:** Alta
+- **Estado:** Realizada el 11/12/2026 en `12 - Fixes Post-Release, Menú Principal Inteligente, Notas de Versión y Salida del Libro`
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Actualmente en el menú principal **Iniciar aventura** siempre figura primero y **Continuar viaje** permanece habilitado incluso cuando todavía no existe ninguna partida creada. Además, la regla de negocio del juego será **1 sola partida por jugador/email**, por lo que iniciar una aventura nueva teniendo ya una creada debe proteger al jugador de perder su personaje y progreso por accidente.
+
+#### 2. Solución / Desarrollo propuesto
+- **Sin partida guardada:** mostrar **Iniciar aventura** en primer lugar y **Continuar viaje** visible pero **deshabilitado** (`disabled` + estilo atenuado + tooltip explicativo).
+- **Con partida existente:**
+  - Mover **Continuar viaje** al **primer lugar** (acción primaria con chip del personaje guardado).
+  - Renombrar el segundo botón a **Iniciar nueva aventura**.
+  - Al hacer clic en **Iniciar nueva aventura**, abrir una **alerta/modal de confirmación** advirtiendo claramente que solo se permite 1 partida por jugador y que continuar **borrará la partida y el personaje anterior** de forma permanente.
+
+#### 3. Test / Criterio de verificación
+Probar en navegador ambos estados (storage limpio sin personaje vs con personaje guardado), comprobar deshabilitación, cambio de orden y etiqueta, cancelación segura en el modal y borrado + inicio limpio al confirmar.
+
+---
+
+### 30 - Acceso rápido e intuitivo «Salir de la partida» en la pantalla general del libro (`Esc`)
+
+- **Tipo:** UX / UI *(registrada también como tarea `T-039`)*
+- **Prioridad:** Alta
+- **Estado:** Realizada el 11/12/2026 en `12 - Fixes Post-Release, Menú Principal Inteligente, Notas de Versión y Salida del Libro`
+
+#### 1. Problema / Mejora que dispara este desarrollo
+Los jugadores asocian naturalmente la tecla **`Esc`** con pausar o salir al menú principal. Aunque `Esc` abre correctamente la Guía del Viajero, hoy la opción para volver al menú principal solo aparece dentro de la pestaña *Ajustes*, resultando poco intuitiva de encontrar rápidamente.
+
+#### 2. Solución / Desarrollo propuesto
+Mantener `Esc` para abrir/cerrar la Guía del Viajero y añadir un botón directo y claro de **«Salir de la partida»** (ej. icono de puerta/salida con tooltip o etiqueta breve) accesible directamente desde la pantalla general del libro (junto a los botones de cierre `✕` y pantalla completa `⛶` en la barra superior, y también en el pie de la Portada).
+
+#### 3. Test / Criterio de verificación
+Pulsar `Esc` en partida, verificar que el botón «Salir de la partida» es visible sin tener que entrar en Ajustes, confirmar que mantiene armonía de tamaño con `✕` (`B-005`) y `⛶`, y comprobar retorno limpio al menú principal.

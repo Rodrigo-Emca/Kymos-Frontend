@@ -10,6 +10,8 @@ Historial vivo de errores detectados en **Kymos-Frontend**, su causa raíz, solu
 | B-002 | Terrenos *seamless* renderizados en negro en WebGL2 tras cambiar tamaño de `CanvasTexture` | Alta | Resuelto (03/12/2026) | `#004` |
 | B-003 | Cambios consecutivos en el Editor de Mapas no se veían en escena hasta usar Deshacer/Rehacer | Alta | Resuelto (05/12/2026) | `#004` |
 | B-004 | Pestañas del panel lateral del Editor del Mundo (`Regiones / Pueblos / Cont. / Rutas / Planos`) se solapan horizontalmente | Baja | Resuelto (09/12/2026) | `#008` |
+| B-005 | Botón `✕` de cierre en la barra superior de la Guía del Viajero tiene distinto tamaño que el botón global Fullscreen (`⛶`) a su lado | Baja | Resuelto (11/12/2026) | `#012` |
+| B-006 | Indicador de versión del menú principal quedó fijo en `v0.1.0` tras subir a `v0.2.0` | Media | Resuelto (11/12/2026) | `#012` |
 
 ---
 
@@ -78,3 +80,37 @@ Al abrir `#dev-world`, las 5 pestañas del panel izquierdo (`Regiones`, `Pueblos
 
 #### 3. Solución y verificación de regresión
 Se cambió `.dev-world-tabs` a `display: flex; flex-wrap: wrap; gap: 5px;` con `.dev-world-tab { flex: 1 1 auto; min-width: max-content; white-space: nowrap; }` y se amplió ligeramente la columna izquierda a `286px`. Validado con `npm test` (`108/108`) y `npm run build`.
+
+---
+
+### B-005 - Botón `✕` de cierre en la barra superior de la Guía del Viajero tiene distinto tamaño que el botón global Fullscreen (`⛶`)
+
+- **Severidad:** Baja *(UI / consistencia visual)*
+- **Estado:** Resuelto el 11/12/2026 en `#012` (`012-bugfix-menu-principal-version-y-libro`)
+- **Módulo afectado:** `src/styles/game-menu.css` (`.gmenu-top-close-btn`, `.gmenu-topbar`), `src/styles/base.css` (`.global-fullscreen-btn`)
+
+#### 1. Síntoma y pasos para reproducir
+Al abrir la Guía del Viajero en partida (`referencias/Test/Bugs/Captura de pantalla 2026-12-11 231241.png`), el botón `✕` en la esquina superior derecha de la barra del libro mide `36×36px`, viéndose más pequeño y ligeramente desalineado respecto al botón global de Pantalla Completa (`40×40px`) ubicado inmediatamente a su derecha.
+
+#### 2. Causa raíz
+`.gmenu-top-close-btn` definía `width: 36px; height: 36px; border-radius: 9px;` mientras que `.global-fullscreen-btn` usa `width: 40px; height: 40px; border-radius: 11px;`.
+
+#### 3. Solución y verificación de regresión
+Se igualaron las dimensiones (`40×40px`), radio de borde (`11px`), estilo visual y padding vertical de `.gmenu-topbar` (`12px`, `min-height: 64px`) para alinear al píxel `.gmenu-top-close-btn` (y el nuevo botón «Salir de la partida») con `.global-fullscreen-btn`. Validado con `npm test` (`127/127`) y `npm run build` (`dist_dev_files=0`).
+
+---
+
+### B-006 - Indicador de versión del menú principal quedó fijo en `v0.1.0` tras subir a `v0.2.0`
+
+- **Severidad:** Media *(coherencia de release y versionado)*
+- **Estado:** Resuelto el 11/12/2026 en `#012` (`012-bugfix-menu-principal-version-y-libro`)
+- **Módulo afectado:** `src/config/app-version.ts`, `index.html`, `src/main.ts`, `src/ui/title-menu/title-menu.controller.ts`
+
+#### 1. Síntoma y pasos para reproducir
+Tras promover y publicar la versión `v0.2.0` en `main` (`referencias/Test/Bugs/Captura de pantalla 2026-12-11 231347.png`), el chip superior izquierdo de la pantalla inicial continuaba mostrando `Kymos · v0.1.0` (y el toast `Acerca` también tenía `v0.1.0` fijo).
+
+#### 2. Causa raíz
+El texto `v0.1.0` había sido escrito de forma estática en `index.html` y `title-menu.controller.ts` en lugar de leerse automáticamente desde `package.json`.
+
+#### 3. Solución y verificación de regresión
+Se creó `src/config/app-version.ts` importando `package.json` (`APP_VERSION` + `formatAppVersionLabel()`) e inyectándolo automáticamente en el badge superior (`#app-version-label`), el toast `Acerca` y el sistema de Notas de la Versión. Cubierto con pruebas de regresión en `tests/release-status.test.ts` (`127/127` aprobados) y `npm run build` limpio.

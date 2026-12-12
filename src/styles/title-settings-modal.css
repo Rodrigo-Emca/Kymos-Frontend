@@ -271,3 +271,222 @@
   padding: 12px 20px 16px;
   border-top: 1px solid rgba(243, 199, 132, 0.2);
 }
+
+/* ── Modal de confirmación de sobrescritura (#29 / T-038) ─────────────── */
+.kymos-confirm-card {
+  width: min(470px, 94vw);
+}
+
+.kymos-confirm-eyebrow {
+  color: #f4a48a;
+}
+
+.kymos-confirm-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(24, 16, 20, 0.64);
+  border: 1px solid rgba(243, 199, 132, 0.28);
+}
+
+.kymos-confirm-portrait {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: rgba(124, 150, 76, 0.34);
+  border: 1px solid rgba(243, 199, 132, 0.36);
+  flex-shrink: 0;
+}
+
+.kymos-confirm-profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kymos-confirm-profile-label {
+  font-family: var(--font-pixel-soft);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lantern-warm);
+}
+
+.kymos-confirm-profile-meta strong {
+  font-size: 1rem;
+  color: #fff8ea;
+}
+
+.kymos-confirm-profile-meta span:last-child {
+  font-size: 0.78rem;
+  color: rgba(239, 224, 194, 0.76);
+}
+
+.kymos-confirm-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--parchment);
+}
+
+.kymos-confirm-subtext {
+  margin: 0;
+  font-size: 0.82rem;
+  color: rgba(244, 184, 162, 0.92);
+  font-weight: 600;
+}
+
+.kymos-confirm-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kymos-confirm-actions .kymos-settings-btn {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 440px) {
+  .kymos-confirm-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kymos-settings-btn-danger {
+  border-color: rgba(244, 136, 114, 0.74);
+  background: linear-gradient(180deg, rgba(168, 56, 48, 0.92) 0%, rgba(120, 34, 30, 0.96) 100%);
+  color: #fff6f2;
+  font-weight: 700;
+}
+
+.kymos-settings-btn-danger:hover {
+  border-color: #ffb8a4;
+  background: linear-gradient(180deg, rgba(196, 68, 56, 0.96) 0%, rgba(142, 42, 36, 0.98) 100%);
+  color: #ffffff;
+}
+
+/* ── Modal de Notas de la Versión y Mantenimiento (#28 / T-030) ───────── */
+.kymos-release-card {
+  width: min(540px, 94vw);
+}
+
+.kymos-release-maintenance-box {
+  padding: 12px 14px;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kymos-release-maintenance-box.is-upcoming {
+  background: linear-gradient(180deg, rgba(84, 54, 28, 0.56) 0%, rgba(44, 30, 22, 0.78) 100%);
+  border: 1.5px solid rgba(243, 199, 132, 0.62);
+}
+
+.kymos-release-maintenance-box.is-active {
+  background: linear-gradient(180deg, rgba(108, 36, 30, 0.66) 0%, rgba(56, 22, 22, 0.84) 100%);
+  border: 1.5px solid rgba(244, 138, 114, 0.78);
+}
+
+.kymos-release-phase-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-pixel-soft);
+  font-size: 0.72rem;
+}
+
+.kymos-release-phase-badge.is-upcoming {
+  background: rgba(243, 199, 132, 0.22);
+  border: 1px solid rgba(255, 216, 138, 0.54);
+  color: var(--lantern-warm);
+}
+
+.kymos-release-phase-badge.is-active {
+  background: rgba(244, 138, 114, 0.24);
+  border: 1px solid rgba(255, 178, 158, 0.62);
+  color: #ffd0c2;
+}
+
+.kymos-release-schedule-chip {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(16, 10, 14, 0.48);
+  border: 1px solid rgba(243, 199, 132, 0.3);
+  font-family: var(--font-pixel-soft);
+  font-size: 0.78rem;
+  color: #fff3d8;
+}
+
+.kymos-release-date {
+  font-size: 0.75rem;
+  color: rgba(239, 224, 194, 0.68);
+}
+
+.kymos-release-summary {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--parchment);
+}
+
+.kymos-release-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: rgba(245, 232, 206, 0.92);
+}
+
+.kymos-release-history {
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: rgba(24, 16, 20, 0.42);
+  border: 1px solid rgba(243, 199, 132, 0.2);
+}
+
+.kymos-release-history summary {
+  cursor: pointer;
+  font-family: var(--font-pixel-soft);
+  font-size: 0.84rem;
+  color: var(--lantern-warm);
+}
+
+.kymos-release-history-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kymos-release-history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(243, 199, 132, 0.16);
+}
+
+.kymos-release-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--parchment);
+}
+
+.kymos-release-history-head span {
+  font-size: 0.74rem;
+  color: rgba(239, 224, 194, 0.65);
+}
