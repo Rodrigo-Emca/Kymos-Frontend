@@ -414,7 +414,7 @@ export class PlayerWorldMapModal {
   private mountScreen(preserveCamera = false): void {
     if (!this.atlas || !this.discovery) return;
     const atlas = this.atlas;
-    const isFullDev = this.isFullDevMode();
+    const isFullDev = Boolean(import.meta.env.DEV && this.devFullMapMode);
 
     this.mapWidth = atlas.world.imageWidth || 7668;
     this.mapHeight = atlas.world.imageHeight || 5460;
@@ -708,7 +708,7 @@ export class PlayerWorldMapModal {
 
   private renderPins(): void {
     if (!this.atlas || !this.discovery || !this.pinsEl) return;
-    const isFullDev = this.isFullDevMode();
+    const isFullDev = Boolean(import.meta.env.DEV && this.devFullMapMode);
     const unlockedSet = new Set(this.discovery.unlockedRegionIds);
     const parts: string[] = [];
 

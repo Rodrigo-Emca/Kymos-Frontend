@@ -64,8 +64,9 @@ export class TitleSettingsModal {
     const fsSupported = isFullscreenSupported();
     const fsActive = isFullscreenActive();
 
-    const devSectionHtml = this.onOpenDevMode
-      ? `
+    const devSectionHtml =
+      import.meta.env.DEV && this.onOpenDevMode
+        ? `
         <section class="kymos-settings-section kymos-settings-dev-box">
           <div class="kymos-settings-section-head">
             <h3>🛠 Modo Desarrollador</h3>
